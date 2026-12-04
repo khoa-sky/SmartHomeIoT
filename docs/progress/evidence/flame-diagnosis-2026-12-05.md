@@ -13,3 +13,9 @@
 3. **Ngưỡng 15 chưa được hiệu chuẩn trên phần cứng thật.** Không đổi ngưỡng hoặc tắt cảnh báo để che lỗi tín hiệu. Thu hai dải giá trị khi không có lửa và khi kích thích có kiểm soát rồi mới hiệu chuẩn.
 
 Chưa có quan sát trực tiếp mắt cảm biến, giá trị điện áp hoặc fingerprint firmware đang nạp. Topic MQTT công khai không có `deviceId`; người dùng nhìn thấy Serial 0 là dấu hiệu hỗ trợ nhưng chưa có log Serial xuất từ lượt này. **Chưa xác định được nguyên nhân cuối cùng và FW-002 chưa nghiệm thu.**
+
+## Kiểm tra lại lúc 00:06 (+07)
+
+- Windows vẫn nhận CH340 COM7 trạng thái OK nhưng Arduino Serial Monitor giữ cổng, lệnh mở COM7 riêng trả `Access to the path 'COM7' is denied`; không đóng ứng dụng của người dùng.
+- Subscribe MQTT **chỉ đọc** thêm 9 giây, nhận 8 gói: cả 8 có `flame=4095`, `fireAlert=false`, `rain=false`; `soil=63–64`, `temp=29.4`, `hum=79`.
+- Tín hiệu đã trở lại trạng thái bình thường tại thời điểm này. Đây chỉ là mẫu ngắn; chưa chứng minh nguyên nhân cũ đã hết hoặc phần cứng ổn định dài hạn. Chưa có log chữ từ Arduino Serial Monitor.
