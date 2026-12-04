@@ -1,0 +1,40 @@
+{
+  "Readings": [
+    { "Id": 1, "Timestamp": "2026-12-03T08:00:00Z", "Temp": 31.5, "Hum": 65.0, "Soil": 45, "Flame": 4095, "FireAlert": false, "Rain": false, "PumpOn": false },
+    { "Id": 2, "Timestamp": "2026-12-03T08:01:00Z", "Temp": 32.1, "Hum": 64.5, "Soil": 44, "Flame": 4095, "FireAlert": false, "Rain": false, "PumpOn": false },
+    { "Id": 3, "Timestamp": "2026-12-03T08:02:00Z", "Temp": 30.8, "Hum": 66.0, "Soil": 43, "Flame": 4090, "FireAlert": false, "Rain": false, "PumpOn": false },
+    { "Id": 3, "Timestamp": "2026-12-03T08:03:00Z", "Temp": 33.0, "Hum": 63.0, "Soil": 42, "Flame": 4095, "FireAlert": false, "Rain": false, "PumpOn": false },
+    { "Id": 4, "Timestamp": "2026-12-03T08:04:00Z", "Temp": 26.4, "Hum": 82.0, "Soil": 60, "Flame": 4095, "FireAlert": false, "Rain": true, "PumpOn": false },
+    { "Id": 5, "Timestamp": "2026-12-03T08:05:00Z", "Temp": 42.0, "Hum": 38.0, "Soil": 40, "Flame": 5, "FireAlert": true, "Rain": false, "PumpOn": false },
+    { "Id": 0, "Timestamp": "2026-12-03T08:06:00Z", "Temp": 30.0, "Hum": 60.0, "Soil": 40, "Flame": 4000, "FireAlert": false, "Rain": false, "PumpOn": false },
+    { "Id": 7, "Timestamp": "not-a-date", "Temp": 30.0, "Hum": 60.0, "Soil": 40, "Flame": 4000, "FireAlert": false, "Rain": false, "PumpOn": false },
+    { "Id": 8, "Timestamp": "2026-12-03T08:07:00Z", "Temp": "hot", "Hum": 60.0, "Soil": 40, "Flame": 4000, "FireAlert": false, "Rain": false, "PumpOn": false },
+    { "Id": 9, "Timestamp": "2026-12-03T08:08:00Z", "Temp": 30.0, "Hum": 150.0, "Soil": 40, "Flame": 4000, "FireAlert": false, "Rain": false, "PumpOn": false },
+    { "Id": 10, "Timestamp": "2026-12-03T08:09:00Z", "Temp": 30.0, "Hum": 60.0, "Soil": 101, "Flame": 4000, "FireAlert": false, "Rain": false, "PumpOn": false },
+    null,
+    "garbage-string",
+    { "Id": 11, "Timestamp": "2026-12-03T08:06:00", "Temp": 29.5, "Hum": "61", "Soil": "37", "Flame": 4000, "FireAlert": "false", "Rain": "true", "PumpOn": "0" },
+    { "Id": 12, "Timestamp": "2099-01-01T00:00:00Z", "Temp": 30.0, "Hum": 60.0, "Soil": 40, "Flame": 4000, "FireAlert": false, "Rain": false, "PumpOn": false },
+    { "Id": "13", "Timestamp": "2026-12-03T08:10:00Z", "Temp": 29.9, "Hum": 67.2, "Soil": 48, "Flame": 4095, "FireAlert": false, "Rain": false, "PumpOn": true }
+  ],
+  "Logs": [
+    { "Id": 1, "Timestamp": "2026-12-03T08:00:00Z", "Category": "HE_THONG", "Source": "SERVER_C#", "Message": "Khoi dong he thong Backend C#." },
+    { "Id": 2, "Timestamp": "2026-12-03T08:01:00Z", "Category": "PIR", "Source": "ESP32", "Message": "Phat hien chuyen dong, bat den trang." },
+    { "Id": 5, "Timestamp": "2026-12-03T07:00:00Z", "Category": "GIAN_PHOI", "Source": "ESP32", "Message": "duplicate-old" },
+    { "Id": 5, "Timestamp": "2026-12-03T07:05:00Z", "Category": "GIAN_PHOI", "Source": "ESP32", "Message": "duplicate-new" },
+    { "Id": 6, "Timestamp": "2026-12-03T08:02:00Z", "Category": "BAO_CHAY", "Source": "ESP32", "Message": "Canh bao chay khan cap." },
+    { "Id": 9, "Timestamp": "2026-12-03T06:00:00Z", "Category": "TUOI_CAY", "Source": "ESP32", "Message": "duplicate-9-oldest" },
+    { "Id": 9, "Timestamp": "2026-12-03T06:02:00Z", "Category": "TUOI_CAY", "Source": "ESP32", "Message": "duplicate-9-newest" },
+    { "Id": 9, "Timestamp": "2026-12-03T06:01:00Z", "Category": "TUOI_CAY", "Source": "ESP32", "Message": "duplicate-9-middle" },
+    { "Id": 0, "Timestamp": "2026-12-03T08:03:00Z", "Category": "PIR", "Source": "ESP32", "Message": "invalid-id" },
+    { "Id": 7, "Timestamp": "2026-12-03T08:04:00Z", "Category": "  ", "Source": "ESP32", "Message": "empty-category" },
+    { "Id": 8, "Timestamp": "2026-12-03T08:05:00Z", "Category": "PIR", "Source": "ESP32", "Message": "   " },
+    { "Id": 10, "Timestamp": null, "Category": "PIR", "Source": "ESP32", "Message": "null-timestamp" },
+    { "Id": 11, "Timestamp": "2026-12-03T08:06:00Z", "Category": "DIEU_KHIEN", "Source": "WEB_MOBILE", "Message": "Lenh LIGHT ON tu Web." },
+    null
+  ],
+  "TotalPumpRuns": 7,
+  "TotalPirDetections": 12,
+  "TotalRainEvents": 3,
+  "TotalFireAlerts": 2
+}

@@ -91,3 +91,22 @@ The read probe expects just that fixture; it never resets the database.
 No implementation blocker remains. Before running the actual API, supply a usable
 local PostgreSQL connection (including its password) via
 ConnectionStrings__SmartHome. Tests use the separate local database above.
+
+## DB-003 legacy migration coverage (2026-12-04)
+
+`LegacyMigrationTests.cs` adds 4 tests (parser/filtering/dedup + full import,
+re-run idempotency, exact counters, field-by-field verification):
+
+* `SyntheticFixtureFiltersGarbageAndDeduplicatesLegacyIds`
+* `AliasFixtureReadsSensorReadingsEventLogsNestedCountersAndLatestTelemetry`
+* `InvalidJsonAndNonObjectRootAreRejected`
+* `SyntheticFixtureImportsIdempotentlyAndPreservesCounters`
+
+The fixture files live in `../SmartHome.LegacyMigration/Fixtures/` and are linked
+into this project's output. The import test truncates only `Readings`/`Logs`,
+resets `State`, drops `LegacyMigrationLedger`, and restores a clean state in
+`finally`. Test parallelization is disabled assembly-wide because the migration
+and repository suites share one guarded test database.
+
+Verified on 2026-12-04: 16/16 passed (12 existing + 4 new) against PostgreSQL
+18.6 on 127.0.0.1:55441, database `smarthome_repository_tests`.

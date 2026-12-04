@@ -13,5 +13,10 @@
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
     <ProjectReference Include="../SmartHome.Api/SmartHome.Api.csproj" />
+    <ProjectReference Include="../SmartHome.LegacyMigration/SmartHome.LegacyMigration.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../SmartHome.LegacyMigration/Fixtures/*.json" Link="Fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

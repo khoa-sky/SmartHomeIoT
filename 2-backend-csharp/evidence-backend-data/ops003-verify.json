@@ -1,0 +1,87 @@
+﻿{
+    "generatedAtUtc":  "2026-12-04T13:45:25.5203085Z",
+    "sourceDatabase":  "smarthome_migration_test",
+    "targetDatabase":  "smarthome_restore_test",
+    "mode":  "Local",
+    "allMatch":  true,
+    "comparisons":  [
+                        {
+                            "Field":  "readingsRows",
+                            "Source":  "7",
+                            "Target":  "7",
+                            "Match":  true
+                        },
+                        {
+                            "Field":  "logsRows",
+                            "Source":  "6",
+                            "Target":  "6",
+                            "Match":  true
+                        },
+                        {
+                            "Field":  "duplicateReadingIdGroups",
+                            "Source":  "0",
+                            "Target":  "0",
+                            "Match":  true
+                        },
+                        {
+                            "Field":  "duplicateLogIdGroups",
+                            "Source":  "0",
+                            "Target":  "0",
+                            "Match":  true
+                        },
+                        {
+                            "Field":  "pump",
+                            "Source":  "7",
+                            "Target":  "7",
+                            "Match":  true
+                        },
+                        {
+                            "Field":  "pir",
+                            "Source":  "12",
+                            "Target":  "12",
+                            "Match":  true
+                        },
+                        {
+                            "Field":  "rain",
+                            "Source":  "3",
+                            "Target":  "3",
+                            "Match":  true
+                        },
+                        {
+                            "Field":  "fire",
+                            "Source":  "2",
+                            "Target":  "2",
+                            "Match":  true
+                        },
+                        {
+                            "Field":  "readingsChecksum",
+                            "Source":  "000548b8749c42ec32f3f8ed45421723",
+                            "Target":  "000548b8749c42ec32f3f8ed45421723",
+                            "Match":  true
+                        },
+                        {
+                            "Field":  "logsChecksum",
+                            "Source":  "d45bd5be3e072931c63dfa4b63718f34",
+                            "Target":  "d45bd5be3e072931c63dfa4b63718f34",
+                            "Match":  true
+                        },
+                        {
+                            "Field":  "telemetryHash",
+                            "Source":  "2e6bb7d22958f07a9a1fc9f09a1c1e14",
+                            "Target":  "2e6bb7d22958f07a9a1fc9f09a1c1e14",
+                            "Match":  true
+                        },
+                        {
+                            "Field":  "latestReading",
+                            "Source":  "{\"Id\":7,\"Timestamp\":\"2026-12-03T15:10:00+07:00\",\"Temp\":29.9,\"Hum\":67.2,\"Soil\":48,\"Flame\":4095,\"FireAlert\":false,\"Rain\":false,\"PumpOn\":true}",
+                            "Target":  "{\"Id\":7,\"Timestamp\":\"2026-12-03T15:10:00+07:00\",\"Temp\":29.9,\"Hum\":67.2,\"Soil\":48,\"Flame\":4095,\"FireAlert\":false,\"Rain\":false,\"PumpOn\":true}",
+                            "Match":  true
+                        },
+                        {
+                            "Field":  "latestLog",
+                            "Source":  "{\"Id\":6,\"Timestamp\":\"2026-12-03T15:06:00+07:00\",\"Category\":\"DIEU_KHIEN\",\"Source\":\"WEB_MOBILE\",\"Message\":\"Lenh LIGHT ON tu Web.\"}",
+                            "Target":  "{\"Id\":6,\"Timestamp\":\"2026-12-03T15:06:00+07:00\",\"Category\":\"DIEU_KHIEN\",\"Source\":\"WEB_MOBILE\",\"Message\":\"Lenh LIGHT ON tu Web.\"}",
+                            "Match":  true
+                        }
+                    ]
+}
