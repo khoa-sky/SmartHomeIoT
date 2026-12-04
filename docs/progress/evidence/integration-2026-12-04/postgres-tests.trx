@@ -1,0 +1,100 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="5a99bac4-4888-4be2-b481-a456e4f87624" name="khoaA@LAPTOP-FBRQHK7G 2026-12-04 19:01:27" runUser="LAPTOP-FBRQHK7G\khoaA" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-04T19:01:27.5627093+07:00" queuing="2026-12-04T19:01:27.5627095+07:00" start="2026-12-04T19:01:12.8329465+07:00" finish="2026-12-04T19:01:48.5033053+07:00" />
+  <TestSettings name="default" id="20f16c90-cae9-4afa-a0fb-1ae30716e4be">
+    <Deployment runDeploymentRoot="khoaA_LAPTOP-FBRQHK7G_2026-12-04_19_01_27" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="b7f49c18-8780-4670-af74-88dd03320abf" testId="2cd94d8a-ea36-2cd7-9ae8-9e35051b8173" testName="SmartHome.Postgres.Tests.RepositoryTests.IndependentFactoriesGenerateUniqueIdsUnderConcurrentWrites" computerName="LAPTOP-FBRQHK7G" duration="00:00:00.8515390" startTime="2026-12-04T19:01:45.1885783+07:00" endTime="2026-12-04T19:01:46.0439498+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b7f49c18-8780-4670-af74-88dd03320abf" />
+    <UnitTestResult executionId="f068059c-94d7-428f-8839-b0028e9259c0" testId="b31edb55-3ffb-09a7-5ac9-09dcf2bc9324" testName="SmartHome.Postgres.Tests.RepositoryTests.CounterDeltasFromIndependentRepositoriesDoNotOverwriteEachOther" computerName="LAPTOP-FBRQHK7G" duration="00:00:00.1495719" startTime="2026-12-04T19:01:45.0396156+07:00" endTime="2026-12-04T19:01:45.1883591+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f068059c-94d7-428f-8839-b0028e9259c0" />
+    <UnitTestResult executionId="8349b576-7af4-495b-a165-76871c0f3b58" testId="3dd638b6-fa37-7d5e-93a5-315d672828e6" testName="SmartHome.Postgres.Tests.RepositoryTests.MissingConnectionFailsAndUnavailableDatabaseDoesNotFallBackToJson" computerName="LAPTOP-FBRQHK7G" duration="00:00:02.0828818" startTime="2026-12-04T19:01:46.0455383+07:00" endTime="2026-12-04T19:01:48.1285583+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8349b576-7af4-495b-a165-76871c0f3b58" />
+    <UnitTestResult executionId="42ec41df-1d80-4658-a8a8-954dc1bb7b0e" testId="2d34bf19-dc4f-f0d6-a930-d83a09bc349b" testName="SmartHome.Postgres.Tests.RepositoryTests.ProviderMustBeExplicitAndRecognized(provider: null)" computerName="LAPTOP-FBRQHK7G" duration="00:00:00.0793276" startTime="2026-12-04T19:01:30.5804847+07:00" endTime="2026-12-04T19:01:30.6596261+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="42ec41df-1d80-4658-a8a8-954dc1bb7b0e" />
+    <UnitTestResult executionId="cefe5057-b6f9-4ad0-92b4-53d377eaf894" testId="e34b101a-5f8c-9464-b5c6-cfd1daf37076" testName="SmartHome.Postgres.Tests.RepositoryTests.ProviderMustBeExplicitAndRecognized(provider: &quot;Sqlite&quot;)" computerName="LAPTOP-FBRQHK7G" duration="00:00:00.0911484" startTime="2026-12-04T19:01:30.4938457+07:00" endTime="2026-12-04T19:01:30.5800778+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cefe5057-b6f9-4ad0-92b4-53d377eaf894" />
+    <UnitTestResult executionId="5610b8d5-8955-47d6-9b68-7cebacb91c62" testId="eb77896e-f82a-c305-7dee-24b320a558c7" testName="SmartHome.Postgres.Tests.RepositoryTests.FailedReadingRollsBackSnapshotAndCountersTogether" computerName="LAPTOP-FBRQHK7G" duration="00:00:00.1314427" startTime="2026-12-04T19:01:48.2703944+07:00" endTime="2026-12-04T19:01:48.4018554+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5610b8d5-8955-47d6-9b68-7cebacb91c62" />
+    <UnitTestResult executionId="5beda50e-c3df-418f-8f24-1f2da9d69b1c" testId="940f804b-9696-9bdb-1c52-4aeedc93c42f" testName="SmartHome.Postgres.Tests.RepositoryTests.FailedLogRollsBackCountersAndRetryCommitsPendingIncrementOnce" computerName="LAPTOP-FBRQHK7G" duration="00:00:00.1415835" startTime="2026-12-04T19:01:48.1296741+07:00" endTime="2026-12-04T19:01:48.2702682+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5beda50e-c3df-418f-8f24-1f2da9d69b1c" />
+    <UnitTestResult executionId="c06aac76-1797-403c-940e-c5be8980756f" testId="5a3e4bd8-fb46-449d-fa2b-eaf6589628f4" testName="SmartHome.Postgres.Tests.RepositoryTests.ReadingsAreUtcOrderedDetachedAndSummaryUsesLatest500" computerName="LAPTOP-FBRQHK7G" duration="00:00:11.7206790" startTime="2026-12-04T19:01:15.7428120+07:00" endTime="2026-12-04T19:01:27.4737952+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c06aac76-1797-403c-940e-c5be8980756f" />
+    <UnitTestResult executionId="6187ba37-a783-4489-aed8-15ee83253a63" testId="feb8b1f2-fc06-4b56-2fb7-41091a139bf0" testName="SmartHome.Postgres.Tests.RepositoryTests.SeparateProcessesRestoreAllTelemetryCountersHistoryAndContinueIds" computerName="LAPTOP-FBRQHK7G" duration="00:00:06.0472217" startTime="2026-12-04T19:01:38.9921121+07:00" endTime="2026-12-04T19:01:45.0386076+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6187ba37-a783-4489-aed8-15ee83253a63" />
+    <UnitTestResult executionId="cd0dc2f9-c50c-457f-bf03-f18717833d91" testId="6a45630a-2163-313d-74e5-123cb4df244c" testName="SmartHome.Postgres.Tests.RepositoryTests.JsonRollbackIsExplicitAndNewLogIdsRemainUniqueAfterReopen" computerName="LAPTOP-FBRQHK7G" duration="00:00:03.0141408" startTime="2026-12-04T19:01:27.5221795+07:00" endTime="2026-12-04T19:01:30.4891264+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cd0dc2f9-c50c-457f-bf03-f18717833d91" />
+    <UnitTestResult executionId="466fd40d-ce37-4111-94f0-d594f29ae14b" testId="5fc6ef30-d7a7-3c89-d344-93b4ce87c352" testName="SmartHome.Postgres.Tests.RepositoryTests.LogIdsRemainUniqueBeyondOld500ItemBoundaryAndAcrossRepositoryInstances" computerName="LAPTOP-FBRQHK7G" duration="00:00:08.1786249" startTime="2026-12-04T19:01:30.8125414+07:00" endTime="2026-12-04T19:01:38.9912020+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="466fd40d-ce37-4111-94f0-d594f29ae14b" />
+    <UnitTestResult executionId="13dcebb6-e05d-4c6b-ad81-b61c86b998c7" testId="3b7f05b4-de90-ca35-6794-4b4b2412e60c" testName="SmartHome.Postgres.Tests.RepositoryTests.FreshMigrationHasNoSyntheticTelemetryAndCanRunAgain" computerName="LAPTOP-FBRQHK7G" duration="00:00:00.1524261" startTime="2026-12-04T19:01:30.6603433+07:00" endTime="2026-12-04T19:01:30.8122514+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="13dcebb6-e05d-4c6b-ad81-b61c86b998c7" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="SmartHome.Postgres.Tests.RepositoryTests.ProviderMustBeExplicitAndRecognized(provider: &quot;Sqlite&quot;)" storage="c:\users\khoaa\orca\workspaces\smarthomeiot\team-integration-20261204\2-backend-csharp\smarthome.postgres.tests\bin\debug\net10.0\smarthome.postgres.tests.dll" id="e34b101a-5f8c-9464-b5c6-cfd1daf37076">
+      <Execution id="cefe5057-b6f9-4ad0-92b4-53d377eaf894" />
+      <TestMethod codeBase="C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SmartHome.Postgres.Tests.RepositoryTests" name="ProviderMustBeExplicitAndRecognized" />
+    </UnitTest>
+    <UnitTest name="SmartHome.Postgres.Tests.RepositoryTests.IndependentFactoriesGenerateUniqueIdsUnderConcurrentWrites" storage="c:\users\khoaa\orca\workspaces\smarthomeiot\team-integration-20261204\2-backend-csharp\smarthome.postgres.tests\bin\debug\net10.0\smarthome.postgres.tests.dll" id="2cd94d8a-ea36-2cd7-9ae8-9e35051b8173">
+      <Execution id="b7f49c18-8780-4670-af74-88dd03320abf" />
+      <TestMethod codeBase="C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SmartHome.Postgres.Tests.RepositoryTests" name="IndependentFactoriesGenerateUniqueIdsUnderConcurrentWrites" />
+    </UnitTest>
+    <UnitTest name="SmartHome.Postgres.Tests.RepositoryTests.ProviderMustBeExplicitAndRecognized(provider: null)" storage="c:\users\khoaa\orca\workspaces\smarthomeiot\team-integration-20261204\2-backend-csharp\smarthome.postgres.tests\bin\debug\net10.0\smarthome.postgres.tests.dll" id="2d34bf19-dc4f-f0d6-a930-d83a09bc349b">
+      <Execution id="42ec41df-1d80-4658-a8a8-954dc1bb7b0e" />
+      <TestMethod codeBase="C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SmartHome.Postgres.Tests.RepositoryTests" name="ProviderMustBeExplicitAndRecognized" />
+    </UnitTest>
+    <UnitTest name="SmartHome.Postgres.Tests.RepositoryTests.FailedReadingRollsBackSnapshotAndCountersTogether" storage="c:\users\khoaa\orca\workspaces\smarthomeiot\team-integration-20261204\2-backend-csharp\smarthome.postgres.tests\bin\debug\net10.0\smarthome.postgres.tests.dll" id="eb77896e-f82a-c305-7dee-24b320a558c7">
+      <Execution id="5610b8d5-8955-47d6-9b68-7cebacb91c62" />
+      <TestMethod codeBase="C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SmartHome.Postgres.Tests.RepositoryTests" name="FailedReadingRollsBackSnapshotAndCountersTogether" />
+    </UnitTest>
+    <UnitTest name="SmartHome.Postgres.Tests.RepositoryTests.JsonRollbackIsExplicitAndNewLogIdsRemainUniqueAfterReopen" storage="c:\users\khoaa\orca\workspaces\smarthomeiot\team-integration-20261204\2-backend-csharp\smarthome.postgres.tests\bin\debug\net10.0\smarthome.postgres.tests.dll" id="6a45630a-2163-313d-74e5-123cb4df244c">
+      <Execution id="cd0dc2f9-c50c-457f-bf03-f18717833d91" />
+      <TestMethod codeBase="C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SmartHome.Postgres.Tests.RepositoryTests" name="JsonRollbackIsExplicitAndNewLogIdsRemainUniqueAfterReopen" />
+    </UnitTest>
+    <UnitTest name="SmartHome.Postgres.Tests.RepositoryTests.SeparateProcessesRestoreAllTelemetryCountersHistoryAndContinueIds" storage="c:\users\khoaa\orca\workspaces\smarthomeiot\team-integration-20261204\2-backend-csharp\smarthome.postgres.tests\bin\debug\net10.0\smarthome.postgres.tests.dll" id="feb8b1f2-fc06-4b56-2fb7-41091a139bf0">
+      <Execution id="6187ba37-a783-4489-aed8-15ee83253a63" />
+      <TestMethod codeBase="C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SmartHome.Postgres.Tests.RepositoryTests" name="SeparateProcessesRestoreAllTelemetryCountersHistoryAndContinueIds" />
+    </UnitTest>
+    <UnitTest name="SmartHome.Postgres.Tests.RepositoryTests.FreshMigrationHasNoSyntheticTelemetryAndCanRunAgain" storage="c:\users\khoaa\orca\workspaces\smarthomeiot\team-integration-20261204\2-backend-csharp\smarthome.postgres.tests\bin\debug\net10.0\smarthome.postgres.tests.dll" id="3b7f05b4-de90-ca35-6794-4b4b2412e60c">
+      <Execution id="13dcebb6-e05d-4c6b-ad81-b61c86b998c7" />
+      <TestMethod codeBase="C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SmartHome.Postgres.Tests.RepositoryTests" name="FreshMigrationHasNoSyntheticTelemetryAndCanRunAgain" />
+    </UnitTest>
+    <UnitTest name="SmartHome.Postgres.Tests.RepositoryTests.ReadingsAreUtcOrderedDetachedAndSummaryUsesLatest500" storage="c:\users\khoaa\orca\workspaces\smarthomeiot\team-integration-20261204\2-backend-csharp\smarthome.postgres.tests\bin\debug\net10.0\smarthome.postgres.tests.dll" id="5a3e4bd8-fb46-449d-fa2b-eaf6589628f4">
+      <Execution id="c06aac76-1797-403c-940e-c5be8980756f" />
+      <TestMethod codeBase="C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SmartHome.Postgres.Tests.RepositoryTests" name="ReadingsAreUtcOrderedDetachedAndSummaryUsesLatest500" />
+    </UnitTest>
+    <UnitTest name="SmartHome.Postgres.Tests.RepositoryTests.CounterDeltasFromIndependentRepositoriesDoNotOverwriteEachOther" storage="c:\users\khoaa\orca\workspaces\smarthomeiot\team-integration-20261204\2-backend-csharp\smarthome.postgres.tests\bin\debug\net10.0\smarthome.postgres.tests.dll" id="b31edb55-3ffb-09a7-5ac9-09dcf2bc9324">
+      <Execution id="f068059c-94d7-428f-8839-b0028e9259c0" />
+      <TestMethod codeBase="C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SmartHome.Postgres.Tests.RepositoryTests" name="CounterDeltasFromIndependentRepositoriesDoNotOverwriteEachOther" />
+    </UnitTest>
+    <UnitTest name="SmartHome.Postgres.Tests.RepositoryTests.MissingConnectionFailsAndUnavailableDatabaseDoesNotFallBackToJson" storage="c:\users\khoaa\orca\workspaces\smarthomeiot\team-integration-20261204\2-backend-csharp\smarthome.postgres.tests\bin\debug\net10.0\smarthome.postgres.tests.dll" id="3dd638b6-fa37-7d5e-93a5-315d672828e6">
+      <Execution id="8349b576-7af4-495b-a165-76871c0f3b58" />
+      <TestMethod codeBase="C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SmartHome.Postgres.Tests.RepositoryTests" name="MissingConnectionFailsAndUnavailableDatabaseDoesNotFallBackToJson" />
+    </UnitTest>
+    <UnitTest name="SmartHome.Postgres.Tests.RepositoryTests.LogIdsRemainUniqueBeyondOld500ItemBoundaryAndAcrossRepositoryInstances" storage="c:\users\khoaa\orca\workspaces\smarthomeiot\team-integration-20261204\2-backend-csharp\smarthome.postgres.tests\bin\debug\net10.0\smarthome.postgres.tests.dll" id="5fc6ef30-d7a7-3c89-d344-93b4ce87c352">
+      <Execution id="466fd40d-ce37-4111-94f0-d594f29ae14b" />
+      <TestMethod codeBase="C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SmartHome.Postgres.Tests.RepositoryTests" name="LogIdsRemainUniqueBeyondOld500ItemBoundaryAndAcrossRepositoryInstances" />
+    </UnitTest>
+    <UnitTest name="SmartHome.Postgres.Tests.RepositoryTests.FailedLogRollsBackCountersAndRetryCommitsPendingIncrementOnce" storage="c:\users\khoaa\orca\workspaces\smarthomeiot\team-integration-20261204\2-backend-csharp\smarthome.postgres.tests\bin\debug\net10.0\smarthome.postgres.tests.dll" id="940f804b-9696-9bdb-1c52-4aeedc93c42f">
+      <Execution id="5beda50e-c3df-418f-8f24-1f2da9d69b1c" />
+      <TestMethod codeBase="C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SmartHome.Postgres.Tests.RepositoryTests" name="FailedLogRollsBackCountersAndRetryCommitsPendingIncrementOnce" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="2cd94d8a-ea36-2cd7-9ae8-9e35051b8173" executionId="b7f49c18-8780-4670-af74-88dd03320abf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b31edb55-3ffb-09a7-5ac9-09dcf2bc9324" executionId="f068059c-94d7-428f-8839-b0028e9259c0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3dd638b6-fa37-7d5e-93a5-315d672828e6" executionId="8349b576-7af4-495b-a165-76871c0f3b58" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2d34bf19-dc4f-f0d6-a930-d83a09bc349b" executionId="42ec41df-1d80-4658-a8a8-954dc1bb7b0e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e34b101a-5f8c-9464-b5c6-cfd1daf37076" executionId="cefe5057-b6f9-4ad0-92b4-53d377eaf894" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="eb77896e-f82a-c305-7dee-24b320a558c7" executionId="5610b8d5-8955-47d6-9b68-7cebacb91c62" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="940f804b-9696-9bdb-1c52-4aeedc93c42f" executionId="5beda50e-c3df-418f-8f24-1f2da9d69b1c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5a3e4bd8-fb46-449d-fa2b-eaf6589628f4" executionId="c06aac76-1797-403c-940e-c5be8980756f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="feb8b1f2-fc06-4b56-2fb7-41091a139bf0" executionId="6187ba37-a783-4489-aed8-15ee83253a63" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6a45630a-2163-313d-74e5-123cb4df244c" executionId="cd0dc2f9-c50c-457f-bf03-f18717833d91" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5fc6ef30-d7a7-3c89-d344-93b4ce87c352" executionId="466fd40d-ce37-4111-94f0-d594f29ae14b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3b7f05b4-de90-ca35-6794-4b4b2412e60c" executionId="13dcebb6-e05d-4c6b-ad81-b61c86b998c7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="12" executed="12" passed="12" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.13)&#xD;
+[xUnit.net 00:00:00.75]   Discovering: SmartHome.Postgres.Tests&#xD;
+[xUnit.net 00:00:00.86]   Discovered:  SmartHome.Postgres.Tests&#xD;
+[xUnit.net 00:00:00.92]   Starting:    SmartHome.Postgres.Tests&#xD;
+[xUnit.net 00:00:33.63]   Finished:    SmartHome.Postgres.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

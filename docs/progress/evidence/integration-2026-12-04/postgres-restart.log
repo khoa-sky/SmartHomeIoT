@@ -1,0 +1,10 @@
+COMMAND: dotnet SmartHome.Postgres.Tests.dll --probe-write (guarded test DB)
+1
+WRITE_EXIT=0
+ Container smarthome-team-integration-pg-20261204 Restarting 
+ Container smarthome-team-integration-pg-20261204 Started 
+ Container smarthome-team-integration-pg-20261204 Running 
+ Container smarthome-team-integration-pg-20261204 Waiting 
+ Container smarthome-team-integration-pg-20261204 Healthy 
+1
+READ_EXIT=0

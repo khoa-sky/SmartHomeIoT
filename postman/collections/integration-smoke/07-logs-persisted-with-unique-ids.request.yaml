@@ -1,0 +1,17 @@
+$kind: http-request
+name: "Logs persisted with unique IDs"
+order: 7000
+method: GET
+url: "{{base_url}}/api/analytics/logs?category=DIEU_KHIEN&limit=100"
+queryParams:
+  - key: "category"
+    value: "DIEU_KHIEN"
+  - key: "limit"
+    value: "100"
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: "const base = pm.environment.get('base_url') || pm.collectionVariables.get('base_url'); if (!/^http:\\/\\/(127\\.0\\.0\\.1|localhost):[0-9]+$/.test(base) || pm.environment.get('isolatedIntegration') !== 'true') { pm.execution.skipRequest(); throw new Error('Only an explicitly isolated local integration API is allowed'); }"
+  - type: afterResponse
+    language: text/javascript
+    code: "pm.test('HTTP 200',()=>pm.response.to.have.status(200));const a=pm.response.json();pm.test('Log IDs unique and LIGHT command persisted',()=>{pm.expect(a).to.be.an('array');pm.expect(new Set(a.map(x=>String(x.id))).size).to.eql(a.length);const x=a.find(x=>x.message.includes('[LIGHT = ON]'));pm.expect(x).to.exist;pm.collectionVariables.set('command_log_id',String(x.id));});"

@@ -1,0 +1,75 @@
+{
+  "target": "real local API + PostgreSQL, disconnected loopback MQTT",
+  "events": [
+    {
+      "label": "before-restart",
+      "pid": 11188,
+      "baseUrl": "http://127.0.0.1:60301",
+      "ready": true
+    },
+    {
+      "label": "postman-full",
+      "command": [
+        "postman",
+        "collection",
+        "run",
+        "postman/collections/integration-smoke",
+        "--env-var",
+        "base_url=http://127.0.0.1:60301",
+        "--env-var",
+        "isolatedIntegration=true",
+        "--no-report-events"
+      ],
+      "exitCode": 0
+    },
+    {
+      "captureBeforeRestart": {
+        "id": 4,
+        "category": "DIEU_KHIEN"
+      }
+    },
+    {
+      "label": "after-restart",
+      "pid": 19616,
+      "baseUrl": "http://127.0.0.1:60320",
+      "ready": true
+    },
+    {
+      "label": "postman-persistence",
+      "command": [
+        "postman",
+        "collection",
+        "run",
+        "postman/collections/integration-smoke",
+        "--env-var",
+        "base_url=http://127.0.0.1:60320",
+        "--env-var",
+        "isolatedIntegration=true",
+        "--no-report-events",
+        "-i",
+        "Verify persisted command log",
+        "--env-var",
+        "expected_log_id=4"
+      ],
+      "exitCode": 0
+    },
+    {
+      "label": "postman-offline-after-restart",
+      "command": [
+        "postman",
+        "collection",
+        "run",
+        "postman/collections/integration-smoke",
+        "--env-var",
+        "base_url=http://127.0.0.1:60320",
+        "--env-var",
+        "isolatedIntegration=true",
+        "--no-report-events",
+        "-i",
+        "Status"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "result": "passed"
+}

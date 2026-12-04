@@ -1,0 +1,430 @@
+{
+  "at": "2026-12-04T12:09:26.514Z",
+  "branch": "khoa-sky/team-integration-20261204",
+  "testedApplicationCommit": "a84efc9a027b5145d8072964fff09e4d240b061a",
+  "originalMaster": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+  "expectedPassingExitCodes": [
+    "dotnet-build",
+    "api-tests",
+    "postgres-tests",
+    "postgres-restart",
+    "web-install",
+    "web-tests",
+    "web-build",
+    "mobile-install",
+    "mobile-tests",
+    "mobile-android",
+    "mobile-ios",
+    "compose-up-retry",
+    "compose-down",
+    "postman-full",
+    "postman-persistence",
+    "postman-offline-after-restart"
+  ],
+  "tests": {
+    "api": 38,
+    "postgres": 12,
+    "web": 15,
+    "mobile": 18,
+    "postmanAssertions": {
+      "full": 25,
+      "persistence": 2,
+      "offlineAfterRestart": 3
+    }
+  },
+  "trx": {
+    "api": {
+      "total": 38,
+      "executed": 38,
+      "passed": 38,
+      "failed": 0,
+      "error": 0,
+      "timeout": 0,
+      "aborted": 0,
+      "inconclusive": 0,
+      "passedButRunAborted": 0,
+      "notRunnable": 0,
+      "notExecuted": 0,
+      "disconnected": 0,
+      "warning": 0,
+      "completed": 0,
+      "inProgress": 0,
+      "pending": 0
+    },
+    "postgres": {
+      "total": 12,
+      "executed": 12,
+      "passed": 12,
+      "failed": 0,
+      "error": 0,
+      "timeout": 0,
+      "aborted": 0,
+      "inconclusive": 0,
+      "passedButRunAborted": 0,
+      "notRunnable": 0,
+      "notExecuted": 0,
+      "disconnected": 0,
+      "warning": 0,
+      "completed": 0,
+      "inProgress": 0,
+      "pending": 0
+    }
+  },
+  "artifacts": [
+    {
+      "platform": "android",
+      "bytes": 1745794,
+      "sha256": "1e90eb6b68349d22d11d3924a978aa9da2db86f9156ae9bacf78669bfdb204dc"
+    },
+    {
+      "platform": "ios",
+      "bytes": 1740794,
+      "sha256": "753a7d046d13a85d0bc9126bf0ba23db16355bc53d01396c94219b92b6681b5d"
+    }
+  ],
+  "applicationSources": [
+    {
+      "path": "1-firmware-esp32/SmartHome_ESP32_Offline/SmartHome_ESP32_Offline.ino",
+      "sha256": "d85d79edcc763566c0429360a9a1afa13408dd5e11dc07a8a23733ad9402c882"
+    },
+    {
+      "path": "1-firmware-esp32/SmartHome_ESP32_WiFi_MQTT/SmartHome_ESP32_WiFi_MQTT.ino",
+      "sha256": "a3c3477c9b2aa702f514ec65b6c18c535915b51b2a9a341110bc61672e47c6fa"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api.Tests/AnalyticsControllerTests.cs",
+      "sha256": "ba6d830258f0465c0ce25a14ce6c29e964aaac9ecab65b346dd03dd1926520e5"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api.Tests/DeviceControllerTests.cs",
+      "sha256": "2c98eea542f42808911e24e7087fef7c3298fc1fc9460179c6f80ee51a7eb057"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api.Tests/SmartHome.Api.Tests.csproj",
+      "sha256": "45a2de6f890edd0d8658001c09b3202d52a11a2790dc5cb3b054088e78587208"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api.Tests/TestSupport.cs",
+      "sha256": "81df642def18f7f0434a0b3165feb4abdab25c0ab463e201aaf9bee351e22642"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api.sln",
+      "sha256": "35369e16843c3745f49dbee0b8f007b29886d3d749a7857c36bb24509055b0fc"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Controllers/AnalyticsController.cs",
+      "sha256": "2212f07c0de19b9d75c7d8c1c52c332e6c7cfdcd37e8decd11c353443e8d815b"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Controllers/DeviceController.cs",
+      "sha256": "c49096cefc5cdfaeaead6994c196bfbb95dc2670ac8f831a2c707b721f1e6caf"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/DTOs/SmartHomeDtos.cs",
+      "sha256": "524fe851d285f8ff6ab242f2b600c33742089acd2fb30d803958e7232c0876cf"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Data/Entities/EventLog.cs",
+      "sha256": "de0d3a9c47dc1bb6f1f70c10a99ef9786c2c3fbf32db41417e3153b5a01ed660"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Data/Entities/RepositoryState.cs",
+      "sha256": "f186f731562a84ea079fb95689cefc49e84a0c6eae49468235663a9524262bb4"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Data/Entities/SensorReading.cs",
+      "sha256": "4e67cfb65ce8309f4af7c75b94ce9aabdfa218c37390c26db245b8d4ac7dad8d"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Data/JsonSmartHomeStore.cs",
+      "sha256": "bfe740b7a323c2a642f3eebe36401f2943a827c7010f17220a663606b9546c31"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Data/PostgresSmartHomeStore.cs",
+      "sha256": "c7919bae072e528bb06727b287d6ea30ae54340ae6d28dab5cfa81b75bc2f753"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Data/SmartHomeDbContext.cs",
+      "sha256": "a82e430bab01acafdf160f07a2ca2c2c3e58a69dd2e6bbf4188a10a83698cb32"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Data/SmartHomeRepository.cs",
+      "sha256": "643a0a61735548d6e05dca4f369bd3744cc2168542841b5a709092bba6d53a7a"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Data/StorageRegistration.cs",
+      "sha256": "68b109c5dd15e0158142af0eded5521e009aea87b47f304be8114c0d674bd3b3"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Hubs/SmartHomeHub.cs",
+      "sha256": "ee18e8a87f2aab96ffa06dc6c128531b85f0ce2b66595d483e784e3e1aa4a8c9"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Migrations/20261202161059_InitialPostgres.Designer.cs",
+      "sha256": "cf380c1442efaed560aeae2b2614ba8feb23eb37746aa3faa47910a666ec71a1"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Migrations/20261202161059_InitialPostgres.cs",
+      "sha256": "ab538d55db2a6717f57f548093bfa2126e71517bccef4a964cf39bfc81c67731"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Migrations/SmartHomeDbContextModelSnapshot.cs",
+      "sha256": "dbdfb5a7dd5ed20ecea3cbf95f6b93d3dbc264b3bd6b1290f81303c3d6fa9e00"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Program.cs",
+      "sha256": "6bb8771cb352b5af31f50d1478c3c585fc79e8d452650cea280c8211a86cdd4f"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Properties/launchSettings.json",
+      "sha256": "2a7d4f1c8df8db53c5f00072728a0628cab328260ff690e72d3deb4de44f2b50"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/Services/MqttWorkerService.cs",
+      "sha256": "4816e2b2359b1413028256baf3f4f39520c1d2d53469b4d35d67475c8591eb4e"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/SmartHome.Api.csproj",
+      "sha256": "7fa05d2dbc795391b8888e217280e777a4d000c271dddbb9899d5672ba27fe1a"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Api/appsettings.json",
+      "sha256": "168d6b2f7125988681b8707a489778832bb311f7cd446f78152fdd7516fc52a0"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Postgres.Tests/Program.cs",
+      "sha256": "ead9bf6d41979ffce75ace46a6aa48fd18c896e0ed96bb13742ee8adb3e8beee"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Postgres.Tests/RepositoryTests.cs",
+      "sha256": "33030e5177f58cdb2f7c1df2f5d1ee81c4bcef9f49a8f6b02e7be0ae5cc7afa5"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Postgres.Tests/SmartHome.Postgres.Tests.csproj",
+      "sha256": "81173b688f6535244fb88dda4d1b1b3538eeeb5f6c4bcd5d1de128bf77adef7d"
+    },
+    {
+      "path": "2-backend-csharp/SmartHome.Postgres.Tests/TestResults/SmartHome.Postgres.Tests.trx",
+      "sha256": "8aa63b1af3af39876950a44994f5257f37507676d2516753c1a8fc2c4d605cbb"
+    },
+    {
+      "path": "3-frontend-react/index.html",
+      "sha256": "bb2d19a0da5a9857f44f3b1a93f885cd758afba8e7e879e04034bbb9f571e319"
+    },
+    {
+      "path": "3-frontend-react/package-lock.json",
+      "sha256": "ee32bba01e42a1fcafc06240aabb21f26f2ee876b9d4e1da30ae99a30fa70d6c"
+    },
+    {
+      "path": "3-frontend-react/package.json",
+      "sha256": "6f66e6d384af8796294c514995a5047db5c7103a54e1ae3e28809db915c96c8a"
+    },
+    {
+      "path": "3-frontend-react/postcss.config.js",
+      "sha256": "d00d62d72fecfc7e4dc649a070e4767f89235844aba390bf6b4ba192b9722957"
+    },
+    {
+      "path": "3-frontend-react/src/App.jsx",
+      "sha256": "0c8d98881c5d7ace84f88a16df5fcec644bb81a2294d0d1b2d76b8ad7c1e1aea"
+    },
+    {
+      "path": "3-frontend-react/src/assets/scandinavian-living-room.jpg",
+      "sha256": "35a8c3e7a184a08704ad72606935ca6f6ee5533905059d2ec7a13225d3ef272e"
+    },
+    {
+      "path": "3-frontend-react/src/components/AnalyticsCard.jsx",
+      "sha256": "5449028e6783f148d7a509de5f057a90c22febd009445ae7d54677fce33690f8"
+    },
+    {
+      "path": "3-frontend-react/src/components/AnalyticsView.jsx",
+      "sha256": "a633f4cdf431be904a6e8e12042c3862e91b2d13538b01b888013fe3e56b667b"
+    },
+    {
+      "path": "3-frontend-react/src/components/AnimatedNumber.jsx",
+      "sha256": "3c01cff12622d5ea89702e935637535ae2f30ffa479a2b8f4eca0227e7a1cb91"
+    },
+    {
+      "path": "3-frontend-react/src/components/CircularGauge.jsx",
+      "sha256": "ba1f4752410c6dd90333a9e3d0b86b6b8cc98efb77952ed1ccfcbe5d3538091c"
+    },
+    {
+      "path": "3-frontend-react/src/components/ConnectionBadge.jsx",
+      "sha256": "c0da7fe083255fbc953cf1d6fd8b919c1e8c02411c438c614261a54903b891fc"
+    },
+    {
+      "path": "3-frontend-react/src/components/DeviceControlPanels.jsx",
+      "sha256": "2bcc0ac2cd8e5e978ef77bf8570b104cd242781c4c746a0f85e252112a9e1dcc"
+    },
+    {
+      "path": "3-frontend-react/src/components/Header.jsx",
+      "sha256": "41b97c9ca89059f97660c35540ab3f6b1d7b9a2cf2ad401c5ced209b26e517f6"
+    },
+    {
+      "path": "3-frontend-react/src/components/HeroBanner.jsx",
+      "sha256": "9baec1c27b98e7b5ac0f1827fca8816dc9cb7196814821e2015f2da4c98a110c"
+    },
+    {
+      "path": "3-frontend-react/src/components/LivingRoomCard.jsx",
+      "sha256": "7fe99fe3ffd6a03f9e2cc9db5216ba19ef1a58d52a4bda4569aebc69be2f021c"
+    },
+    {
+      "path": "3-frontend-react/src/components/SensorCards.jsx",
+      "sha256": "01950c909c5e4252c07d3405c96fe279a654f94addb29c9c03e21424d74db470"
+    },
+    {
+      "path": "3-frontend-react/src/components/SensorOverviewGrid.jsx",
+      "sha256": "d8977a935eb6d58479de61c287bf9f1005d341cbaeffaa1eefd09a6ade9db057"
+    },
+    {
+      "path": "3-frontend-react/src/components/SettingsView.jsx",
+      "sha256": "e515f65b3deafdaadab906abf3b64c11d05ee29c0c7d90c0c37448bf7b775788"
+    },
+    {
+      "path": "3-frontend-react/src/components/Sidebar.jsx",
+      "sha256": "f916386344cbaec2b277401197f7d9d2a16cbcfc9bb4e478892c462a28892665"
+    },
+    {
+      "path": "3-frontend-react/src/components/SmartDeviceList.jsx",
+      "sha256": "9edada2bff66e269f4c0c56f7cd3307653aa53c89371793419c449c1ebed5e75"
+    },
+    {
+      "path": "3-frontend-react/src/hooks/useSmartHomeHub.js",
+      "sha256": "fe0c2e4f7de23ff97156f10a632261c2570d208202dfd0379399f82c22eee206"
+    },
+    {
+      "path": "3-frontend-react/src/index.css",
+      "sha256": "6a0924a472f105fd549365b75a9733d33844e82e0236182cdf9d1bfe51fa4401"
+    },
+    {
+      "path": "3-frontend-react/src/main.jsx",
+      "sha256": "452fa8f08fd11395e474aba40826105ee1d078f1d278203de2b58d6545f82351"
+    },
+    {
+      "path": "3-frontend-react/src/services/apiClient.js",
+      "sha256": "5d7c03fea8325940c90631a95e7a2b4f2f5dd62903cdf7d256cb9b6c6733ac38"
+    },
+    {
+      "path": "3-frontend-react/src/utils/eventLogs.js",
+      "sha256": "9364889a4516b6729caabfd45f8b99caeff8767dd06861fa0ea904e08635f026"
+    },
+    {
+      "path": "3-frontend-react/tailwind.config.js",
+      "sha256": "73fcbd07be5808a1caa3794f5556243f8e613b8d32b7f577f2efc819011e4c95"
+    },
+    {
+      "path": "3-frontend-react/tests/apiClient.test.js",
+      "sha256": "86b9d482b31f46d49a3cf84e347d2716cc8c76710c4952a6f6db2d27840dcfb0"
+    },
+    {
+      "path": "3-frontend-react/tests/eventLogs.test.js",
+      "sha256": "45090ec712469be1b8f15730a9ea537630bc7d7aeb06b961b28bbf5a4e162cc7"
+    },
+    {
+      "path": "3-frontend-react/vite.config.js",
+      "sha256": "fa1db4875aba8cb7749116bf119376a3226ecfe51fdd65d900b6f7d91e1dec22"
+    },
+    {
+      "path": "4-mobile-react-native/App.js",
+      "sha256": "5f0213fe7f2ed9b75c2f5639e375ae095a156263027cedae5168951ef12640ac"
+    },
+    {
+      "path": "4-mobile-react-native/__tests__/eventDedup.test.mjs",
+      "sha256": "73312e31f16b337eb73e4c80cca82ad8443096b92d3637e8cabea8bf319253d9"
+    },
+    {
+      "path": "4-mobile-react-native/__tests__/loadModules.mjs",
+      "sha256": "ba6f5cb89726b85b414b8f5092691cb0262ca7f29e22336cd31686954978c937"
+    },
+    {
+      "path": "4-mobile-react-native/__tests__/mobileApi.test.mjs",
+      "sha256": "24171e6cb84e6076def5204881c5fa178cc24ed18baf40475ac28dd5bdab37e4"
+    },
+    {
+      "path": "4-mobile-react-native/__tests__/serverUrl.test.mjs",
+      "sha256": "96c709692af482a3121c200ca9b490433cb1ac34b03725489694a586c9e395ed"
+    },
+    {
+      "path": "4-mobile-react-native/app.json",
+      "sha256": "7f23dd0f8c4c2ac17eb804676e0c28ff1758894e676fa646ba107f3c89ff6004"
+    },
+    {
+      "path": "4-mobile-react-native/package-lock.json",
+      "sha256": "8d2c8c20d3afe3572063cb1bfaf2ec252cb2bc0acebd856c21866789483954b8"
+    },
+    {
+      "path": "4-mobile-react-native/package.json",
+      "sha256": "cf7c37a4d08722a90497f29281df9ca164a5a123102c248e9dd9bc12c49a5917"
+    },
+    {
+      "path": "4-mobile-react-native/src/assets/scandinavian-living-room.jpg",
+      "sha256": "35a8c3e7a184a08704ad72606935ca6f6ee5533905059d2ec7a13225d3ef272e"
+    },
+    {
+      "path": "4-mobile-react-native/src/components/AnalyticsCard.js",
+      "sha256": "335f7c2fdd57cdf22dffa06169141bd35eebb2f489caffc8e7b120c112e96606"
+    },
+    {
+      "path": "4-mobile-react-native/src/components/AnalyticsTab.js",
+      "sha256": "98e5032be33c6e101e5eabbda96cc30e4abbde0536796121024527f1c1d0204d"
+    },
+    {
+      "path": "4-mobile-react-native/src/components/CircularGauge.js",
+      "sha256": "ba290622d44b8cf336345e4bb01c651d7611ba3cf9043453fc8d0d3ee9103e10"
+    },
+    {
+      "path": "4-mobile-react-native/src/components/DeviceControlPanels.js",
+      "sha256": "1b01d88d7069b549a2309b65a9fa924bf692c5b782f74b21213f145074a8f36a"
+    },
+    {
+      "path": "4-mobile-react-native/src/components/FireAlertModal.js",
+      "sha256": "73bb70879d1b6e31184633f2087193a7feb7eda54cb73236630181c9cbebde0f"
+    },
+    {
+      "path": "4-mobile-react-native/src/components/HeaderBar.js",
+      "sha256": "db66f6d4aa89f5ef6293d1d7751d94365811ea22a9020bd4111c985f5b68ef17"
+    },
+    {
+      "path": "4-mobile-react-native/src/components/LivingRoomCard.js",
+      "sha256": "89a0fcb425501970647d2251d050713781e7f3634a5120dfe8e11f609570b934"
+    },
+    {
+      "path": "4-mobile-react-native/src/components/SensorOverviewGrid.js",
+      "sha256": "dfbf42454fc5f715f5157d1e1f8965f8947f0439e7823a8937fca5a598ce981b"
+    },
+    {
+      "path": "4-mobile-react-native/src/components/SettingsTab.js",
+      "sha256": "5d8de98d0617496e643505f2bb3e9618e52dee6bdc4cfe8e38fcf4d8ed1aabec"
+    },
+    {
+      "path": "4-mobile-react-native/src/components/SmartDeviceList.js",
+      "sha256": "fdda3f3457835823649f17205144ee4a00fc87455a5d2155158d0619aab676ec"
+    },
+    {
+      "path": "4-mobile-react-native/src/services/eventDedup.js",
+      "sha256": "65beafc8cf82ed4280926a1e6c18c2d45949573ea3027dbd1519155e83565f10"
+    },
+    {
+      "path": "4-mobile-react-native/src/services/mobileApi.js",
+      "sha256": "ad33702d922e59903fa0695aedff9a0ca5fb81dc4daa4780b9c2c5bfcdd060fe"
+    },
+    {
+      "path": "4-mobile-react-native/src/services/serverUrl.js",
+      "sha256": "062975c071f4cb7f53e19b016f1edd94b924c0972b2a9b4f04774ab582f275ac"
+    },
+    {
+      "path": "4-mobile-react-native/src/theme/tokens.js",
+      "sha256": "a9d0dd0dc7c18ed78eea0df3843a3fa5e26e867a1d11f975a01a40754e2c3d3f"
+    }
+  ],
+  "limits": [
+    "MQTT intentionally disconnected at127.0.0.1:1;no ESP32/device commands delivered",
+    "SignalR negotiate checked,not actual event-stream/device acceptance",
+    "No master merge,production deployment,APK/IPA or physical phone tests",
+    "Source worktrees untouched; snapshots committed to handoff/* and merged into integration"
+  ],
+  "setupCorrections": [
+    "Initial test-only Compose healthcheck pointed at development database;fixture corrected to guarded test database and retry passed;original failed log retained",
+    "Postman --output requires login on CLI1.77;no login/signup performed;local saved collection+stdout/exit/lifecycle used instead",
+    "Request-level guard used to ensure local-only checks on CLI1.77;12 prerequest scripts observed"
+  ]
+}

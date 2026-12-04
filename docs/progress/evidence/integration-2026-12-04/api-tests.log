@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  Restored C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Api.Tests\SmartHome.Api.Tests.csproj (in 1.77 sec).
+  1 of 2 projects are up-to-date for restore.
+  SmartHome.Api -> C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Api\bin\Debug\net10.0\SmartHome.Api.dll
+  SmartHome.Api.Tests -> C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Api.Tests\bin\Debug\net10.0\SmartHome.Api.Tests.dll
+Test run for C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Api.Tests\bin\Debug\net10.0\SmartHome.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\docs\progress\evidence\integration-2026-12-04\api-tests.trx
+
+Passed!  - Failed:     0, Passed:    38, Skipped:     0, Total:    38, Duration: 15 s - SmartHome.Api.Tests.dll (net10.0)

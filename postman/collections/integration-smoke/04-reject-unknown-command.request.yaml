@@ -1,0 +1,17 @@
+$kind: http-request
+name: "Reject unknown command"
+order: 4000
+method: POST
+url: "{{base_url}}/api/device/command"
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: "{\"cmd\":\"NOT_A_COMMAND\",\"value\":\"ON\"}"
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: "const base = pm.environment.get('base_url') || pm.collectionVariables.get('base_url'); if (!/^http:\\/\\/(127\\.0\\.0\\.1|localhost):[0-9]+$/.test(base) || pm.environment.get('isolatedIntegration') !== 'true') { pm.execution.skipRequest(); throw new Error('Only an explicitly isolated local integration API is allowed'); }"
+  - type: afterResponse
+    language: text/javascript
+    code: "pm.test('HTTP 400',()=>pm.response.to.have.status(400));const x=pm.response.json();pm.test('Unknown command rejected with five supported groups',()=>{pm.expect(x.success).to.eql(false);pm.expect(x.supportedCommands).to.have.lengthOf(5);});"

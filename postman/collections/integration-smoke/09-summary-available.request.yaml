@@ -1,0 +1,12 @@
+$kind: http-request
+name: "Summary available"
+order: 9000
+method: GET
+url: "{{base_url}}/api/analytics/summary"
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: "const base = pm.environment.get('base_url') || pm.collectionVariables.get('base_url'); if (!/^http:\\/\\/(127\\.0\\.0\\.1|localhost):[0-9]+$/.test(base) || pm.environment.get('isolatedIntegration') !== 'true') { pm.execution.skipRequest(); throw new Error('Only an explicitly isolated local integration API is allowed'); }"
+  - type: afterResponse
+    language: text/javascript
+    code: "pm.test('HTTP 200',()=>pm.response.to.have.status(200));pm.test('Summary includes numeric counters and averages',()=>{const x=pm.response.json();for(const k of ['totalPumpRuns','totalPirDetections','totalRainEvents','totalFireAlerts','avgTemp'])pm.expect(x[k]).to.be.a('number');});"

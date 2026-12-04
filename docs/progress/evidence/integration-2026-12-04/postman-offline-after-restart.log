@@ -1,0 +1,34 @@
+No authorization data found. Please use the `postman login` command.
+Refer:https://learning.postman.com/docs/postman-cli/postman-cli-options/#postman-login
+
+Running your collection...
+postman
+
+SmartHome isolated integration smoke
+
+Root Status
+
+  GET http://127.0.0.1:60320/api/device/status [200 OK, 411 B, 54 ms]
+  Pass  HTTP 200
+  Pass  15 telemetry fields preserved
+  Pass  No physical ESP32 declared online
+
+---------------------------------------------------------------------
+|                         |           executed |             failed |
+--------------------------+--------------------+---------------------
+|              iterations |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|                requests |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|            test-scripts |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|      prerequest-scripts |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|              assertions |                  3 |                  0 |
+---------------------------------------------------------------------
+| total run duration: 687 ms                                        |
+---------------------------------------------------------------------
+| total data received: 263 B (approx)                               |
+---------------------------------------------------------------------
+| average response time: 54 ms [min: 54 ms, max: 54 ms, s.d.: 0 us] |
+---------------------------------------------------------------------

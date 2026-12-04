@@ -1,0 +1,18 @@
+Starting Metro Bundler
+
+| (node:17900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:17900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+Android Bundled 17426ms node_modules\expo\AppEntry.js (631 modules)
+
+› Assets (1):
+src\assets\scandinavian-living-room.jpg (818KB)
+
+› android bundles (1):
+_expo/static/js/android/AppEntry-a64525a725c3ba04ea842b46bcb2b8bb.hbc (1.7MB)
+
+› Files (1):
+metadata.json (216B)
+
+Exported: dist/android

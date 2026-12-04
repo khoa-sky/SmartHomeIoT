@@ -1,0 +1,33 @@
+No authorization data found. Please use the `postman login` command.
+Refer:https://learning.postman.com/docs/postman-cli/postman-cli-options/#postman-login
+
+Running your collection...
+postman
+
+SmartHome isolated integration smoke
+
+Root Verify persisted command log
+
+  GET http://127.0.0.1:60320/api/analytics/logs?category=DIEU_KHIEN&limit=100 [200 OK, 469 B, 320 ms]
+  Pass  HTTP 200
+  Pass  Known command ID survives process restart when rerun
+
+------------------------------------------------------------------------
+|                         |             executed |              failed |
+--------------------------+----------------------+----------------------
+|              iterations |                    1 |                   0 |
+--------------------------+----------------------+----------------------
+|                requests |                    1 |                   0 |
+--------------------------+----------------------+----------------------
+|            test-scripts |                    1 |                   0 |
+--------------------------+----------------------+----------------------
+|      prerequest-scripts |                    1 |                   0 |
+--------------------------+----------------------+----------------------
+|              assertions |                    2 |                   0 |
+------------------------------------------------------------------------
+| total run duration: 723 ms                                           |
+------------------------------------------------------------------------
+| total data received: 321 B (approx)                                  |
+------------------------------------------------------------------------
+| average response time: 320 ms [min: 320 ms, max: 320 ms, s.d.: 0 us] |
+------------------------------------------------------------------------

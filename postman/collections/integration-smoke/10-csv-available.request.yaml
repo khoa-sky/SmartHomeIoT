@@ -1,0 +1,12 @@
+$kind: http-request
+name: "CSV available"
+order: 10000
+method: GET
+url: "{{base_url}}/api/analytics/export-csv"
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: "const base = pm.environment.get('base_url') || pm.collectionVariables.get('base_url'); if (!/^http:\\/\\/(127\\.0\\.0\\.1|localhost):[0-9]+$/.test(base) || pm.environment.get('isolatedIntegration') !== 'true') { pm.execution.skipRequest(); throw new Error('Only an explicitly isolated local integration API is allowed'); }"
+  - type: afterResponse
+    language: text/javascript
+    code: "pm.test('HTTP 200',()=>pm.response.to.have.status(200));pm.test('CSV download headers',()=>{pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv');pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.csv');pm.expect(pm.response.text().length).to.be.above(20);});"

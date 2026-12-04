@@ -1,0 +1,302 @@
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (46ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "MigrationId", "ProductVersion"
+      FROM "__EFMigrationsHistory"
+      ORDER BY "MigrationId";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (10ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+          "MigrationId" character varying(150) NOT NULL,
+          "ProductVersion" character varying(32) NOT NULL,
+          CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId")
+      );
+info: Microsoft.EntityFrameworkCore.Migrations[20411]
+      Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      LOCK TABLE "__EFMigrationsHistory" IN ACCESS EXCLUSIVE MODE
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "MigrationId", "ProductVersion"
+      FROM "__EFMigrationsHistory"
+      ORDER BY "MigrationId";
+info: Microsoft.EntityFrameworkCore.Migrations[20405]
+      No migrations were applied. The database is already up to date.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (7ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT s."Id", s."LatestTelemetryJson", s."TotalFireAlerts", s."TotalPirDetections", s."TotalPumpRuns", s."TotalRainEvents"
+      FROM "State" AS s
+      LIMIT 2
+info: SmartHome.Api.Services.MqttWorkerService[0]
+      [MQTT Service] Khoi dong ket noi toi 127.0.0.1:1 | Topic: smarthome/integration-20261204/telemetry
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:60301
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204
+
+==================================================================
+  [SMART HOME & GARDEN IOT - BACKEND C# ASP.NET CORE 3-LAYER]
+  - Truy cap tren Laptop:     http://localhost:5000
+  - Truy cap tren Dien thoai: http://192.168.1.119:5000
+  - SignalR Real-time Hub:    http://192.168.1.119:5000/hubs/smarthome
+  => Nhap IP '192.168.1.119' vao o Server IP tren App Mobile React Native
+==================================================================
+
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60301/ - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type '<>f__AnonymousType9`6' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60301/ - 200 - application/json;+charset=utf-8 119.5006ms
+warn: SmartHome.Api.Services.MqttWorkerService[0]
+      [MQTT Service] Mat ket noi MQTT (No connection could be made because the target machine actively refused it.). Thu ket noi lai sau 4 giay...
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60301/ - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type '<>f__AnonymousType9`6' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60301/ - 200 - application/json;+charset=utf-8 4.7605ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60301/api/device/connection - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.DeviceController.GetConnectionInfo (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "GetConnectionInfo", controller = "Device"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.IActionResult GetConnectionInfo() on controller SmartHome.Api.Controllers.DeviceController (SmartHome.Api).
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing OkObjectResult, writing value of type '<>f__AnonymousType0`7[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Nullable`1[[System.DateTime, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.DeviceController.GetConnectionInfo (SmartHome.Api) in 16.1925ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.DeviceController.GetConnectionInfo (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60301/api/device/connection - 200 - application/json;+charset=utf-8 40.7621ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60301/api/device/status - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.DeviceController.GetStatus (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "GetStatus", controller = "Device"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[SmartHome.Api.DTOs.TelemetryDto] GetStatus() on controller SmartHome.Api.Controllers.DeviceController (SmartHome.Api).
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing OkObjectResult, writing value of type 'SmartHome.Api.DTOs.TelemetryDto'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.DeviceController.GetStatus (SmartHome.Api) in 5.802ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.DeviceController.GetStatus (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60301/api/device/status - 200 - application/json;+charset=utf-8 10.4314ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://127.0.0.1:60301/api/device/command - application/json 36
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.DeviceController.SendCommand (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "SendCommand", controller = "Device"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] SendCommand(SmartHome.Api.DTOs.CommandDto) on controller SmartHome.Api.Controllers.DeviceController (SmartHome.Api).
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing BadRequestObjectResult, writing value of type '<>f__AnonymousType1`3[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Collections.Generic.Dictionary`2+KeyCollection[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Collections.Generic.HashSet`1[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.DeviceController.SendCommand (SmartHome.Api) in 26.4894ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.DeviceController.SendCommand (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://127.0.0.1:60301/api/device/command - 400 - application/json;+charset=utf-8 40.0734ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://127.0.0.1:60301/api/device/command - application/json 33
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.DeviceController.SendCommand (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "SendCommand", controller = "Device"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] SendCommand(SmartHome.Api.DTOs.CommandDto) on controller SmartHome.Api.Controllers.DeviceController (SmartHome.Api).
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing BadRequestObjectResult, writing value of type '<>f__AnonymousType2`3[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Collections.Generic.HashSet`1[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.DeviceController.SendCommand (SmartHome.Api) in 3.0666ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.DeviceController.SendCommand (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://127.0.0.1:60301/api/device/command - 400 - application/json;+charset=utf-8 3.4175ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://127.0.0.1:60301/api/device/command - application/json 28
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.DeviceController.SendCommand (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "SendCommand", controller = "Device"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] SendCommand(SmartHome.Api.DTOs.CommandDto) on controller SmartHome.Api.Controllers.DeviceController (SmartHome.Api).
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (15ms) [Parameters=[@p='?' (DbType = Int32), @p0='?' (DbType = Int32), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      UPDATE "State" AS s
+      SET "TotalPumpRuns" = s."TotalPumpRuns" + @p,
+          "TotalPirDetections" = s."TotalPirDetections" + @p0,
+          "TotalRainEvents" = s."TotalRainEvents" + @p1,
+          "TotalFireAlerts" = s."TotalFireAlerts" + @p2
+      WHERE s."Id" = 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (10ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Logs" ("Category", "Message", "Source", "Timestamp")
+      VALUES (@p0, @p1, @p2, @p3)
+      RETURNING "Id";
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing OkObjectResult, writing value of type '<>f__AnonymousType3`4[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[SmartHome.Api.DTOs.CommandDto, SmartHome.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[SmartHome.Api.DTOs.TelemetryDto, SmartHome.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.DeviceController.SendCommand (SmartHome.Api) in 394.681ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.DeviceController.SendCommand (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://127.0.0.1:60301/api/device/command - 200 - application/json;+charset=utf-8 395.0297ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60301/api/analytics/logs?category=DIEU_KHIEN&limit=100 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.AnalyticsController.GetLogs (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "GetLogs", controller = "Analytics"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.IActionResult GetLogs(System.String, Int32) on controller SmartHome.Api.Controllers.AnalyticsController (SmartHome.Api).
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@ToLower='?', @p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT l."Id", l."Category", l."Message", l."Source", l."Timestamp"
+      FROM "Logs" AS l
+      WHERE lower(l."Category") = @ToLower
+      ORDER BY l."Id" DESC
+      LIMIT @p
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[SmartHome.Api.Data.Entities.EventLog, SmartHome.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.AnalyticsController.GetLogs (SmartHome.Api) in 76.3835ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.AnalyticsController.GetLogs (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60301/api/analytics/logs?category=DIEU_KHIEN&limit=100 - 200 - application/json;+charset=utf-8 80.3947ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60301/api/analytics/history?limit=5 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.AnalyticsController.GetHistory (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "GetHistory", controller = "Analytics"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.IActionResult GetHistory(Int32) on controller SmartHome.Api.Controllers.AnalyticsController (SmartHome.Api).
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT r."Id", r."FireAlert", r."Flame", r."Hum", r."PumpOn", r."Rain", r."Soil", r."Temp", r."Timestamp"
+      FROM "Readings" AS r
+      ORDER BY r."Id" DESC
+      LIMIT @p
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[SmartHome.Api.Data.Entities.SensorReading, SmartHome.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.AnalyticsController.GetHistory (SmartHome.Api) in 17.5537ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.AnalyticsController.GetHistory (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60301/api/analytics/history?limit=5 - 200 - application/json;+charset=utf-8 20.0113ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60301/api/analytics/summary - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.AnalyticsController.GetSummary (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "GetSummary", controller = "Analytics"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[SmartHome.Api.DTOs.SummaryDto] GetSummary() on controller SmartHome.Api.Controllers.AnalyticsController (SmartHome.Api).
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT r."Id", r."FireAlert", r."Flame", r."Hum", r."PumpOn", r."Rain", r."Soil", r."Temp", r."Timestamp"
+      FROM "Readings" AS r
+      ORDER BY r."Id" DESC
+      LIMIT @p
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT s."Id", s."LatestTelemetryJson", s."TotalFireAlerts", s."TotalPirDetections", s."TotalPumpRuns", s."TotalRainEvents"
+      FROM "State" AS s
+      LIMIT 2
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing OkObjectResult, writing value of type 'SmartHome.Api.DTOs.SummaryDto'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.AnalyticsController.GetSummary (SmartHome.Api) in 17.9335ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.AnalyticsController.GetSummary (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60301/api/analytics/summary - 200 - application/json;+charset=utf-8 19.7379ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60301/api/analytics/export-csv - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.AnalyticsController.ExportCsv (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "ExportCsv", controller = "Analytics"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.IActionResult ExportCsv() on controller SmartHome.Api.Controllers.AnalyticsController (SmartHome.Api).
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT l."Id", l."Category", l."Message", l."Source", l."Timestamp"
+      FROM "Logs" AS l
+      ORDER BY l."Id" DESC
+      LIMIT @p
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT r."Id", r."FireAlert", r."Flame", r."Hum", r."PumpOn", r."Rain", r."Soil", r."Temp", r."Timestamp"
+      FROM "Readings" AS r
+      ORDER BY r."Id" DESC
+      LIMIT @p
+info: Microsoft.AspNetCore.Mvc.Infrastructure.FileContentResultExecutor[2]
+      Executing FileContentResult, sending file with download name 'BaoCao_SmartHome_20261204_1907.csv' ...
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.AnalyticsController.ExportCsv (SmartHome.Api) in 27.2041ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.AnalyticsController.ExportCsv (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60301/api/analytics/export-csv - 200 880 text/csv;+charset=utf-8 28.5946ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://127.0.0.1:60301/hubs/smarthome/negotiate?negotiateVersion=1 - - 0
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint '/hubs/smarthome/negotiate'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint '/hubs/smarthome/negotiate'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://127.0.0.1:60301/hubs/smarthome/negotiate?negotiateVersion=1 - 200 316 application/json 3.6932ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60301/api/analytics/logs?category=DIEU_KHIEN&limit=100 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.AnalyticsController.GetLogs (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "GetLogs", controller = "Analytics"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.IActionResult GetLogs(System.String, Int32) on controller SmartHome.Api.Controllers.AnalyticsController (SmartHome.Api).
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@ToLower='?', @p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT l."Id", l."Category", l."Message", l."Source", l."Timestamp"
+      FROM "Logs" AS l
+      WHERE lower(l."Category") = @ToLower
+      ORDER BY l."Id" DESC
+      LIMIT @p
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[SmartHome.Api.Data.Entities.EventLog, SmartHome.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.AnalyticsController.GetLogs (SmartHome.Api) in 4.1507ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.AnalyticsController.GetLogs (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60301/api/analytics/logs?category=DIEU_KHIEN&limit=100 - 200 - application/json;+charset=utf-8 4.4788ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60301/api/analytics/logs?category=DIEU_KHIEN&limit=100 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.AnalyticsController.GetLogs (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "GetLogs", controller = "Analytics"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.IActionResult GetLogs(System.String, Int32) on controller SmartHome.Api.Controllers.AnalyticsController (SmartHome.Api).
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@ToLower='?', @p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT l."Id", l."Category", l."Message", l."Source", l."Timestamp"
+      FROM "Logs" AS l
+      WHERE lower(l."Category") = @ToLower
+      ORDER BY l."Id" DESC
+      LIMIT @p
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[SmartHome.Api.Data.Entities.EventLog, SmartHome.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.AnalyticsController.GetLogs (SmartHome.Api) in 5.385ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.AnalyticsController.GetLogs (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60301/api/analytics/logs?category=DIEU_KHIEN&limit=100 - 200 - application/json;+charset=utf-8 5.9091ms

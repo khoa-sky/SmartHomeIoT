@@ -1,0 +1,15 @@
+$kind: http-request
+name: "History available"
+order: 8000
+method: GET
+url: "{{base_url}}/api/analytics/history?limit=5"
+queryParams:
+  - key: "limit"
+    value: "5"
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: "const base = pm.environment.get('base_url') || pm.collectionVariables.get('base_url'); if (!/^http:\\/\\/(127\\.0\\.0\\.1|localhost):[0-9]+$/.test(base) || pm.environment.get('isolatedIntegration') !== 'true') { pm.execution.skipRequest(); throw new Error('Only an explicitly isolated local integration API is allowed'); }"
+  - type: afterResponse
+    language: text/javascript
+    code: "pm.test('HTTP 200',()=>pm.response.to.have.status(200));pm.test('History shape and limit preserved',()=>{const a=pm.response.json();pm.expect(a).to.be.an('array');pm.expect(a.length).to.be.at.most(5);});"

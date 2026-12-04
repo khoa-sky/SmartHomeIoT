@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  Restored C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\SmartHome.Postgres.Tests.csproj (in 1.06 sec).
+  1 of 2 projects are up-to-date for restore.
+  SmartHome.Api -> C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Api\bin\Debug\net10.0\SmartHome.Api.dll
+  SmartHome.Postgres.Tests -> C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll
+Test run for C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: C:\Users\khoaA\orca\workspaces\SmartHomeIoT\team-integration-20261204\docs\progress\evidence\integration-2026-12-04\postgres-tests.trx
+
+Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 32 s - SmartHome.Postgres.Tests.dll (net10.0)

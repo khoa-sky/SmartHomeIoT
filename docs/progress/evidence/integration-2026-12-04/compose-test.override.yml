@@ -1,0 +1,9 @@
+services:
+  postgres:
+    container_name: smarthome-team-integration-pg-20261204
+    environment:
+      POSTGRES_DB: smarthome_repository_tests
+    ports: !override
+      - "127.0.0.1:55440:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -U smarthome -d smarthome_repository_tests -tAc \"SELECT 1\" | grep -qx 1"]

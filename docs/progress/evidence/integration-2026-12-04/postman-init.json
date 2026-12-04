@@ -1,0 +1,9 @@
+{
+  "cli": "1.77.0",
+  "command": "postman init --json",
+  "exitCode": 0,
+  "localFilesCreated": true,
+  "cloud": "skipped: --json without --visibility",
+  "workspaceBinding": null,
+  "generatedSkillCache": "ignored; original AGENTS preserved; versioned saved regression collection only"
+}

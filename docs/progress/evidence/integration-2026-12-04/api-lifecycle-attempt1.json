@@ -1,0 +1,30 @@
+{
+  "target": "real local API + PostgreSQL, disconnected loopback MQTT",
+  "events": [
+    {
+      "label": "before-restart",
+      "pid": 27788,
+      "baseUrl": "http://127.0.0.1:54565",
+      "ready": true
+    },
+    {
+      "label": "postman-full",
+      "command": [
+        "postman",
+        "collection",
+        "run",
+        "postman/collections/integration-smoke",
+        "--env-var",
+        "base_url=http://127.0.0.1:54565",
+        "--env-var",
+        "isolatedIntegration=true",
+        "--no-report-events",
+        "--output",
+        "C:\\Users\\khoaA\\orca\\workspaces\\SmartHomeIoT\\team-integration-20261204\\docs\\progress\\evidence\\integration-2026-12-04\\postman-full"
+      ],
+      "exitCode": 1
+    }
+  ],
+  "result": "failed",
+  "error": "Postman full failed; inspect its saved log/report"
+}

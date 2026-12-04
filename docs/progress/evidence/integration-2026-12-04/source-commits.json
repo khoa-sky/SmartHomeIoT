@@ -1,0 +1,450 @@
+{
+  "base": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+  "target": "C:\\Users\\khoaA\\orca\\workspaces\\SmartHomeIoT\\team-integration-20261204",
+  "integrationBranch": "khoa-sky/team-integration-20261204",
+  "groups": [
+    {
+      "name": "postgresql",
+      "sourceWorktree": "plan-postgresql",
+      "branch": "handoff/postgresql-20261204",
+      "files": [
+        {
+          "path": "2-backend-csharp/SmartHome.Api/Data/Entities/EventLog.cs",
+          "sha256": "de0d3a9c47dc1bb6f1f70c10a99ef9786c2c3fbf32db41417e3153b5a01ed660",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "de0d3a9c47dc1bb6f1f70c10a99ef9786c2c3fbf32db41417e3153b5a01ed660"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/Data/Entities/RepositoryState.cs",
+          "sha256": "4613d9826dda97b46b1c4ea0eb384c63cac7ea95565aa4d1fa653cbbe368f94a",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "4613d9826dda97b46b1c4ea0eb384c63cac7ea95565aa4d1fa653cbbe368f94a"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/Data/Entities/SensorReading.cs",
+          "sha256": "4e67cfb65ce8309f4af7c75b94ce9aabdfa218c37390c26db245b8d4ac7dad8d",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "4e67cfb65ce8309f4af7c75b94ce9aabdfa218c37390c26db245b8d4ac7dad8d"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/Data/JsonSmartHomeStore.cs",
+          "sha256": "987097b806820a7e52088b10a23cf70ada2eac7d2fc0566e947de24e458d3065",
+          "eofBlankLinesNormalized": true,
+          "integrationSha256": "bfe740b7a323c2a642f3eebe36401f2943a827c7010f17220a663606b9546c31"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/Data/PostgresSmartHomeStore.cs",
+          "sha256": "62050f67cfc3d20084f7f31d270d4c2e42635bdacabd9015fb4a7d691890197b",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "62050f67cfc3d20084f7f31d270d4c2e42635bdacabd9015fb4a7d691890197b"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/Data/SmartHomeDbContext.cs",
+          "sha256": "9ca65f1eca711a8dd1321f372d8af4d811929f218375c1020f108d9c28c09d44",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "9ca65f1eca711a8dd1321f372d8af4d811929f218375c1020f108d9c28c09d44"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/Data/SmartHomeRepository.cs",
+          "sha256": "3799e2175c3f91cc770f336c713d2da90270a0d251174a64e45a29e282595a19",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "3799e2175c3f91cc770f336c713d2da90270a0d251174a64e45a29e282595a19"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/Data/StorageRegistration.cs",
+          "sha256": "8e3dc9767d2e07ca007ecb7596d1bf8dee420b9a079e1576d83a2106ead9f303",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "8e3dc9767d2e07ca007ecb7596d1bf8dee420b9a079e1576d83a2106ead9f303"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/Migrations/20261202161059_InitialPostgres.Designer.cs",
+          "sha256": "cf380c1442efaed560aeae2b2614ba8feb23eb37746aa3faa47910a666ec71a1",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "cf380c1442efaed560aeae2b2614ba8feb23eb37746aa3faa47910a666ec71a1"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/Migrations/20261202161059_InitialPostgres.cs",
+          "sha256": "ab538d55db2a6717f57f548093bfa2126e71517bccef4a964cf39bfc81c67731",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "ab538d55db2a6717f57f548093bfa2126e71517bccef4a964cf39bfc81c67731"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/Migrations/SmartHomeDbContextModelSnapshot.cs",
+          "sha256": "dbdfb5a7dd5ed20ecea3cbf95f6b93d3dbc264b3bd6b1290f81303c3d6fa9e00",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "dbdfb5a7dd5ed20ecea3cbf95f6b93d3dbc264b3bd6b1290f81303c3d6fa9e00"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/Program.cs",
+          "sha256": "6bb8771cb352b5af31f50d1478c3c585fc79e8d452650cea280c8211a86cdd4f",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "6bb8771cb352b5af31f50d1478c3c585fc79e8d452650cea280c8211a86cdd4f"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/SmartHome.Api.csproj",
+          "sha256": "7fa05d2dbc795391b8888e217280e777a4d000c271dddbb9899d5672ba27fe1a",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "7fa05d2dbc795391b8888e217280e777a4d000c271dddbb9899d5672ba27fe1a"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api/appsettings.json",
+          "sha256": "168d6b2f7125988681b8707a489778832bb311f7cd446f78152fdd7516fc52a0",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "168d6b2f7125988681b8707a489778832bb311f7cd446f78152fdd7516fc52a0"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Postgres.Tests/Program.cs",
+          "sha256": "9d0004a2ed88fe144d278846dd4fdc36399624648eb4cf776ebad608fe4a13e6",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "9d0004a2ed88fe144d278846dd4fdc36399624648eb4cf776ebad608fe4a13e6"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Postgres.Tests/README.md",
+          "sha256": "9eecf42f80c2bb4220d9f6f47db8cad268ff071ac5acc560d0dab13909a63f6c",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "9eecf42f80c2bb4220d9f6f47db8cad268ff071ac5acc560d0dab13909a63f6c"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Postgres.Tests/RepositoryTests.cs",
+          "sha256": "91adb904f5a9f7b3abcb300fc75d3709c755f6e51621fda788fbd8b15102c608",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "91adb904f5a9f7b3abcb300fc75d3709c755f6e51621fda788fbd8b15102c608"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Postgres.Tests/SmartHome.Postgres.Tests.csproj",
+          "sha256": "6bd566ac3f9b13a2ba3089d2b2853b5f6a5b65322589f05ebf695afdb9217a53",
+          "eofBlankLinesNormalized": true,
+          "integrationSha256": "ca1520718907ce3e637a9600022514ab3b542d2883eec83a3e319853b9ff23f8"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Postgres.Tests/TestResults/SmartHome.Postgres.Tests.trx",
+          "sha256": "8f3a18c78a006c4654725541adc8dca1155058b98b67f25ec77cadde667f3dab",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "8f3a18c78a006c4654725541adc8dca1155058b98b67f25ec77cadde667f3dab"
+        }
+      ],
+      "commit": "88dd4c55448dac7356ca34a1b0e69345f4cc75b7",
+      "mergeCommit": "943a6377a25709dc0bbc63f966654e4b153a9d77"
+    },
+    {
+      "name": "server-tests",
+      "sourceWorktree": "plan-server",
+      "branch": "handoff/server-tests-20261204",
+      "files": [
+        {
+          "path": "2-backend-csharp/SmartHome.Api.Tests/AnalyticsControllerTests.cs",
+          "sha256": "da5cc455ef4a6040b13be2f9341644b61f4c33a38ab4456b3cd48c2ef39a1df4",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "da5cc455ef4a6040b13be2f9341644b61f4c33a38ab4456b3cd48c2ef39a1df4"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api.Tests/DeviceControllerTests.cs",
+          "sha256": "8e24753276cd532ce75f20f5d59596687ce590df79bd8413386623c3f14b2512",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "8e24753276cd532ce75f20f5d59596687ce590df79bd8413386623c3f14b2512"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api.Tests/SmartHome.Api.Tests.csproj",
+          "sha256": "97e42a54444c50bd6414a14e57a83dfe0d7a92f3da183c34e6e214f0dd9fe9e7",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "97e42a54444c50bd6414a14e57a83dfe0d7a92f3da183c34e6e214f0dd9fe9e7"
+        },
+        {
+          "path": "2-backend-csharp/SmartHome.Api.Tests/TestSupport.cs",
+          "sha256": "dd0af31160fb4206eed5454b16b6a75932675bd10e4361121ec6f67e1203f59e",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "dd0af31160fb4206eed5454b16b6a75932675bd10e4361121ec6f67e1203f59e"
+        }
+      ],
+      "commit": "65a6e73d01e46ccbd0ec1f2e6d1a29695e857333",
+      "mergeCommit": "19cd03eeb21450198777f81958c402c45eac147c"
+    },
+    {
+      "name": "postgres-compose",
+      "sourceWorktree": "plan-deployment",
+      "branch": "handoff/postgres-compose-20261204",
+      "files": [
+        {
+          "path": ".env.example",
+          "sha256": "345befed9f0cdacbf84447d8d86870cf89b124406a371e9070bbbff5b6216d52",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "345befed9f0cdacbf84447d8d86870cf89b124406a371e9070bbbff5b6216d52"
+        },
+        {
+          "path": "compose.postgres.yml",
+          "sha256": "7b1013ba7932d5f87e801995d7a87f2d39ab4a1aba93f7c2b6def167a13b3f33",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "7b1013ba7932d5f87e801995d7a87f2d39ab4a1aba93f7c2b6def167a13b3f33"
+        },
+        {
+          "path": "docs/LOCAL_POSTGRESQL.md",
+          "sha256": "a15b1208fe216cff8bd8591f98256c89a3bd96ccb2c02eb8a3f3ea66a05c2414",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "a15b1208fe216cff8bd8591f98256c89a3bd96ccb2c02eb8a3f3ea66a05c2414"
+        }
+      ],
+      "commit": "ef8bc3a0e6270e5f30be9675b075769939c1b9ba",
+      "mergeCommit": "0ef0acdeb97cc7aa366d054fed4803646fb51b94"
+    },
+    {
+      "name": "web",
+      "sourceWorktree": "plan-web",
+      "branch": "handoff/web-20261204",
+      "files": [
+        {
+          "path": "3-frontend-react/package.json",
+          "sha256": "6f66e6d384af8796294c514995a5047db5c7103a54e1ae3e28809db915c96c8a",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "6f66e6d384af8796294c514995a5047db5c7103a54e1ae3e28809db915c96c8a"
+        },
+        {
+          "path": "3-frontend-react/src/App.jsx",
+          "sha256": "0c8d98881c5d7ace84f88a16df5fcec644bb81a2294d0d1b2d76b8ad7c1e1aea",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "0c8d98881c5d7ace84f88a16df5fcec644bb81a2294d0d1b2d76b8ad7c1e1aea"
+        },
+        {
+          "path": "3-frontend-react/src/components/AnalyticsView.jsx",
+          "sha256": "b334464e0e3d61bda9ea36acf7dda039bdb55e8c1ba80ae14d8df33e217af99a",
+          "eofBlankLinesNormalized": true,
+          "integrationSha256": "a633f4cdf431be904a6e8e12042c3862e91b2d13538b01b888013fe3e56b667b"
+        },
+        {
+          "path": "3-frontend-react/src/components/Header.jsx",
+          "sha256": "41b97c9ca89059f97660c35540ab3f6b1d7b9a2cf2ad401c5ced209b26e517f6",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "41b97c9ca89059f97660c35540ab3f6b1d7b9a2cf2ad401c5ced209b26e517f6"
+        },
+        {
+          "path": "3-frontend-react/src/services/apiClient.js",
+          "sha256": "1cb0692b86ab8d9c1838fe175a6cb5708606bf0eac0ddefbe0fc1e556359fbad",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "1cb0692b86ab8d9c1838fe175a6cb5708606bf0eac0ddefbe0fc1e556359fbad"
+        },
+        {
+          "path": "3-frontend-react/src/utils/eventLogs.js",
+          "sha256": "bd15515ce19310a685231e88811ab8e91b793b5139944a3327fd8bce9ce79a01",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "bd15515ce19310a685231e88811ab8e91b793b5139944a3327fd8bce9ce79a01"
+        },
+        {
+          "path": "3-frontend-react/tests/apiClient.test.js",
+          "sha256": "55e72b8edb2abfe170c22db4c4a5219f4af8f62cf0bd3b1f8161bdc0e3c7652d",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "55e72b8edb2abfe170c22db4c4a5219f4af8f62cf0bd3b1f8161bdc0e3c7652d"
+        },
+        {
+          "path": "3-frontend-react/tests/eventLogs.test.js",
+          "sha256": "3c9e87a499d1fa315649d9c5a967b31f37fd8b7395cbfd9d609754d48f3c5c5b",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "3c9e87a499d1fa315649d9c5a967b31f37fd8b7395cbfd9d609754d48f3c5c5b"
+        },
+        {
+          "path": "3-frontend-react/vite.config.js",
+          "sha256": "fa1db4875aba8cb7749116bf119376a3226ecfe51fdd65d900b6f7d91e1dec22",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "fa1db4875aba8cb7749116bf119376a3226ecfe51fdd65d900b6f7d91e1dec22"
+        }
+      ],
+      "commit": "8f635f90610245622c90fca09459f7e32003a8d2",
+      "mergeCommit": "36fa1e769e0691b3f7d01be4e03a839728c756e6"
+    },
+    {
+      "name": "mobile",
+      "sourceWorktree": "plan-mobile",
+      "branch": "handoff/mobile-20261204",
+      "files": [
+        {
+          "path": "4-mobile-react-native/App.js",
+          "sha256": "5f0213fe7f2ed9b75c2f5639e375ae095a156263027cedae5168951ef12640ac",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "5f0213fe7f2ed9b75c2f5639e375ae095a156263027cedae5168951ef12640ac"
+        },
+        {
+          "path": "4-mobile-react-native/__tests__/eventDedup.test.mjs",
+          "sha256": "8b914c7736cb9912218692b1e3c907d342f0538d6cdb9ded41482d38bb89354d",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "8b914c7736cb9912218692b1e3c907d342f0538d6cdb9ded41482d38bb89354d"
+        },
+        {
+          "path": "4-mobile-react-native/__tests__/loadModules.mjs",
+          "sha256": "c5b0e593ff72dcf2d72211200ebdba2355ba128ffd7fef19d2f7c202d26f1463",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "c5b0e593ff72dcf2d72211200ebdba2355ba128ffd7fef19d2f7c202d26f1463"
+        },
+        {
+          "path": "4-mobile-react-native/__tests__/mobileApi.test.mjs",
+          "sha256": "abd86d3812bff962d929df175dafac270ae01b56d90a23dc018b05ad9b739807",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "abd86d3812bff962d929df175dafac270ae01b56d90a23dc018b05ad9b739807"
+        },
+        {
+          "path": "4-mobile-react-native/__tests__/serverUrl.test.mjs",
+          "sha256": "5927e7ea2864d67d54fb0647ce8a899d84dc8fc2ffe1ef9c2b03288622bc0b05",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "5927e7ea2864d67d54fb0647ce8a899d84dc8fc2ffe1ef9c2b03288622bc0b05"
+        },
+        {
+          "path": "4-mobile-react-native/package.json",
+          "sha256": "cf7c37a4d08722a90497f29281df9ca164a5a123102c248e9dd9bc12c49a5917",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "cf7c37a4d08722a90497f29281df9ca164a5a123102c248e9dd9bc12c49a5917"
+        },
+        {
+          "path": "4-mobile-react-native/src/components/AnalyticsTab.js",
+          "sha256": "98e5032be33c6e101e5eabbda96cc30e4abbde0536796121024527f1c1d0204d",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "98e5032be33c6e101e5eabbda96cc30e4abbde0536796121024527f1c1d0204d"
+        },
+        {
+          "path": "4-mobile-react-native/src/components/HeaderBar.js",
+          "sha256": "db66f6d4aa89f5ef6293d1d7751d94365811ea22a9020bd4111c985f5b68ef17",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "db66f6d4aa89f5ef6293d1d7751d94365811ea22a9020bd4111c985f5b68ef17"
+        },
+        {
+          "path": "4-mobile-react-native/src/components/SettingsTab.js",
+          "sha256": "5d8de98d0617496e643505f2bb3e9618e52dee6bdc4cfe8e38fcf4d8ed1aabec",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "5d8de98d0617496e643505f2bb3e9618e52dee6bdc4cfe8e38fcf4d8ed1aabec"
+        },
+        {
+          "path": "4-mobile-react-native/src/services/eventDedup.js",
+          "sha256": "7322250d8a53afe06059b1d68834d44c5b82e43e828d6128898e7f2ec1cc1d93",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "7322250d8a53afe06059b1d68834d44c5b82e43e828d6128898e7f2ec1cc1d93"
+        },
+        {
+          "path": "4-mobile-react-native/src/services/mobileApi.js",
+          "sha256": "ad33702d922e59903fa0695aedff9a0ca5fb81dc4daa4780b9c2c5bfcdd060fe",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "ad33702d922e59903fa0695aedff9a0ca5fb81dc4daa4780b9c2c5bfcdd060fe"
+        },
+        {
+          "path": "4-mobile-react-native/src/services/serverUrl.js",
+          "sha256": "bf8673bd6b3c62231b5e0093c42224524d525c5fa2478dc39ed640689186535c",
+          "eofBlankLinesNormalized": false,
+          "integrationSha256": "bf8673bd6b3c62231b5e0093c42224524d525c5fa2478dc39ed640689186535c"
+        }
+      ],
+      "commit": "1367dc1ad04136e9c4e1715a8bd53443b2d9b650",
+      "mergeCommit": "2924f349ecfe391a98172b4ae3da5feebb898b11"
+    },
+    {
+      "name": "firmware-checklist",
+      "sourceWorktree": "plan-firmware",
+      "branch": "handoff/firmware-checklist-20261204",
+      "files": [
+        {
+          "path": "docs/FIRMWARE_ACCEPTANCE_CHECKLIST.md",
+          "sha256": "a7f39b870c2debeeb0c91a2ae8e5cd002a6a82f876362d30a354b3230fbbb448",
+          "markdownWhitespaceNormalized": true,
+          "integrationSha256": "eb711b3388c12da2807960394a359bb74ee4ee87ca98458f541268fc5066cd80"
+        }
+      ],
+      "commit": "c2ec8c4399a43a218ffc0ec4673f40734fe1ee43",
+      "mergeCommit": "f0c20dcf3152b018828b080478a16a0ec2c39ff9"
+    }
+  ],
+  "documentation": {
+    "branch": "handoff/docs-20261204",
+    "commit": "331570d09afe224ccf708818830d3ed4c7ecd010",
+    "mergeCommit": "a84efc9a027b5145d8072964fff09e4d240b061a",
+    "files": [
+      "4-mobile-react-native/README.md",
+      "AGENTS.md",
+      "README.md",
+      "docs/PROJECT_PROGRESS_AND_REQUIREMENTS.md",
+      "docs/SYSTEM_SPECIFICATION.md",
+      "docs/TEAM_WORKFLOW_AND_GIT_RULES.md",
+      "docs/progress/DAY_RESULT_2026-12-04.md",
+      "docs/progress/README.md",
+      "docs/progress/STATUS.md",
+      "docs/progress/app.js",
+      "docs/progress/data.js",
+      "docs/progress/evidence/audit-2026-12-02.json",
+      "docs/progress/evidence/audit-2026-12-04.json",
+      "docs/progress/evidence/browser-checks-2026-12-02.json",
+      "docs/progress/evidence/clients-2026-12-04/android-metadata.json",
+      "docs/progress/evidence/clients-2026-12-04/commands.json",
+      "docs/progress/evidence/clients-2026-12-04/ios-metadata.json",
+      "docs/progress/evidence/clients-2026-12-04/mobile-test.exitcode.txt",
+      "docs/progress/evidence/clients-2026-12-04/mobile-test.stderr.log",
+      "docs/progress/evidence/clients-2026-12-04/mobile-test.stdout.log",
+      "docs/progress/evidence/clients-2026-12-04/source-snapshot.json",
+      "docs/progress/evidence/clients-2026-12-04/tracker-final.json",
+      "docs/progress/evidence/clients-2026-12-04/verification.json",
+      "docs/progress/evidence/clients-2026-12-04/web-build.exitcode.txt",
+      "docs/progress/evidence/clients-2026-12-04/web-build.stderr.log",
+      "docs/progress/evidence/clients-2026-12-04/web-build.stdout.log",
+      "docs/progress/evidence/clients-2026-12-04/web-test.exitcode.txt",
+      "docs/progress/evidence/clients-2026-12-04/web-test.stderr.log",
+      "docs/progress/evidence/clients-2026-12-04/web-test.stdout.log",
+      "docs/progress/evidence/desktop.png",
+      "docs/progress/evidence/documentation-cleanup-2026-12-04.json",
+      "docs/progress/evidence/documentation-tracker-2026-12-04.json",
+      "docs/progress/evidence/firmware-checklist-snapshot.md",
+      "docs/progress/evidence/local-agents-started-2026-12-04.json",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/combined.trx",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/exitcode.txt",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/final-container-state.txt",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/postgres16-exitcode.txt",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/postgres16-raw.log",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/postgres16-restart-raw.log",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/postgres16.trx",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/restart-exitcodes.json",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/snapshot.json",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/test-raw.log",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/tracker-reload-reset.json",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/tracker-toggle.json",
+      "docs/progress/evidence/machine-a-combined-2026-12-04/verification.json",
+      "docs/progress/evidence/machine-a-compose-2026-12-04/RUNBOOK.md",
+      "docs/progress/evidence/machine-a-compose-2026-12-04/SHA256SUMS.txt",
+      "docs/progress/evidence/machine-a-compose-2026-12-04/raw-commands.log",
+      "docs/progress/evidence/machine-a-compose-2026-12-04/source/.env.example",
+      "docs/progress/evidence/machine-a-compose-2026-12-04/source/compose.postgres.yml",
+      "docs/progress/evidence/machine-a-compose-2026-12-04/source/docs/LOCAL_POSTGRESQL.md",
+      "docs/progress/evidence/machine-a-db-2026-12-04/2026-12-04-result.md",
+      "docs/progress/evidence/machine-a-db-2026-12-04/SmartHome.Postgres.Tests.trx",
+      "docs/progress/evidence/machine-a-db-2026-12-04/dotnet-test-2026-12-04.log",
+      "docs/progress/evidence/machine-a-db-2026-12-04/probe-restart-2026-12-04.log",
+      "docs/progress/evidence/machine-a-db-2026-12-04/source-fingerprint-combined.txt",
+      "docs/progress/evidence/machine-a-db-2026-12-04/source-fingerprint.sha256",
+      "docs/progress/evidence/machine-a-server-2026-12-04/exitcode.txt",
+      "docs/progress/evidence/machine-a-server-2026-12-04/result.md",
+      "docs/progress/evidence/machine-a-server-2026-12-04/results.trx",
+      "docs/progress/evidence/machine-a-server-2026-12-04/sha256-sources.txt",
+      "docs/progress/evidence/machine-a-server-2026-12-04/test-run-raw.txt",
+      "docs/progress/evidence/machine-a-server-2026-12-04/version.txt",
+      "docs/progress/evidence/merge-readiness-2026-12-04.json",
+      "docs/progress/evidence/mobile-local-2026-12-04/artifact-sha256.txt",
+      "docs/progress/evidence/mobile-local-2026-12-04/expo-export-android.exitcode.txt",
+      "docs/progress/evidence/mobile-local-2026-12-04/expo-export-android.raw.log",
+      "docs/progress/evidence/mobile-local-2026-12-04/expo-export-ios.exitcode.txt",
+      "docs/progress/evidence/mobile-local-2026-12-04/expo-export-ios.raw.log",
+      "docs/progress/evidence/mobile-local-2026-12-04/npm-test.exitcode.txt",
+      "docs/progress/evidence/mobile-local-2026-12-04/npm-test.raw.log",
+      "docs/progress/evidence/mobile-local-2026-12-04/result.md",
+      "docs/progress/evidence/mobile-local-2026-12-04/source-sha256.txt",
+      "docs/progress/evidence/postgresql-reported-results.md",
+      "docs/progress/evidence/state-tests-2026-12-02.txt",
+      "docs/progress/evidence/tracker-verification.md",
+      "docs/progress/evidence/web-local-2026-12-04/edge-probe.stderr.txt",
+      "docs/progress/evidence/web-local-2026-12-04/edge-probe.stdout.txt",
+      "docs/progress/evidence/web-local-2026-12-04/npm-run-build.exitcode.txt",
+      "docs/progress/evidence/web-local-2026-12-04/npm-run-build.stderr.txt",
+      "docs/progress/evidence/web-local-2026-12-04/npm-run-build.stdout.txt",
+      "docs/progress/evidence/web-local-2026-12-04/npm-test.exitcode.txt",
+      "docs/progress/evidence/web-local-2026-12-04/npm-test.stderr.txt",
+      "docs/progress/evidence/web-local-2026-12-04/npm-test.stdout.txt",
+      "docs/progress/evidence/web-local-2026-12-04/result.md",
+      "docs/progress/evidence/web-local-2026-12-04/sha256-sources.stderr.txt",
+      "docs/progress/evidence/web-local-2026-12-04/sha256-sources.txt",
+      "docs/progress/evidence/web-local-2026-12-04/versions.txt",
+      "docs/progress/index.html",
+      "docs/progress/state.js",
+      "docs/progress/style.css",
+      "docs/progress/tests/state.test.cjs"
+    ]
+  }
+}

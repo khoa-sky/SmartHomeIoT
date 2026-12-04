@@ -1,0 +1,100 @@
+No authorization data found. Please use the `postman login` command.
+Refer:https://learning.postman.com/docs/postman-cli/postman-cli-options/#postman-login
+
+Running your collection...
+postman
+
+SmartHome isolated integration smoke
+
+Root Root available
+
+  GET http://127.0.0.1:60301/ [200 OK, 616 B, 19 ms]
+  Pass  HTTP 200
+  Pass  API is running
+
+Root Broker is isolated
+
+  GET http://127.0.0.1:60301/api/device/connection [200 OK, 375 B, 42 ms]
+  Pass  HTTP 200
+  Pass  MQTT stays on loopback port1
+
+Root Status
+
+  GET http://127.0.0.1:60301/api/device/status [200 OK, 411 B, 13 ms]
+  Pass  HTTP 200
+  Pass  15 telemetry fields preserved
+  Pass  No physical ESP32 declared online
+
+Root Reject unknown command
+
+  POST http://127.0.0.1:60301/api/device/command [400 Bad Request, 295 B, 42 ms]
+  Pass  HTTP 400
+  Pass  Unknown command rejected with five supported groups
+
+Root Reject invalid LIGHT value
+
+  POST http://127.0.0.1:60301/api/device/command [400 Bad Request, 281 B, 6 ms]
+  Pass  HTTP 400
+  Pass  Invalid value rejected
+
+Root Accept local LIGHT command
+
+  POST http://127.0.0.1:60301/api/device/command [200 OK, 505 B, 397 ms]
+  Pass  HTTP 200
+  Pass  Accepted is distinct from broker delivery
+
+Root Logs persisted with unique IDs
+
+  GET http://127.0.0.1:60301/api/analytics/logs?category=DIEU_KHIEN&limit=100 [200 OK, 469 B, 82 ms]
+  Pass  HTTP 200
+  Pass  Log IDs unique and LIGHT command persisted
+
+Root History available
+
+  GET http://127.0.0.1:60301/api/analytics/history?limit=5 [200 OK, 420 B, 21 ms]
+  Pass  HTTP 200
+  Pass  History shape and limit preserved
+
+Root Summary available
+
+  GET http://127.0.0.1:60301/api/analytics/summary [200 OK, 324 B, 22 ms]
+  Pass  HTTP 200
+  Pass  Summary includes numeric counters and averages
+
+Root CSV available
+
+  GET http://127.0.0.1:60301/api/analytics/export-csv [200 OK, 1.12 KB, 30 ms]
+  Pass  HTTP 200
+  Pass  CSV download headers
+
+Root SignalR negotiate
+
+  POST http://127.0.0.1:60301/hubs/smarthome/negotiate?negotiateVersion=1 [200 OK, 442 B, 5 ms]
+  Pass  HTTP 200
+  Pass  SignalR negotiation supports WebSockets
+
+Root Verify persisted command log
+
+  GET http://127.0.0.1:60301/api/analytics/logs?category=DIEU_KHIEN&limit=100 [200 OK, 469 B, 5 ms]
+  Pass  HTTP 200
+  Pass  Known command ID survives process restart when rerun
+
+-----------------------------------------------------------------------
+|                         |            executed |              failed |
+--------------------------+---------------------+----------------------
+|              iterations |                   1 |                   0 |
+--------------------------+---------------------+----------------------
+|                requests |                  12 |                   0 |
+--------------------------+---------------------+----------------------
+|            test-scripts |                  12 |                   0 |
+--------------------------+---------------------+----------------------
+|      prerequest-scripts |                  12 |                   0 |
+--------------------------+---------------------+----------------------
+|              assertions |                  25 |                   0 |
+-----------------------------------------------------------------------
+| total run duration: 1439 ms                                         |
+-----------------------------------------------------------------------
+| total data received: 3.77 KB (approx)                               |
+-----------------------------------------------------------------------
+| average response time: 57 ms [min: 5 ms, max: 397 ms, s.d.: 104 ms] |
+-----------------------------------------------------------------------
