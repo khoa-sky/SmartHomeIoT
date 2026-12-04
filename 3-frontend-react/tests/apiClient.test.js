@@ -13,9 +13,11 @@ import {
   getExportCsvUrl,
   getServerRootUrl,
   getSignalRHubUrl,
+  login,
   normalizeApiBaseUrl,
   resolveApiBaseUrl,
-  sendDeviceCommand
+  sendDeviceCommand,
+  setAccessToken
 } from '../src/services/apiClient.js';
 
 function createJsonMockFetch(payload = { ok: true }, status = 200, contentType = 'application/json') {
@@ -38,6 +40,25 @@ function createJsonMockFetch(payload = { ok: true }, status = 200, contentType =
   return { calls, fetchImpl };
 }
 
+test('login token is sent on protected REST calls and never added to the login payload', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, init });
+    return { ok: true, status: 200, json: async () => url.endsWith('/login') ? { accessToken: 'test-token' } : { online: true } };
+  };
+  try {
+    const session = await login('operator', 'secret-password', { baseUrl: 'https://home.example.com', fetchImpl });
+    setAccessToken(session.accessToken);
+    await fetchDeviceStatus({ baseUrl: 'https://home.example.com', fetchImpl });
+    assert.equal(calls[0].url, 'https://home.example.com/api/auth/login');
+    assert.deepEqual(JSON.parse(calls[0].init.body), { username: 'operator', password: 'secret-password' });
+    assert.equal(calls[0].init.headers.Authorization, undefined);
+    assert.equal(calls[1].init.headers.Authorization, 'Bearer test-token');
+  } finally {
+    setAccessToken('');
+  }
+});
+
 test('resolveApiBaseUrl preserves Vite dev proxy (same-origin relative paths) when VITE_API_BASE_URL is unset', () => {
   const baseUrl = resolveApiBaseUrl({
     env: { DEV: true, VITE_API_BASE_URL: undefined },
@@ -52,7 +73,7 @@ test('resolveApiBaseUrl preserves Vite dev proxy (same-origin relative paths) wh
   assert.equal(baseUrl, '');
   assert.equal(buildApiUrl('/api/device/status', baseUrl), '/api/device/status');
   assert.equal(getSignalRHubUrl(baseUrl), '/hubs/smarthome');
-  assert.equal(getServerRootUrl(baseUrl), '/');
+  assert.equal(getServerRootUrl(baseUrl), '/api/system/info');
   assert.equal(getExportCsvUrl(baseUrl), '/api/analytics/export-csv');
 });
 
@@ -72,7 +93,7 @@ test('resolveApiBaseUrl uses same-origin on HTTPS deployments without VITE_API_B
   assert.equal(baseUrl, '');
   assert.equal(buildApiUrl('/api/device/status', baseUrl, httpsLocation), '/api/device/status');
   assert.equal(getSignalRHubUrl(baseUrl, httpsLocation), '/hubs/smarthome');
-  assert.equal(getServerRootUrl(baseUrl, httpsLocation), '/');
+  assert.equal(getServerRootUrl(baseUrl, httpsLocation), '/api/system/info');
   assert.equal(getExportCsvUrl(baseUrl, httpsLocation), '/api/analytics/export-csv');
 });
 
@@ -239,7 +260,7 @@ test('REST endpoints, SignalR hub, root info, and CSV export all share the exact
 
   const requestedUrls = calls.map((c) => c.url);
   assert.deepEqual(requestedUrls, [
-    'https://iot-api.example.com/edge/',
+    'https://iot-api.example.com/edge/api/system/info',
     'https://iot-api.example.com/edge/api/device/status',
     'https://iot-api.example.com/edge/api/device/connection',
     'https://iot-api.example.com/edge/api/device/command',
@@ -282,7 +303,7 @@ test('same-origin base URL routes REST, SignalR hub, root info, and CSV export w
   assert.deepEqual(
     calls.map((c) => c.url),
     [
-      '/',
+      '/api/system/info',
       '/api/device/status',
       '/api/analytics/logs?category=ALL&limit=120'
     ]
@@ -294,7 +315,7 @@ test('same-origin base URL routes REST, SignalR hub, root info, and CSV export w
   assert.equal(hubConn.baseUrl, 'https://home.example.com/hubs/smarthome');
 });
 
-test('fetchServerRootInfo returns null gracefully when same-origin / serves SPA HTML instead of JSON', async () => {
+test('fetchServerRootInfo returns null gracefully when info endpoint serves HTML instead of JSON', async () => {
   const htmlFetch = async () => ({
     ok: true,
     status: 200,

@@ -40,7 +40,7 @@ test('fetch helpers call endpoints under the configured base path', async () => 
     await api.fetchMobileEventLogs(input, 'ALL', 100);
 
     assert.deepEqual(calls, [
-      base,
+      `${base}/api/system/info`,
       `${base}/api/device/status`,
       `${base}/api/device/connection`,
       `${base}/api/analytics/summary`,
@@ -70,6 +70,26 @@ test('command POST keeps the contract payload and shared base', async () => {
       JSON.stringify({ cmd: 'PUMP', value: 'START' })
     );
   } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test('mobile login token is attached to protected REST calls', async () => {
+  const calls = [];
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url: String(url), options });
+    return { ok: true, text: async () => String(url).endsWith('/login') ? '{"accessToken":"mobile-token"}' : '{"online":true}' };
+  };
+  try {
+    const session = await api.loginMobile('https://home.example.com', 'operator', 'secret-password');
+    api.setMobileAccessToken(session.accessToken);
+    await api.fetchMobileDeviceStatus('https://home.example.com');
+    assert.deepEqual(JSON.parse(calls[0].options.body), { username: 'operator', password: 'secret-password' });
+    assert.equal(calls[0].options.headers.Authorization, undefined);
+    assert.equal(calls[1].options.headers.Authorization, 'Bearer mobile-token');
+  } finally {
+    api.setMobileAccessToken('');
     globalThis.fetch = previousFetch;
   }
 });

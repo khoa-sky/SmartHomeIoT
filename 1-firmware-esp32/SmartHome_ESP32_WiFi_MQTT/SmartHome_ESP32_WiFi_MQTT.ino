@@ -1,7 +1,23 @@
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <time.h>
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 #include <DHT20.h>
+#if __has_include("secrets.h")
+#include "secrets.h"
+#endif
+
+#ifndef SMARTHOME_WIFI_SSID
+#define SMARTHOME_WIFI_SSID "TEN_WIFI_CUA_BAN"
+#define SMARTHOME_WIFI_PASSWORD "MAT_KHAU_WIFI_CUA_BAN"
+#define SMARTHOME_MQTT_HOST "broker.emqx.io"
+#define SMARTHOME_MQTT_PORT 1883
+#define SMARTHOME_MQTT_USER ""
+#define SMARTHOME_MQTT_PASSWORD ""
+#define SMARTHOME_MQTT_USE_TLS false
+#define SMARTHOME_MQTT_CA_CERT ""
+#endif
 
 // ============================================================
 //  SMART HOME & GARDEN ESP32 (Vietduino) - BẢN FULL WI-FI & MQTT
@@ -11,11 +27,15 @@
 // ============================================================
 
 // ---------- CẤU HÌNH WI-FI & MQTT BROKER ----------
-const char* WIFI_SSID     = "TEN_WIFI_CUA_BAN";      // <-- Điền tên Wi-Fi (2.4GHz) của bạn
-const char* WIFI_PASSWORD = "MAT_KHAU_WIFI_CUA_BAN"; // <-- Điền mật khẩu Wi-Fi của bạn
+const char* WIFI_SSID     = SMARTHOME_WIFI_SSID;
+const char* WIFI_PASSWORD = SMARTHOME_WIFI_PASSWORD;
 
-const char* MQTT_HOST     = "broker.emqx.io";        // Hoặc IP máy tính chạy Local Broker
-const uint16_t MQTT_PORT  = 1883;
+const char* MQTT_HOST     = SMARTHOME_MQTT_HOST;
+const uint16_t MQTT_PORT  = SMARTHOME_MQTT_PORT;
+const char* MQTT_USER = SMARTHOME_MQTT_USER;
+const char* MQTT_PASSWORD = SMARTHOME_MQTT_PASSWORD;
+const bool MQTT_USE_TLS = SMARTHOME_MQTT_USE_TLS;
+const char* MQTT_CA_CERT = SMARTHOME_MQTT_CA_CERT;
 const char* TOPIC_TELEMETRY = "smarthome/khoa2026/telemetry";
 const char* TOPIC_COMMAND   = "smarthome/khoa2026/command";
 
@@ -56,7 +76,9 @@ const unsigned long TG_DE_GIU_NUT  = 1200;   // Đè giữ nút 1.2 giây (1200m
 // ---------- ĐỐI TƯỢNG ----------
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 DHT20 dht20;
-WiFiClient wifiClient;
+WiFiClient plainClient;
+WiFiClientSecure secureClient;
+Client& wifiClient = MQTT_USE_TLS ? static_cast<Client&>(secureClient) : static_cast<Client&>(plainClient);
 
 // ---------- TRẠNG THÁI ----------
 enum BomState { BOM_NGHI, BOM_CHAY, BOM_CHO };
@@ -625,23 +647,49 @@ void capNhatWiFiVaMqtt() {
     tMqttReconnect = now;
 
     wifiClient.setTimeout(1);
-    if (wifiClient.connect(MQTT_HOST, MQTT_PORT, 400)) {
+    if (MQTT_USE_TLS) {
+      // Chờ đồng hồ NTP hợp lệ để kiểm chứng thời hạn chứng chỉ TLS.
+      if (time(nullptr) < 1704067200 || strlen(MQTT_CA_CERT) == 0) return;
+      secureClient.setCACert(MQTT_CA_CERT);
+      secureClient.setHandshakeTimeout(3);
+    }
+    bool socketConnected = MQTT_USE_TLS
+      ? secureClient.connect(MQTT_HOST, MQTT_PORT, 400)
+      : plainClient.connect(MQTT_HOST, MQTT_PORT, 400);
+    if (socketConnected) {
       String clientId = "VietduinoESP32-" + String((uint32_t)ESP.getEfuseMac(), HEX);
       int idLen = clientId.length();
-      int remLen = 10 + 2 + idLen;
-      uint8_t pkt[64];
+      bool hasCredentials = strlen(MQTT_USER) > 0 && strlen(MQTT_PASSWORD) > 0;
+      int userLen = strlen(MQTT_USER), passwordLen = strlen(MQTT_PASSWORD);
+      int remLen = 10 + 2 + idLen + (hasCredentials ? 4 + userLen + passwordLen : 0);
+      uint8_t pkt[256];
+      if ((MQTT_USE_TLS && !hasCredentials) ||
+          (strlen(MQTT_USER) > 0) != (strlen(MQTT_PASSWORD) > 0) ||
+          remLen + 5 > sizeof(pkt)) {
+        Serial.println("[MQTT CONFIG] Thieu tai khoan hoac CONNECT vuot 256 byte");
+        wifiClient.stop();
+        return;
+      }
       int idx = 0;
       pkt[idx++] = 0x10; // CONNECT
       mqttWriteLength(pkt, idx, remLen);
       pkt[idx++] = 0x00; pkt[idx++] = 0x04;
       pkt[idx++] = 'M';  pkt[idx++] = 'Q'; pkt[idx++] = 'T'; pkt[idx++] = 'T';
       pkt[idx++] = 0x04; // Protocol Level 4 (MQTT 3.1.1)
-      pkt[idx++] = 0x02; // Clean Session
+      pkt[idx++] = hasCredentials ? 0xC2 : 0x02; // Username + Password + Clean Session
       pkt[idx++] = 0x00; pkt[idx++] = 30; // Keep Alive 30s
       pkt[idx++] = (idLen >> 8) & 0xFF;
       pkt[idx++] = idLen & 0xFF;
       memcpy(&pkt[idx], clientId.c_str(), idLen);
       idx += idLen;
+      if (hasCredentials) {
+        pkt[idx++] = (userLen >> 8) & 0xFF;
+        pkt[idx++] = userLen & 0xFF;
+        memcpy(&pkt[idx], MQTT_USER, userLen); idx += userLen;
+        pkt[idx++] = (passwordLen >> 8) & 0xFF;
+        pkt[idx++] = passwordLen & 0xFF;
+        memcpy(&pkt[idx], MQTT_PASSWORD, passwordLen); idx += passwordLen;
+      }
       wifiClient.write(pkt, idx);
 
       mqttConnecting = true;
@@ -731,6 +779,7 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  if (MQTT_USE_TLS) configTime(0, 0, "pool.ntp.org", "time.google.com");
 
   if (dht20.read() == DHT20_OK) {
     nhietDo = dht20.getTemperature();

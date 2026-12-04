@@ -7,7 +7,8 @@ const cp = require('node:child_process');
 const { once } = require('node:events');
 
 const root = path.resolve(__dirname, '..');
-const evidence = path.join(root, 'docs/progress/evidence/integration-2026-12-04');
+const evidence = path.join(root, 'docs/progress/evidence/stage6-command-2026-12-05');
+fs.mkdirSync(evidence, { recursive: true });
 const connection = process.env.SMARTHOME_POSTGRES_TEST_CONNECTION;
 if (!connection || !/(?:^|;)Host=127\.0\.0\.1(?:;|$)/i.test(connection) ||
     !/(?:^|;)Database=smarthome_repository_tests(?:;|$)/i.test(connection)) {
@@ -92,14 +93,9 @@ async function run(label, extra = []) {
   try {
     await start('before-restart');
     await run('full');
-    const response = await fetch(`${baseUrl}/api/analytics/logs?category=DIEU_KHIEN&limit=100`);
-    if (!response.ok) throw new Error('Could not capture command ID for restart regression');
-    const event = (await response.json()).find(x => x.message.includes('[LIGHT = ON]'));
-    if (!event) throw new Error('No LIGHT log was committed to the test database');
-    lifecycle.events.push({ captureBeforeRestart: { id: event.id, category: event.category } });
     await stop();
     await start('after-restart');
-    await run('persistence', ['-i', 'Verify persisted command log', '--env-var', `expected_log_id=${event.id}`]);
+    await run('persistence', ['-i', 'Verify rejected command stays absent after restart']);
     await run('offline-after-restart', ['-i', 'Status']);
     lifecycle.result = 'passed';
   } catch (error) {

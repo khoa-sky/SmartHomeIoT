@@ -6,6 +6,8 @@ Dự án gồm ESP32, backend C#/.NET, Web React và Mobile React Native/Expo. E
 
 Nhánh đã hợp nhất và kiểm thử: **`khoa-sky/team-integration-20261204`**. Dùng nhánh này làm base cho công việc mới; `master` vẫn ở `5bd1209`, chưa được merge hoặc triển khai production.
 
+Nhánh **`khoa-sky/stage6`** trong checkout này đang chuẩn bị truy cập khác mạng: JWT cho REST/SignalR, MQTT TLS, cấu hình Docker/Caddy và đăng nhập Web/Mobile. Đã kiểm tra local nhưng **chưa có VPS/domain/broker riêng, chưa nghiệm thu 4G**. Xem [hướng dẫn triển khai](deploy/README.md) và [bằng chứng Stage6](docs/progress/evidence/stage6-preparation-2026-12-05.md).
+
 Các snapshot nguồn đã được commit riêng vào `handoff/*-20261204` và merge vào nhánh tích hợp. Worktree `plan-*` gốc giữ nguyên để bảo toàn công việc; không dùng dirty files ở đó thay cho SHA bàn giao.
 
 | Cần biết | Tài liệu |
@@ -17,6 +19,7 @@ Các snapshot nguồn đã được commit riêng vào `handoff/*-20261204` và 
 | Telemetry/lệnh/REST/SignalR | [Hợp đồng MQTT/API](docs/MQTT_API_CONTRACT.md) |
 | Đấu nối ESP32 | [Sơ đồ chân](docs/HARDWARE_PINOUT.md) |
 | Cập nhật tiến độ | [Hướng dẫn tracker](docs/progress/README.md) |
+| Cấu hình Production/HTTPS | [Hướng dẫn triển khai Stage6](deploy/README.md) |
 | Quy tắc agent | [AGENTS](AGENTS.md) |
 
 ## Kiểm chứng trên nhánh tích hợp

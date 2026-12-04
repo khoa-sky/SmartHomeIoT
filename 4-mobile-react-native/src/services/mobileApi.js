@@ -29,6 +29,24 @@ function detectExpoHostIp() {
 export const DEFAULT_SERVER_IP = detectExpoHostIp();
 export const DEFAULT_SERVER_PORT = '5000';
 const REQUEST_TIMEOUT_MS = 5000;
+let accessToken = '';
+let onUnauthorized = null;
+export function setMobileAccessToken(token) { accessToken = token || ''; }
+export function getMobileAccessToken() { return accessToken; }
+export function setMobileUnauthorizedHandler(handler) { onUnauthorized = handler; }
+
+export async function loginMobile(serverIp, username, password) {
+  const data = await fetchJsonWithTimeout(
+    joinServerPath(buildBaseUrl(serverIp), '/api/auth/login'),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    }
+  );
+  if (!data?.accessToken) throw new Error('Server không trả về mã đăng nhập.');
+  return data;
+}
 
 export function normalizeServerInput(rawInput = DEFAULT_SERVER_IP) {
   return normalizeServerUrl(rawInput, DEFAULT_SERVER_IP);
@@ -57,6 +75,10 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEO
   try {
     const res = await fetch(url, {
       ...options,
+      headers: {
+        ...(options.headers || {}),
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+      },
       signal: controller.signal
     });
 
@@ -69,6 +91,10 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEO
     }
 
     if (!res.ok) {
+      if (res.status === 401 && accessToken) {
+        setMobileAccessToken('');
+        onUnauthorized?.();
+      }
       const msg = data?.error || data?.message || `HTTP ${res.status}`;
       const error = new Error(msg);
       error.status = res.status;
@@ -79,7 +105,7 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEO
   } catch (err) {
     if (err?.name === 'AbortError') {
       throw new Error(
-        'Quá thời gian phản hồi từ Server C# (5s). Hãy kiểm tra IP LAN và tường lửa cổng 5000.'
+        'Quá thời gian phản hồi từ Server C# (5s). Hãy kiểm tra địa chỉ HTTPS hoặc IP LAN.'
       );
     }
     throw err;
@@ -90,7 +116,7 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEO
 
 export async function fetchServerRootInfo(serverIp) {
   try {
-    return await fetchJsonWithTimeout(buildBaseUrl(serverIp));
+    return await fetchJsonWithTimeout(joinServerPath(buildBaseUrl(serverIp), '/api/system/info'));
   } catch {
     return null;
   }

@@ -1,0 +1,100 @@
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (38ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "MigrationId", "ProductVersion"
+      FROM "__EFMigrationsHistory"
+      ORDER BY "MigrationId";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (6ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (6ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+          "MigrationId" character varying(150) NOT NULL,
+          "ProductVersion" character varying(32) NOT NULL,
+          CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId")
+      );
+info: Microsoft.EntityFrameworkCore.Migrations[20411]
+      Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      LOCK TABLE "__EFMigrationsHistory" IN ACCESS EXCLUSIVE MODE
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "MigrationId", "ProductVersion"
+      FROM "__EFMigrationsHistory"
+      ORDER BY "MigrationId";
+info: Microsoft.EntityFrameworkCore.Migrations[20405]
+      No migrations were applied. The database is already up to date.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT s."Id", s."LatestTelemetryJson", s."TotalFireAlerts", s."TotalPirDetections", s."TotalPumpRuns", s."TotalRainEvents"
+      FROM "State" AS s
+      LIMIT 2
+info: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[63]
+      User profile is available. Using 'C:\Users\khoaA\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+info: SmartHome.Api.Services.MqttWorkerService[0]
+      [MQTT Service] Khoi dong ket noi toi 127.0.0.1:1 | Topic: smarthome/integration-20261204/telemetry
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:52383
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\khoaA\orca\workspaces\SmartHomeIoT\graphify-integration
+
+==================================================================
+  [SMART HOME & GARDEN IOT - BACKEND C# ASP.NET CORE 3-LAYER]
+  - Binding: http://127.0.0.1:52383
+  - LAN IP: 192.168.1.119
+==================================================================
+
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:52383/ - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type '<>f__AnonymousType10`7' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:52383/ - 200 - application/json;+charset=utf-8 82.2853ms
+warn: SmartHome.Api.Services.MqttWorkerService[0]
+      [MQTT Service] Mat ket noi MQTT (No connection could be made because the target machine actively refused it.). Thu ket noi lai sau 4 giay...
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:52383/api/analytics/logs?category=DIEU_KHIEN&limit=100 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.AnalyticsController.GetLogs (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "GetLogs", controller = "Analytics"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.IActionResult GetLogs(System.String, Int32) on controller SmartHome.Api.Controllers.AnalyticsController (SmartHome.Api).
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (14ms) [Parameters=[@ToLower='?', @p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT l."Id", l."Category", l."Message", l."Source", l."Timestamp"
+      FROM "Logs" AS l
+      WHERE lower(l."Category") = @ToLower
+      ORDER BY l."Id" DESC
+      LIMIT @p
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[SmartHome.Api.Data.Entities.EventLog, SmartHome.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.AnalyticsController.GetLogs (SmartHome.Api) in 233.1561ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.AnalyticsController.GetLogs (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:52383/api/analytics/logs?category=DIEU_KHIEN&limit=100 - 200 - application/json;+charset=utf-8 260.3278ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:52383/api/device/status - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'SmartHome.Api.Controllers.DeviceController.GetStatus (SmartHome.Api)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "GetStatus", controller = "Device"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[SmartHome.Api.DTOs.TelemetryDto] GetStatus() on controller SmartHome.Api.Controllers.DeviceController (SmartHome.Api).
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing OkObjectResult, writing value of type 'SmartHome.Api.DTOs.TelemetryDto'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action SmartHome.Api.Controllers.DeviceController.GetStatus (SmartHome.Api) in 8.129ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'SmartHome.Api.Controllers.DeviceController.GetStatus (SmartHome.Api)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:52383/api/device/status - 200 - application/json;+charset=utf-8 16.8605ms

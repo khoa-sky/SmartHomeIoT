@@ -1,24 +1,62 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
 using SmartHome.Api.Data;
 using SmartHome.Api.Hubs;
+using SmartHome.Api.Security;
 using SmartHome.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Đăng ký Controllers & SignalR
+// 1. Đăng ký Controllers, SignalR và bảo vệ API khi chạy Production.
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
+bool authRequired = builder.AddSmartHomeAuth();
+if (authRequired &&
+    (!builder.Configuration.GetValue<bool>("MqttSettings:UseTls") ||
+     string.IsNullOrWhiteSpace(builder.Configuration["MqttSettings:Username"]) ||
+     string.IsNullOrWhiteSpace(builder.Configuration["MqttSettings:Password"]) ||
+     builder.Configuration["MqttSettings:Password"]!.StartsWith("REPLACE", StringComparison.OrdinalIgnoreCase) ||
+     builder.Configuration["MqttSettings:Host"]?.EndsWith(".example.com", StringComparison.OrdinalIgnoreCase) == true ||
+     builder.Configuration["Public:BaseUrl"]?.Contains("example.com", StringComparison.OrdinalIgnoreCase) == true))
+{
+    throw new InvalidOperationException("Internet mode requires MQTT TLS, username and password.");
+}
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
+});
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+});
 
-// 2. Đăng ký CORS mở cho cả localhost lẫn IP mạng LAN (để Web & App Mobile React Native truy cập được)
+// 2. Production only admits explicit Web origins; native mobile does not use CORS.
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAllLan", policy =>
+    options.AddPolicy("SmartHomeClients", policy =>
     {
-        policy.SetIsOriginAllowed(_ => true)
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
+        if (authRequired)
+        {
+            var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+            if (origins == null || origins.Length == 0 || origins.Any(o => !Uri.TryCreate(o, UriKind.Absolute, out var u) || u.Scheme != "https"))
+                throw new InvalidOperationException("Production requires HTTPS Cors:AllowedOrigins entries.");
+            policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod();
+        }
+        else
+        {
+            policy.SetIsOriginAllowed(_ => true).AllowAnyHeader().AllowAnyMethod();
+        }
     });
 });
 
@@ -30,24 +68,31 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<MqttWorkerService>
 var app = builder.Build();
 app.Services.InitializeSmartHomeStorage();
 
-app.UseCors("AllowAllLan");
+app.UseForwardedHeaders();
 app.UseRouting();
+app.UseCors("SmartHomeClients");
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
-app.MapHub<SmartHomeHub>("/hubs/smarthome");
+app.MapHub<SmartHomeHub>("/hubs/smarthome", options => options.CloseOnAuthenticationExpiration = authRequired);
+app.MapSmartHomeAuth();
 
 // Tự động tìm địa chỉ IPv4 mạng LAN hiện tại của Laptop để kết nối từ Điện thoại
 string lanIp = GetLocalLanIp();
 
-app.MapGet("/", () => Results.Ok(new
+Func<HttpContext, IResult> systemInfo = context => Results.Ok(new
 {
     system = "Smart Home & Smart Garden IoT Backend (C# ASP.NET Core 3-Layer)",
     status = "RUNNING",
+    authRequired,
     lanIpAddress = lanIp,
-    localUrl = "http://localhost:5000",
-    mobileLanUrl = $"http://{lanIp}:5000",
+    publicUrl = builder.Configuration["Public:BaseUrl"] ?? $"{context.Request.Scheme}://{context.Request.Host}",
+    mobileLanUrl = authRequired ? null : $"http://{lanIp}:5000",
     endpoints = new[]
     {
+        "POST /api/auth/login (Production)",
         "GET  /api/device/status",
         "GET  /api/device/connection",
         "POST /api/device/command",
@@ -57,17 +102,17 @@ app.MapGet("/", () => Results.Ok(new
         "GET  /api/analytics/export-csv",
         "WS   /hubs/smarthome (SignalR Real-time Hub)"
     }
-}));
+});
+app.MapGet("/", systemInfo).AllowAnonymous();
+app.MapGet("/api/system/info", systemInfo).AllowAnonymous();
 
 app.Lifetime.ApplicationStarted.Register(() =>
 {
     Console.WriteLine();
     Console.WriteLine("==================================================================");
     Console.WriteLine("  [SMART HOME & GARDEN IOT - BACKEND C# ASP.NET CORE 3-LAYER]");
-    Console.WriteLine($"  - Truy cap tren Laptop:     http://localhost:5000");
-    Console.WriteLine($"  - Truy cap tren Dien thoai: http://{lanIp}:5000");
-    Console.WriteLine($"  - SignalR Real-time Hub:    http://{lanIp}:5000/hubs/smarthome");
-    Console.WriteLine($"  => Nhap IP '{lanIp}' vao o Server IP tren App Mobile React Native");
+    Console.WriteLine($"  - Binding: {string.Join(", ", app.Urls)}");
+    Console.WriteLine(authRequired ? "  - Production auth: enabled" : $"  - LAN IP: {lanIp}");
     Console.WriteLine("==================================================================");
     Console.WriteLine();
 });

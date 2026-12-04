@@ -9,6 +9,7 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   Vibration,
   View
@@ -24,8 +25,11 @@ import {
   fetchMobileEventLogs,
   fetchMobileSensorHistory,
   fetchServerRootInfo,
+  loginMobile,
   normalizeServerInput,
-  sendMobileCommand
+  sendMobileCommand,
+  setMobileAccessToken,
+  setMobileUnauthorizedHandler
 } from './src/services/mobileApi';
 import {
   mergeEventLogs,
@@ -124,6 +128,12 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('overview');
   const [serverIp, setServerIp] = useState(DEFAULT_SERVER_IP);
   const [activeIp, setActiveIp] = useState(DEFAULT_SERVER_IP);
+  const [authRequired, setAuthRequired] = useState(null);
+  const [accessToken, updateAccessToken] = useState('');
+  const [loginUser, setLoginUser] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [loggingIn, setLoggingIn] = useState(false);
   const [reconnectTick, setReconnectTick] = useState(0);
   const [ipEditorOpen, setIpEditorOpen] = useState(false);
   const [hubConnected, setHubConnected] = useState(false);
@@ -146,6 +156,39 @@ export default function App() {
   const prevTelemetryRef = useRef(null);
   const lastPacketAtRef = useRef(null);
   const toastTimerRef = useRef(null);
+  const authenticatedIpRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    if (authenticatedIpRef.current !== activeIp) {
+      setMobileAccessToken('');
+      updateAccessToken('');
+    }
+    setAuthRequired(null);
+    fetchServerRootInfo(activeIp).then((root) => {
+      if (active) setAuthRequired(Boolean(root?.authRequired));
+    });
+    setMobileUnauthorizedHandler(() => updateAccessToken(''));
+    return () => { active = false; setMobileUnauthorizedHandler(null); };
+  }, [activeIp, reconnectTick]);
+
+  const handleLogin = useCallback(async () => {
+    const target = normalizeServerInput(serverIp);
+    setLoggingIn(true);
+    setLoginError('');
+    try {
+      const result = await loginMobile(target, loginUser.trim(), loginPassword);
+      setMobileAccessToken(result.accessToken);
+      updateAccessToken(result.accessToken);
+      authenticatedIpRef.current = target;
+      setLoginPassword('');
+      if (target !== activeIp) setActiveIp(target);
+    } catch (error) {
+      setLoginError(error.message || 'Đăng nhập thất bại');
+    } finally {
+      setLoggingIn(false);
+    }
+  }, [serverIp, activeIp, loginUser, loginPassword]);
 
   const showToast = useCallback((message, tone = 'info') => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -205,6 +248,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (authRequired === null || (authRequired && !accessToken)) return;
     let cancelled = false;
     let retryTimer = null;
 
@@ -221,7 +265,8 @@ export default function App() {
 
         const connection = new signalR.HubConnectionBuilder()
           .withUrl(buildSignalRUrl(ip), {
-            withCredentials: false
+            withCredentials: false,
+            accessTokenFactory: () => accessToken
           })
           .withAutomaticReconnect([0, 1500, 3000, 5000])
           .configureLogging(signalR.LogLevel.None)
@@ -363,10 +408,11 @@ export default function App() {
         connectionRef.current = null;
       }
     };
-  }, [activeIp, reconnectTick, loadSnapshotData, showToast]);
+  }, [activeIp, reconnectTick, loadSnapshotData, showToast, authRequired, accessToken]);
 
   // Đồng bộ thời gian thực dự phòng mỗi 1.8 giây (đảm bảo trên Expo Go luôn nhảy số tức thì kể cả khi WebSocket bị nghẽn)
   useEffect(() => {
+    if (authRequired === null || (authRequired && !accessToken)) return;
     let active = true;
     const pollTimer = setInterval(async () => {
       try {
@@ -428,7 +474,7 @@ export default function App() {
       active = false;
       clearInterval(pollTimer);
     };
-  }, [activeIp]);
+  }, [activeIp, authRequired, accessToken]);
 
   // Đồng hồ đếm thời gian cập nhật & kiểm tra timeout 6 giây mất kết nối ESP32
   useEffect(() => {
@@ -505,7 +551,7 @@ export default function App() {
           prevTelemetryRef.current = res.latestState;
           setTelemetry(res.latestState);
         }
-        showToast(successLabel || `Đã thực thi ${cmd}: ${value}`, 'success');
+        showToast(`Đã gửi ${cmd}: ${value} tới broker; chờ thiết bị cập nhật.`, 'success');
       } catch (err) {
         showToast(
           err?.message ||
@@ -601,6 +647,23 @@ export default function App() {
         .filter((l) => l.category === 'BAO_CHAY' || l.category === 'PIR')
         .slice(0, 6),
     [logs]
+  );
+
+  if (authRequired === null || (authRequired && !accessToken)) return (
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.bgMain, justifyContent: 'center', padding: 24 }]}>
+      <View style={{ gap: 16, padding: 24, borderRadius: 22, backgroundColor: theme.bgCard || '#fff' }}>
+        <Text style={{ fontSize: 25, fontWeight: '700', color: theme.textPrimary || '#273027' }}>Aura Home</Text>
+        <Text style={{ color: theme.textPrimary || '#273027' }}>{authRequired === null ? 'Đang kiểm tra máy chủ…' : 'Đăng nhập để xem và điều khiển thiết bị'}</Text>
+        <TextInput accessibilityLabel="Địa chỉ máy chủ" autoCapitalize="none" value={serverIp} onChangeText={setServerIp} placeholder="https://api.example.com" style={{ borderWidth: 1, borderColor: '#9daa96', borderRadius: 10, padding: 12, color: '#273027' }} />
+        {authRequired && <>
+          <TextInput accessibilityLabel="Tên đăng nhập" autoCapitalize="none" value={loginUser} onChangeText={setLoginUser} placeholder="Tên đăng nhập" style={{ borderWidth: 1, borderColor: '#9daa96', borderRadius: 10, padding: 12, color: '#273027' }} />
+          <TextInput accessibilityLabel="Mật khẩu" secureTextEntry value={loginPassword} onChangeText={setLoginPassword} placeholder="Mật khẩu" style={{ borderWidth: 1, borderColor: '#9daa96', borderRadius: 10, padding: 12, color: '#273027' }} />
+          {loginError ? <Text accessibilityRole="alert" style={{ color: '#b91c1c' }}>{loginError}</Text> : null}
+          <TouchableOpacity accessibilityRole="button" disabled={loggingIn} onPress={handleLogin} style={{ backgroundColor: '#425b3a', borderRadius: 12, minHeight: 48, justifyContent: 'center', alignItems: 'center' }}><Text style={{ color: '#fff', fontWeight: '700' }}>{loggingIn ? 'Đang đăng nhập…' : 'Đăng nhập'}</Text></TouchableOpacity>
+        </>}
+        {authRequired === null && <TouchableOpacity accessibilityRole="button" onPress={() => { const target = normalizeServerInput(serverIp); if (target === activeIp) setReconnectTick((tick) => tick + 1); else setActiveIp(target); }} style={{ minHeight: 48, justifyContent: 'center', alignItems: 'center' }}><Text style={{ color: '#425b3a' }}>Kiểm tra địa chỉ này</Text></TouchableOpacity>}
+      </View>
+    </SafeAreaView>
   );
 
   return (

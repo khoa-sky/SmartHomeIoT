@@ -1,0 +1,106 @@
+No authorization data found. Please use the `postman login` command.
+Refer:https://learning.postman.com/docs/postman-cli/postman-cli-options/#postman-login
+
+Running your collection...
+postman
+
+SmartHome isolated integration smoke
+
+Root Root available
+
+  GET http://127.0.0.1:52371/ [200 OK, 675 B, 25 ms]
+  Pass  HTTP 200
+  Pass  API is running
+
+Root System info exposes auth mode
+
+  GET http://127.0.0.1:52371/api/system/info [200 OK, 675 B, 13 ms]
+  Pass  HTTP 200
+  Pass  Auth mode is explicit
+
+Root Broker is isolated
+
+  GET http://127.0.0.1:52371/api/device/connection [200 OK, 375 B, 38 ms]
+  Pass  HTTP 200
+  Pass  MQTT stays on loopback port1
+
+Root Status
+
+  GET http://127.0.0.1:52371/api/device/status [200 OK, 425 B, 17 ms]
+  Pass  HTTP 200
+  Pass  15 telemetry fields preserved
+  Pass  No physical ESP32 declared online
+
+Root Reject unknown command
+
+  POST http://127.0.0.1:52371/api/device/command [400 Bad Request, 295 B, 87 ms]
+  Pass  HTTP 400
+  Pass  Unknown command rejected with five supported groups
+
+Root Reject invalid LIGHT value
+
+  POST http://127.0.0.1:52371/api/device/command [400 Bad Request, 281 B, 8 ms]
+  Pass  HTTP 400
+  Pass  Invalid value rejected
+
+Root Reject LIGHT command while broker is offline
+
+  POST http://127.0.0.1:52371/api/device/command [503 Service Unavailable, 300 B, 13 ms]
+  Pass  HTTP 503
+  Pass  Offline command is not reported as delivered
+
+Root Rejected command leaves no delivery log
+
+  GET http://127.0.0.1:52371/api/analytics/logs?category=DIEU_KHIEN&limit=100 [200 OK, 150 B, 200 ms]
+  Pass  HTTP 200
+  Pass  No false command delivery log
+
+Root History available
+
+  GET http://127.0.0.1:52371/api/analytics/history?limit=5 [200 OK, 150 B, 23 ms]
+  Pass  HTTP 200
+  Pass  History shape and limit preserved
+
+Root Summary available
+
+  GET http://127.0.0.1:52371/api/analytics/summary [200 OK, 315 B, 20 ms]
+  Pass  HTTP 200
+  Pass  Summary includes numeric counters and averages
+
+Root CSV available
+
+  GET http://127.0.0.1:52371/api/analytics/export-csv [200 OK, 709 B, 28 ms]
+  Pass  HTTP 200
+  Pass  CSV download headers
+
+Root SignalR negotiate
+
+  POST http://127.0.0.1:52371/hubs/smarthome/negotiate?negotiateVersion=1 [200 OK, 442 B, 6 ms]
+  Pass  HTTP 200
+  Pass  SignalR negotiation supports WebSockets
+
+Root Verify rejected command stays absent after restart
+
+  GET http://127.0.0.1:52371/api/analytics/logs?category=DIEU_KHIEN&limit=100 [200 OK, 150 B, 9 ms]
+  Pass  HTTP 200
+  Pass  No rejected LIGHT command appears after restart
+
+----------------------------------------------------------------------
+|                         |            executed |             failed |
+--------------------------+---------------------+---------------------
+|              iterations |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|                requests |                  13 |                  0 |
+--------------------------+---------------------+---------------------
+|            test-scripts |                  13 |                  0 |
+--------------------------+---------------------+---------------------
+|      prerequest-scripts |                  13 |                  0 |
+--------------------------+---------------------+---------------------
+|              assertions |                  27 |                  0 |
+----------------------------------------------------------------------
+| total run duration: 1226 ms                                        |
+----------------------------------------------------------------------
+| total data received: 2.82 KB (approx)                              |
+----------------------------------------------------------------------
+| average response time: 37 ms [min: 6 ms, max: 200 ms, s.d.: 51 ms] |
+----------------------------------------------------------------------

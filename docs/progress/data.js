@@ -3,6 +3,7 @@
 (function (root) {
   'use strict';
   const today = '2026-12-04';
+  const stage6Day = '2026-12-05';
   const audit = { label: 'Snapshot Git & worktrees', href: 'evidence/audit-2026-12-02.json' };
   const branch = name => 'khoa-sky/team-integration-20261204 (snapshot từ ' + name + ')';
 
@@ -94,13 +95,25 @@
         limits: 'Giữ task đang làm vì xử lý dữ liệu cũ phụ thuộc DB-003; chưa merge master hoặc nghiệm thu thiết bị.'
       }),
 
-    task('API-002', 'Phân biệt trạng thái "Đã gửi lệnh" và "Mạch đã nhận"', 'Backend + Firmware', 'P0', 'todo',
+    task('API-002', 'Phân biệt trạng thái "Đã gửi lệnh" và "Mạch đã nhận"', 'Backend + Firmware', 'P0', 'doing',
       'Giao diện hiện rõ Đang gửi / Đã xác nhận / Quá hạn; mất kết nối MQTT không được báo thành công giả.', {
-        evidence: [{ label: 'MqttWorkerService hiện tại', href: '../../2-backend-csharp/SmartHome.Api/Services/MqttWorkerService.cs' }]
+        revision: 3, updated: stage6Day, branch: 'khoa-sky/stage6',
+        scope: 'Đã sửa API 202/503 và thông báo UI trên nhánh; chưa có ACK/quá hạn',
+        milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
+        evidence: [{ label: 'Kết quả giai đoạn 6', href: 'evidence/stage6-preparation-2026-12-05.md' }, { label: 'Smoke API/PostgreSQL', href: 'evidence/stage6-command-2026-12-05/api-lifecycle.json' }, { label: 'MQTT worker', href: '../../2-backend-csharp/SmartHome.Api/Services/MqttWorkerService.cs' }],
+        testLevel: 'verified', testResult: '38/38 backend tests; Postman 13 request/27 assertion đạt; broker offline 503, không ghi thành công giả; Web/Mobile build/export đạt.',
+        limits: 'MQTT QoS0 chưa có ACK mạch, timeout hoặc xác nhận vật lý; chưa merge master.'
       }),
 
-    task('API-003', 'Bổ sung đăng nhập & phân quyền cho API / SignalR', 'Backend / Security', 'P0', 'todo',
-      'Chặn truy cập trái phép vào REST API và SignalR Hub; xử lý khi token hết hạn.'
+    task('API-003', 'Bổ sung đăng nhập & phân quyền cho API / SignalR', 'Backend / Security', 'P0', 'doing',
+      'Chặn truy cập trái phép vào REST API và SignalR Hub; xử lý khi token hết hạn.', {
+        revision: 3, updated: stage6Day, branch: 'khoa-sky/stage6',
+        scope: 'Đã có JWT, vai trò operator/viewer và UI đăng nhập trên nhánh; chờ thử HTTPS/hết hạn thật',
+        milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
+        evidence: [{ label: 'Smoke auth local', href: 'evidence/stage6-preparation-2026-12-05.md' }, { label: 'Mã xác thực', href: '../../2-backend-csharp/SmartHome.Api/Security/SmartHomeAuth.cs' }],
+        testLevel: 'verified', testResult: 'Local HTTP: 401/403/429/200/503 đúng, SignalR negotiate 401/200; Web/Mobile 19/19 test và build/export đạt.',
+        limits: 'Chưa có host HTTPS/WSS, chưa thử phiên token 30 phút và thiết bị Mobile thực.'
+      }
     ),
 
     task('API-004', 'Đồng bộ tính năng tìm kiếm & xóa nhật ký với giao diện', 'Backend + Web + Mobile', 'P1', 'todo',
@@ -153,21 +166,28 @@
         dependencies: ['MOB-001', 'OPS-002']
       }),
 
-    task('FW-001', 'Bảo mật kết nối MQTT & kiểm tra gói tin trên ESP32', 'TV2 — Firmware + Backend', 'P0', 'todo',
-      'Cấu hình xác thực tài khoản/TLS cho Broker, tránh người lạ gửi lệnh điều khiển; giữ đúng chuẩn 15 trường/5 lệnh.'
+    task('FW-001', 'Bảo mật kết nối MQTT & kiểm tra gói tin trên ESP32', 'TV2 — Firmware + Backend', 'P0', 'doing',
+      'Cấu hình xác thực tài khoản/TLS cho Broker, tránh người lạ gửi lệnh điều khiển; giữ đúng chuẩn 15 trường/5 lệnh.', {
+        revision: 3, updated: stage6Day, branch: 'khoa-sky/stage6',
+        scope: 'Backend TLS đã bắt tay; firmware thêm CA/tài khoản và compile; chưa nạp hay thử broker riêng',
+        milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
+        evidence: [{ label: 'Kết quả TLS và compile', href: 'evidence/stage6-preparation-2026-12-05.md' }, { label: 'Mẫu secrets firmware', href: '../../1-firmware-esp32/SmartHome_ESP32_WiFi_MQTT/secrets.example.h' }],
+        testLevel: 'verified', testResult: 'Backend kết nối TLS8883; Arduino compile core3.3.12 đạt.',
+        limits: 'Chưa có broker riêng/ACL/chứng chỉ thật, chưa flash ESP32 mới; telemetry TLS không đến trong lần thử read-only.'
+      }
     ),
 
     task('FW-002', 'Test thực tế các kịch bản tự động & mất Wi-Fi trên mạch thật', 'TV2 — Firmware', 'P0', 'doing',
       'Cắm mạch test đủ: báo cháy ngắt bơm, đất khô tự tưới/khóa bơm sau 5 lần, mưa thu giàn phơi, nút bấm khi rớt Wi-Fi.', {
-        revision: 8, updated: '2026-12-05',
-        scope: 'Đã thử lệnh MQTT với bo COM7; logic đèn/PIR/servo đổi đúng, lửa vẫn báo giả và chặn bơm; chưa nghiệm thu vật lý',
+        revision: 9, updated: '2026-12-05',
+        scope: 'Đã thử một phần COM7/MQTT; người dùng báo mạch đã bình thường, chưa có log/video nghiệm thu mới',
         branch: 'khoa-sky/graphify-integration (theo dõi bằng chứng mạch thật)',
         dependencies: ['DOC-001'],
         evidence: [{ label: 'Checklist kiểm thử mạch', href: 'evidence/firmware-checklist-snapshot.md' }, { label: 'Kiểm tra COM7 04/12', href: 'evidence/com7-serial-2026-12-04.md' }, { label: 'Quan sát MQTT khi báo cháy', href: 'evidence/iot-hardware-observation-2026-12-04.md' }, { label: 'Chẩn đoán tín hiệu lửa 05/12', href: 'evidence/flame-diagnosis-2026-12-05.md' }, { label: 'Thử lệnh trực tiếp 05/12', href: 'evidence/iot-live-test-2026-12-05.md' }],
         milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
         testLevel: 'verified',
         testResult: 'COM7/MQTT: LIGHT, PIR_LOCK, SERVO đổi trạng thái theo lệnh; PIR thực tế false→true→false. PUMP START bị chặn trong fireAlert=true. Flame vẫn thường 0 và báo cháy.',
-        limits: 'Chưa có xác nhận mắt/tai cho đèn, servo, còi, relay/bơm; mưa chưa thấy kích hoạt, nút/offline chưa thử. Chưa đo SIG/GND, xác minh firmware nạp hoặc E2E.'
+        limits: 'Kết quả lửa báo giả là log cũ; người dùng báo đã sửa và mạch bình thường nhưng chưa có log/video mới để xác nhận toàn bộ. Nút/offline và firmware TLS chưa thử.'
       }),
 
     task('OPS-001', 'Chạy ổn định PostgreSQL bằng Docker Compose ở máy local', 'Vận hành (plan-deployment) — máy A', 'P0', 'done',
@@ -183,8 +203,13 @@
 
     task('OPS-002', 'Đưa Backend lên server công khai có HTTPS & WebSocket', 'Nhóm trưởng / Vận hành', 'P0', 'blocked',
       'Triển khai server có tên miền HTTPS, chạy ổn định SignalR thời gian thực để điện thoại dùng 4G điều khiển được.', {
+        revision: 3, updated: stage6Day, branch: 'khoa-sky/stage6',
+        scope: 'Đã chuẩn bị Compose/Caddy/README trên nhánh; chưa triển khai công khai',
+        milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
+        evidence: [{ label: 'Cấu hình và bước triển khai', href: '../../deploy/README.md' }, { label: 'Kết quả config Compose', href: 'evidence/stage6-preparation-2026-12-05.md' }],
+        testLevel: 'verified', testResult: 'docker compose config --quiet và build --pull API/Web image đạt; chưa chạy stack Production.',
         dependencies: ['API-003', 'FW-001', 'INT-002'],
-        limits: 'Chờ hoàn tất bảo mật API/MQTT và gộp xong các nhánh tính năng.'
+        limits: 'Chưa có VPS, tên miền, broker MQTT riêng và secret thật; HTTPS/WSS/4G chưa thể thử.'
       }),
 
     task('OPS-003', 'Thiết lập sao lưu & thử khôi phục dữ liệu Database', 'Vận hành / Data', 'P0', 'todo',
@@ -230,8 +255,14 @@
         dependencies: ['INT-001']
       }),
 
-    task('E2E-001', 'Nghiệm thu chạy thật toàn luồng trong mạng Wi-Fi LAN', 'Cả nhóm', 'P0', 'blocked',
+    task('E2E-001', 'Nghiệm thu chạy thật toàn luồng trong mạng Wi-Fi LAN', 'Cả nhóm', 'P0', 'doing',
       'Mạch ESP32 gửi cảm biến lên Web/Mobile mỗi giây, bấm điều khiển 2 chiều và báo cháy hoạt động mượt, có video/log.', {
+        revision: 3, updated: stage6Day, branch: 'khoa-sky/stage6',
+        scope: 'Đã thử một phần ESP32 ↔ MQTT ↔ Backend/PostgreSQL trên LAN; chưa thử Web/Mobile thực',
+        milestones: { code: false, testedBranch: false, integrated: false, accepted: false },
+        evidence: [{ label: 'Quan sát LAN từng phần', href: 'evidence/stage6-preparation-2026-12-05.md' }],
+        testLevel: 'verified', testResult: 'Telemetry ESP32 vào REST/PG; LIGHT OFF/ON phản ánh trong telemetry; SignalR negotiate đạt.',
+        limits: 'Chưa đủ 5 lệnh/mọi cảm biến/Web/Mobile/video; phần cứng bình thường là báo cáo người dùng, chưa kiểm chứng độc lập toàn luồng.',
         dependencies: ['INT-002', 'FW-002']
       }),
 
@@ -344,16 +375,16 @@
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-05.4',
-    updatedAt: "2026-12-05T00:16:00+07:00",
+    revision: '2026-12-05.5',
+    updatedAt: "2026-12-05T01:20:00+07:00",
     today: '2026-12-05',
-    note: 'Thử trực tiếp COM7/MQTT: logic đèn, PIR lock và servo đổi đúng; PIR phản ứng. Lửa báo giả còn chặn bơm; mưa/thiết bị vật lý chưa xác nhận. FW-002 đang làm; 17/34 task đạt,0/1 mốc ngày05/12.',
+    note: 'Đã chuẩn bị auth, MQTT TLS và Compose/Caddy trên nhánh stage6; thử LAN từng phần, auth local và build đạt. Chưa có VPS/domain/broker riêng nên HTTPS/4G chưa nghiệm thu; người dùng báo mạch đã ổn, chưa có log mới đủ toàn luồng.',
     components: [
-      { name: '1. Firmware ESP32', code: 'Đã có 2 sketch', tests: 'COM7/MQTT: lệnh đèn/PIR/servo đổi trạng thái; lửa báo giả', integrated: 'Đã có bản nền', accepted: 'Chưa đạt; bơm, mưa và ngõ ra vật lý còn thiếu' },
-      { name: '2. Backend & DB', code: 'JSON (master) · PostgreSQL (nhánh)', tests: '12/12 DB và38/38 server đạt; có log/TRX', integrated: 'Bản PostgreSQL chưa gộp', accepted: 'Chờ chạy toàn luồng' },
-      { name: '3. Web React', code: 'Đang nâng cấp HTTPS & dedup', tests: '15/15 tests và production build đạt', integrated: 'Bản nâng cấp chưa gộp', accepted: 'Chờ test chung với mạch' },
-      { name: '4. Mobile Expo', code: 'Đang nâng cấp URL & dedup', tests: '18/18 helpers; export Android/iOS đạt', integrated: 'Bản nâng cấp chưa gộp', accepted: 'Chờ cài thử trên điện thoại' },
-      { name: '5. Docker & Cấu hình', code: 'Đã có Compose & hướng dẫn', tests: 'Healthy5433, .NET storage/restart đạt', integrated: 'Chưa gộp vào master', accepted: 'Chưa thử HTTP/toàn luồng' }
+      { name: '1. Firmware ESP32', code: 'Đã thêm tùy chọn TLS/CA/tài khoản trên stage6', tests: 'Arduino compile đạt; người dùng báo mạch thường hoạt động', integrated: 'Chưa gộp stage6 vào master', accepted: 'Chưa nạp bản TLS hoặc thử broker riêng' },
+      { name: '2. Backend & DB', code: 'PostgreSQL, JWT và MQTT TLS trên stage6', tests: '38/38 API; auth local 401/403/200; TLS8883 kết nối', integrated: 'Chưa gộp stage6 vào master', accepted: 'Chưa chạy Production/4G' },
+      { name: '3. Web React', code: 'Có URL HTTPS và màn hình đăng nhập', tests: '19/19 helper; production build đạt', integrated: 'Chưa gộp stage6 vào master', accepted: 'Chưa thử trên web HTTPS công khai' },
+      { name: '4. Mobile Expo', code: 'Có URL HTTPS và đăng nhập JWT', tests: '19/19 helper; export Android/iOS đạt', integrated: 'Chưa gộp stage6 vào master', accepted: 'Chưa thử điện thoại 4G, chưa APK/IPA' },
+      { name: '5. Docker & Cấu hình', code: 'Compose/Caddy HTTPS cho Web/API/PG', tests: 'Compose config và API/Web image build đạt', integrated: 'Chưa gộp stage6 vào master', accepted: 'Chưa có host/domain để chạy Production' }
     ],
     tasks,
     days: [
@@ -383,20 +414,20 @@
       },
       {
         date: '2026-12-05',
-        title: 'Chẩn đoán cảm biến lửa trên mạch thật',
-        note: 'Đã thử trực tiếp COM7/MQTT và PIR; lửa báo giả còn chặn bơm, mưa/quan sát ngõ ra còn thiếu.',
-        taskIds: ['FW-002']
+        title: 'Chuẩn bị triển khai và nghiệm thu giai đoạn 6',
+        note: 'Auth, MQTT TLS, cấu hình HTTPS và kiểm tra LAN từng phần. Không tick mốc chưa có VPS/broker/4G và log toàn luồng.',
+        taskIds: ['FW-002', 'API-002', 'API-003', 'FW-001', 'OPS-002', 'E2E-001', 'E2E-002']
       }
     ],
     blockers: [
-      { id: 'B-04', priority: 'P0', title: 'Nhánh tích hợp chờ review master; bảo mật/backup và nghiệm thu còn thiếu', owner: 'Nhóm trưởng / Cả nhóm', tasks: ['INT-003','API-003','FW-001','OPS-003'], detail: 'Bản integration đủ checks để nhận việc; chưa phải production. Chưa merge master, chuyển dữ liệu cũ, auth/MQTT TLS, backup/restore hoặc E2E thiết bị.' },
-      { id: 'B-03', priority: 'P0', title: 'Lửa báo giả chặn bơm; mưa và ngõ ra vật lý chưa nghiệm thu', owner: 'Firmware + Cả nhóm', tasks: ['FW-002','E2E-001','E2E-002'], detail: 'COM7/MQTT xác nhận Lua thường 0, fireAlert=true; PUMP START bị chặn đúng logic. Chưa đo SIG/GND, chưa xác nhận mưa đã được kích, chưa có quan sát cơ cấu chấp hành hoặc E2E.' }
+      { id: 'B-04', priority: 'P0', title: 'Chưa có VPS, domain và broker MQTT riêng', owner: 'Nhóm trưởng / Vận hành', tasks: ['OPS-002','FW-001','E2E-002'], detail: 'Compose/Caddy và mã TLS/auth có trên stage6, nhưng không thể chạy HTTPS/WSS hoặc kiểm thử 4G nếu chưa có hạ tầng, CA và tài khoản/ACL thật.' },
+      { id: 'B-03', priority: 'P0', title: 'Chưa nghiệm thu toàn luồng và chưa gộp stage6 vào master', owner: 'Cả nhóm / Reviewer', tasks: ['FW-002','E2E-001','INT-003','OPS-003'], detail: 'Người dùng báo thiết bị bình thường; log LAN xác nhận một phần telemetry/LIGHT. Chưa có Web/Mobile thật, đủ 5 lệnh, video, backup/restore hay review merge master.' }
     ],
     nextActions: [
-      'Thành viên fetch nhánh integration và tạo worktree/nhánh riêng theo TEAM_WORKFLOW_AND_GIT_RULES.',
-      'Reviewer xử lý INT-003; Backend tiếp tục DB-003/OPS-003 và bảo mật theo dependency.',
-      'Firmware che mắt cảm biến lửa, kiểm tra dây/nguồn/SIG→IO34 và đo điện áp khi có đồng hồ; sau đó thử ngõ ra vật lý và E2E.',
-      'Hoàn tất auth/MQTT TLS, backup/restore trước khi triển khai HTTPS/WebSocket lên Internet.'
+      'Review diff và kiểm thử stage6; chốt API-002 ACK/quá hạn, API-003 hết hạn token, FW-001 nạp TLS với broker riêng.',
+      'Chuẩn bị VPS/domain/broker riêng theo deploy/README.md; cấu hình secret, ACL, DNS và chứng chỉ.',
+      'Chạy Production, sao lưu/khôi phục PostgreSQL, thử Web/Mobile trên 4G, đủ 5 lệnh và khôi phục sau mất Wi-Fi.',
+      'Lưu log/video/fingerprint, cập nhật tracker rồi review merge nhánh tích hợp/master theo quyền nhóm.'
     ],
     journal: [
       {
@@ -574,6 +605,14 @@
         taskIds: ['FW-002'],
         snapshot: 'FW-002 đang làm, chưa nghiệm thu. Chưa xác nhận đèn/servo/còi bằng mắt tai, bơm chạy thật, kích mưa, nút, offline hoặc E2E.',
         evidence: [{ label: 'Ma trận thử trực tiếp và giới hạn', href: 'evidence/iot-live-test-2026-12-05.md' }]
+      },
+      {
+        at: '2026-12-05T01:20:00+07:00',
+        title: 'Chuẩn bị giai đoạn 6 và thử xác thực/TLS tại máy',
+        result: 'Trên stage6: sửa 202/503 lệnh MQTT; thêm JWT operator/viewer, đăng nhập Web/Mobile, MQTT TLS/CA, cấu hình Compose/Caddy. LAN thật xác nhận telemetry và LIGHT OFF/ON qua backend/PG; auth local 401/403/429/200/503; Postman 13request/27assertion đạt với PG tạm; backend bắt tay TLS8883; firmware/Web/Mobile và hai Docker image build đạt.',
+        taskIds: ['API-002','API-003','FW-001','FW-002','OPS-002','E2E-001','E2E-002'],
+        snapshot: '17/34 task nguồn đạt, 0/7 mốc ngày05/12 đạt đủ tiêu chí. Không có VPS/domain/broker riêng; chưa merge master, chưa HTTPS/WSS/4G hoặc nghiệm thu toàn luồng. Người dùng báo phần cứng đã ổn nhưng thiếu log mới.',
+        evidence: [{ label: 'Báo cáo và giới hạn kiểm chứng', href: 'evidence/stage6-preparation-2026-12-05.md' }, { label: 'Hướng dẫn triển khai', href: '../../deploy/README.md' }]
       }
     ]
   };

@@ -1,4 +1,6 @@
 using System.Net.Sockets;
+using System.Net.Security;
+using System.Security.Authentication;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.SignalR;
@@ -20,7 +22,7 @@ public class MqttWorkerService : BackgroundService
     private readonly IHubContext<SmartHomeHub> _hub;
 
     private TcpClient? _tcpClient;
-    private NetworkStream? _stream;
+    private Stream? _stream;
     private readonly SemaphoreSlim _writeLock = new(1, 1);
 
     private TelemetryDto? _prevState;
@@ -84,25 +86,47 @@ public class MqttWorkerService : BackgroundService
         _tcpClient = new TcpClient();
         await _tcpClient.ConnectAsync(host, port, ct);
         _stream = _tcpClient.GetStream();
+        if (_config.GetValue<bool>("MqttSettings:UseTls"))
+        {
+            var tls = new SslStream(_stream, leaveInnerStreamOpen: false);
+            await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
+            {
+                TargetHost = host,
+                EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13
+            }, ct);
+            _stream = tls;
+        }
 
         string clientId = $"SmartHomeCSharp-{Guid.NewGuid().ToString("N")[..8]}";
         byte[] idBytes = Encoding.UTF8.GetBytes(clientId);
-        int remLen = 10 + 2 + idBytes.Length;
+        string? username = _config["MqttSettings:Username"];
+        string? password = _config["MqttSettings:Password"];
+        if (string.IsNullOrWhiteSpace(username) != string.IsNullOrWhiteSpace(password))
+            throw new InvalidOperationException("MQTT username and password must be configured together.");
+        byte[] userBytes = Encoding.UTF8.GetBytes(username ?? "");
+        byte[] passwordBytes = Encoding.UTF8.GetBytes(password ?? "");
+        bool credentials = !string.IsNullOrWhiteSpace(username);
+        int remLen = 10 + 2 + idBytes.Length + (credentials ? 4 + userBytes.Length + passwordBytes.Length : 0);
 
         using var ms = new MemoryStream();
         ms.WriteByte(0x10); // CONNECT
         WriteVariableLength(ms, remLen);
-        ms.Write(new byte[] { 0x00, 0x04, (byte)'M', (byte)'Q', (byte)'T', (byte)'T', 0x04, 0x02, 0x00, 30 });
+        ms.Write(new byte[] { 0x00, 0x04, (byte)'M', (byte)'Q', (byte)'T', (byte)'T', 0x04, credentials ? (byte)0xC2 : (byte)0x02, 0x00, 30 });
         ms.WriteByte((byte)((idBytes.Length >> 8) & 0xFF));
         ms.WriteByte((byte)(idBytes.Length & 0xFF));
         ms.Write(idBytes);
+        if (credentials)
+        {
+            WriteMqttString(ms, userBytes);
+            WriteMqttString(ms, passwordBytes);
+        }
 
         await _stream.WriteAsync(ms.ToArray(), ct);
         await _stream.FlushAsync(ct);
 
         byte[] connAck = new byte[4];
-        int read = await _stream.ReadAsync(connAck.AsMemory(0, 4), ct);
-        if (read < 4 || connAck[0] != 0x20 || connAck[3] != 0x00)
+        await _stream.ReadExactlyAsync(connAck, ct);
+        if (connAck[0] != 0x20 || connAck[1] != 0x02 || connAck[3] != 0x00)
             throw new Exception("MQTT CONNACK failed");
 
         // SUBSCRIBE vao kenh telemetry
@@ -128,29 +152,42 @@ public class MqttWorkerService : BackgroundService
 
         while (!ct.IsCancellationRequested && _tcpClient?.Connected == true && _stream != null)
         {
-            if (_tcpClient.Available > 0)
+            int type;
+            using (var poll = CancellationTokenSource.CreateLinkedTokenSource(ct))
             {
-                int type = _stream.ReadByte();
-                if (type < 0) break;
+                poll.CancelAfter(250);
+                try
+                {
+                    byte[] first = new byte[1];
+                    int count = await _stream.ReadAsync(first, poll.Token);
+                    if (count == 0) throw new EndOfStreamException("MQTT broker closed the connection.");
+                    type = first[0];
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    type = -1;
+                }
+            }
+
+            if (type >= 0)
+            {
 
                 int mult = 1, remLen = 0;
-                int enc;
+                byte enc;
                 do
                 {
-                    enc = _stream.ReadByte();
-                    if (enc < 0) return;
+                    byte[] lengthByte = new byte[1];
+                    await _stream.ReadExactlyAsync(lengthByte, ct);
+                    enc = lengthByte[0];
                     remLen += (enc & 127) * mult;
                     mult *= 128;
                 } while ((enc & 128) != 0);
 
+                if (remLen > 65536) throw new InvalidDataException("MQTT packet exceeds 64 KiB.");
+
                 byte[] payloadBuf = new byte[remLen];
-                int totalRead = 0;
-                while (totalRead < remLen)
-                {
-                    int r = await _stream.ReadAsync(payloadBuf.AsMemory(totalRead, remLen - totalRead), ct);
-                    if (r <= 0) break;
-                    totalRead += r;
-                }
+                await _stream.ReadExactlyAsync(payloadBuf, ct);
+                int totalRead = remLen;
 
                 // Kiem tra goi PUBLISH (0x30..0x3F)
                 if ((type & 0xF0) == 0x30 && totalRead >= 2)
@@ -322,14 +359,6 @@ public class MqttWorkerService : BackgroundService
         var commandTopic = _config["MqttSettings:CommandTopic"] ?? "smarthome/khoa2026/command";
         string jsonPayload = JsonSerializer.Serialize(command);
 
-        // Ghi nhat ky dieu khien tu xa
-        var log = _repo.AddLog("DIEU_KHIEN", "WEB_MOBILE", $"Gửi lệnh điều khiển từ xa: [{command.Cmd} = {command.Value}]");
-        await _hub.Clients.All.SendAsync("NewEventLog", log);
-
-        // Cap nhat trang thai tam thoi ngay tren Server de UI phan hoi tuc thi (ke ca khi test khong cam mach)
-        ApplyOptimisticStateUpdate(command);
-        await _hub.Clients.All.SendAsync("ReceiveTelemetry", _repo.LatestTelemetry);
-
         if (_stream == null || _tcpClient?.Connected != true)
             return false;
 
@@ -350,6 +379,18 @@ public class MqttWorkerService : BackgroundService
 
             await _stream.WriteAsync(ms.ToArray());
             await _stream.FlushAsync();
+
+            // QoS 0 only proves the frame was written to the broker socket. The
+            // device state is updated exclusively by the next ESP32 telemetry.
+            try
+            {
+                var log = _repo.AddLog("DIEU_KHIEN", "WEB_MOBILE", $"Đã gửi lệnh tới broker: [{command.Cmd} = {command.Value}]; chờ ESP32 xác nhận qua telemetry.");
+                await _hub.Clients.All.SendAsync("NewEventLog", log);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Command was published but its event log could not be saved or delivered");
+            }
             return true;
         }
         catch
@@ -362,50 +403,6 @@ public class MqttWorkerService : BackgroundService
         }
     }
 
-    private void ApplyOptimisticStateUpdate(CommandDto cmd)
-    {
-        var s = _repo.LatestTelemetry;
-        switch (cmd.Cmd.ToUpperInvariant())
-        {
-            case "LIGHT":
-                s.LightOn = cmd.Value.Equals("ON", StringComparison.OrdinalIgnoreCase)
-                            || (cmd.Value.Equals("TOGGLE", StringComparison.OrdinalIgnoreCase) && !s.LightOn);
-                break;
-            case "PIR_LOCK":
-                s.PirLocked = cmd.Value.Equals("LOCK", StringComparison.OrdinalIgnoreCase)
-                              || (cmd.Value.Equals("TOGGLE", StringComparison.OrdinalIgnoreCase) && !s.PirLocked);
-                if (s.PirLocked) s.LightOn = false;
-                break;
-            case "SERVO":
-                s.ServoMode = cmd.Value.ToUpperInvariant();
-                if (s.ServoMode == "OUT") s.ServoAngle = 15;
-                else if (s.ServoMode == "IN") s.ServoAngle = 165;
-                else s.ServoAngle = s.Rain ? 165 : 15;
-                break;
-            case "PUMP":
-                if (cmd.Value.Equals("START", StringComparison.OrdinalIgnoreCase))
-                {
-                    s.PumpLocked = false;
-                    s.PumpOn = true;
-                    s.RedLedOn = true;
-                }
-                else if (cmd.Value.Equals("STOP", StringComparison.OrdinalIgnoreCase))
-                {
-                    s.PumpOn = false;
-                    s.RedLedOn = false;
-                }
-                else if (cmd.Value.Equals("UNLOCK", StringComparison.OrdinalIgnoreCase))
-                {
-                    s.PumpLocked = false;
-                    s.PumpCount = 0;
-                }
-                break;
-            case "ALARM_TEST":
-                s.RedLedOn = cmd.Value.Equals("ON", StringComparison.OrdinalIgnoreCase);
-                break;
-        }
-    }
-
     private static void WriteVariableLength(Stream s, int len)
     {
         do
@@ -415,6 +412,13 @@ public class MqttWorkerService : BackgroundService
             if (len > 0) d |= 0x80;
             s.WriteByte(d);
         } while (len > 0);
+    }
+
+    private static void WriteMqttString(Stream stream, byte[] bytes)
+    {
+        stream.WriteByte((byte)(bytes.Length >> 8));
+        stream.WriteByte((byte)bytes.Length);
+        stream.Write(bytes);
     }
 
     private void CleanupConnection()

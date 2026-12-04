@@ -1,5 +1,39 @@
 import * as signalR from '@microsoft/signalr';
 
+let accessToken = '';
+export function setAccessToken(token) { accessToken = token || ''; }
+export function getAccessToken() { return accessToken; }
+
+function authOptions(options = {}) {
+  return {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+    }
+  };
+}
+
+async function authorizedFetch(fetchImpl, url, options) {
+  const res = await fetchImpl(url, authOptions(options));
+  if (res.status === 401 && accessToken && typeof window !== 'undefined') {
+    setAccessToken('');
+    window.dispatchEvent(new Event('smarthome:unauthorized'));
+  }
+  return res;
+}
+
+export async function login(username, password, { baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
+  const res = await fetchImpl(buildApiUrl('/api/auth/login', baseUrl), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.accessToken) throw new Error(data.error || `Đăng nhập thất bại (HTTP ${res.status})`);
+  return data;
+}
+
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
 function isLoopbackHost(hostname = '') {
@@ -113,11 +147,26 @@ export function getSignalRHubUrl(baseUrl = API_BASE_URL, location = getDefaultLo
 }
 
 export function getServerRootUrl(baseUrl = API_BASE_URL, location = getDefaultLocation()) {
-  return buildApiUrl('/', baseUrl, location);
+  return buildApiUrl('/api/system/info', baseUrl, location);
 }
 
 export function getExportCsvUrl(baseUrl = API_BASE_URL, location = getDefaultLocation()) {
   return buildApiUrl('/api/analytics/export-csv', baseUrl, location);
+}
+
+export async function downloadCsvReport({ baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
+  const res = await authorizedFetch(fetchImpl, getExportCsvUrl(baseUrl));
+  if (!res.ok) throw new Error(`Không thể tải báo cáo (HTTP ${res.status})`);
+  const blob = await res.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = `BaoCao_SmartHome_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
 }
 
 export const SIGNALR_HUB_URL = getSignalRHubUrl(API_BASE_URL);
@@ -138,7 +187,8 @@ export function createHubConnection({ baseUrl = API_BASE_URL, location = getDefa
 
   return new signalR.HubConnectionBuilder()
     .withUrl(hubUrl, {
-      withCredentials: false
+      withCredentials: false,
+      accessTokenFactory: () => accessToken
     })
     .withAutomaticReconnect([0, 1500, 3000, 5000])
     .build();
@@ -169,13 +219,13 @@ export async function fetchServerRootInfo({ baseUrl = API_BASE_URL, fetchImpl = 
 }
 
 export async function fetchDeviceStatus({ baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
-  const res = await fetchImpl(buildApiUrl('/api/device/status', baseUrl));
+  const res = await authorizedFetch(fetchImpl, buildApiUrl('/api/device/status', baseUrl));
   if (!res.ok) throw new Error('Không thể tải trạng thái thiết bị');
   return res.json();
 }
 
 export async function fetchConnectionInfo({ baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
-  const res = await fetchImpl(buildApiUrl('/api/device/connection', baseUrl));
+  const res = await authorizedFetch(fetchImpl, buildApiUrl('/api/device/connection', baseUrl));
   if (!res.ok) throw new Error('Không thể tải trạng thái kết nối MQTT');
   return res.json();
 }
@@ -185,7 +235,7 @@ export async function sendDeviceCommand(
   value,
   { baseUrl = API_BASE_URL, fetchImpl = fetch } = {}
 ) {
-  const res = await fetchImpl(buildApiUrl('/api/device/command', baseUrl), {
+  const res = await authorizedFetch(fetchImpl, buildApiUrl('/api/device/command', baseUrl), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ cmd, value })
@@ -198,7 +248,7 @@ export async function sendDeviceCommand(
 }
 
 export async function fetchAnalyticsSummary({ baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
-  const res = await fetchImpl(buildApiUrl('/api/analytics/summary', baseUrl));
+  const res = await authorizedFetch(fetchImpl, buildApiUrl('/api/analytics/summary', baseUrl));
   if (!res.ok) throw new Error('Không thể tải thống kê KPI');
   return res.json();
 }
@@ -208,7 +258,7 @@ export async function fetchSensorHistory(
   { baseUrl = API_BASE_URL, fetchImpl = fetch } = {}
 ) {
   const params = new URLSearchParams({ limit: String(limit) });
-  const res = await fetchImpl(buildApiUrl(`/api/analytics/history?${params.toString()}`, baseUrl));
+  const res = await authorizedFetch(fetchImpl, buildApiUrl(`/api/analytics/history?${params.toString()}`, baseUrl));
   if (!res.ok) throw new Error('Không thể tải lịch sử cảm biến');
   return res.json();
 }
@@ -226,7 +276,7 @@ export async function fetchEventLogs(
   if (keyword && keyword.trim()) {
     params.set('keyword', keyword.trim());
   }
-  const res = await fetchImpl(buildApiUrl(`/api/analytics/logs?${params.toString()}`, baseUrl));
+  const res = await authorizedFetch(fetchImpl, buildApiUrl(`/api/analytics/logs?${params.toString()}`, baseUrl));
   if (!res.ok) throw new Error('Không thể tải nhật ký sự kiện');
   return res.json();
 }
@@ -238,7 +288,7 @@ export async function fetchEventLogs(
  */
 export async function clearEventLogs({ baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
   try {
-    const res = await fetchImpl(buildApiUrl('/api/analytics/logs', baseUrl), {
+    const res = await authorizedFetch(fetchImpl, buildApiUrl('/api/analytics/logs', baseUrl), {
       method: 'DELETE'
     });
     if (res.status === 404 || res.status === 405) {

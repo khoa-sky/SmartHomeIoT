@@ -9,7 +9,9 @@ import {
   fetchAnalyticsSummary,
   fetchSensorHistory,
   fetchEventLogs,
-  clearEventLogs
+  clearEventLogs,
+  login,
+  setAccessToken
 } from './services/apiClient';
 import {
   dedupeEventLogs,
@@ -83,6 +85,38 @@ function playBrowserAlarmBeep() {
 }
 
 export default function App() {
+  const [authRequired, setAuthRequired] = useState(null);
+  const [accessToken, updateAccessToken] = useState('');
+  const [loginUser, setLoginUser] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [loggingIn, setLoggingIn] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchServerRootInfo().then((root) => {
+      if (active) setAuthRequired(Boolean(root?.authRequired));
+    });
+    const unauthorized = () => updateAccessToken('');
+    window.addEventListener('smarthome:unauthorized', unauthorized);
+    return () => { active = false; window.removeEventListener('smarthome:unauthorized', unauthorized); };
+  }, []);
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    setLoggingIn(true);
+    setLoginError('');
+    try {
+      const result = await login(loginUser.trim(), loginPassword);
+      setAccessToken(result.accessToken);
+      updateAccessToken(result.accessToken);
+      setLoginPassword('');
+    } catch (error) {
+      setLoginError(error.message);
+    } finally {
+      setLoggingIn(false);
+    }
+  }
   // Quản lý Light / Dark Mode lưu trong localStorage (mặc định Light Mode theo Aura Signature Edition)
   const [theme, setTheme] = useState(() => {
     try {
@@ -182,6 +216,7 @@ export default function App() {
   }
 
   useEffect(() => {
+    if (authRequired === null || (authRequired && !accessToken)) return;
     let disposed = false;
     let retryTimer = null;
     loadInitialData();
@@ -344,7 +379,7 @@ export default function App() {
       if (retryTimer) clearTimeout(retryTimer);
       startPromise.finally(() => connection.stop());
     };
-  }, []);
+  }, [authRequired, accessToken]);
 
   // Một lần xác nhận chỉ áp dụng cho đợt cháy hiện tại. Đặt lại ngay khi cảm biến
   // trở lại an toàn, bất kể gói tin đến từ SignalR hay REST polling dự phòng.
@@ -425,7 +460,7 @@ export default function App() {
         prevTelemetryRef.current = res.latestState;
         setTelemetry(res.latestState);
       }
-      showToast(label || `Đã thực thi ${cmd}: ${value}`, 'success');
+      showToast(`Đã gửi ${cmd}: ${value} tới broker; chờ thiết bị cập nhật.`, 'success');
     } catch (err) {
       showToast(
         err.message ||
@@ -477,6 +512,19 @@ export default function App() {
   const gardenLogs = logs
     .filter((l) => l.category === 'TUOI_CAY' || l.category === 'GIAN_PHOI')
     .slice(0, 5);
+
+  if (authRequired === null) return <main className="min-h-screen grid place-items-center bg-[#f3f5f1] text-[#273027]">Đang kết nối máy chủ…</main>;
+  if (authRequired && !accessToken) return (
+    <main className="min-h-screen grid place-items-center bg-[#f3f5f1] px-4 text-[#273027]">
+      <form onSubmit={handleLogin} className="w-full max-w-sm rounded-3xl bg-white p-7 shadow-lg space-y-5">
+        <div><p className="text-sm text-[#697668]">Aura Home</p><h1 className="text-2xl font-semibold">Đăng nhập điều khiển</h1></div>
+        <label className="block text-sm">Tên đăng nhập<input className="mt-2 w-full rounded-xl border border-[#bdc9b8] p-3" autoComplete="username" value={loginUser} onChange={(e) => setLoginUser(e.target.value)} required /></label>
+        <label className="block text-sm">Mật khẩu<input className="mt-2 w-full rounded-xl border border-[#bdc9b8] p-3" type="password" autoComplete="current-password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} required /></label>
+        {loginError && <p role="alert" className="text-sm text-red-700">{loginError}</p>}
+        <button type="submit" disabled={loggingIn} className="w-full rounded-xl bg-[#425b3a] p-3 text-white disabled:opacity-50">{loggingIn ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
+      </form>
+    </main>
+  );
 
   return (
     <div

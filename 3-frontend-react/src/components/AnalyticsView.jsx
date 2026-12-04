@@ -11,7 +11,7 @@ import {
   Lightbulb,
   Activity
 } from 'lucide-react';
-import { getExportCsvUrl } from '../services/apiClient';
+import { downloadCsvReport } from '../services/apiClient';
 import { getEventLogId } from '../utils/eventLogs';
 
 const timeShortFormatter = new Intl.DateTimeFormat('vi-VN', {
@@ -378,8 +378,9 @@ const AnalyticsView = memo(function AnalyticsView({
             ))}
           </div>
 
-          <a
-            href={getExportCsvUrl()}
+          <button
+            type="button"
+            onClick={() => downloadCsvReport().catch((error) => window.alert(error.message))}
             style={{
               backgroundColor: 'var(--text-primary)',
               color: 'var(--bg-card)'
@@ -388,7 +389,7 @@ const AnalyticsView = memo(function AnalyticsView({
           >
             <Download className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
             <span>Xuất báo cáo (.CSV)</span>
-          </a>
+          </button>
         </div>
       </div>
 

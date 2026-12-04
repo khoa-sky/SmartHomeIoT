@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SmartHome.Api.Data;
 using SmartHome.Api.DTOs;
 using SmartHome.Api.Services;
+using SmartHome.Api.Security;
 
 namespace SmartHome.Api.Controllers;
 
@@ -54,6 +56,7 @@ public class DeviceController : ControllerBase
     }
 
     [HttpPost("command")]
+    [Authorize(Policy = SmartHomeAuth.OperatorPolicy)]
     public async Task<IActionResult> SendCommand([FromBody] CommandDto command)
     {
         if (command == null || string.IsNullOrWhiteSpace(command.Cmd))
@@ -96,10 +99,22 @@ public class DeviceController : ControllerBase
         };
 
         bool sentToBroker = await _mqtt.PublishCommandAsync(cleanCommand);
-        return Ok(new
+        if (!sentToBroker)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                success = false,
+                brokerDelivered = false,
+                deviceConfirmed = false,
+                error = "Broker MQTT chưa sẵn sàng; lệnh chưa được gửi."
+            });
+        }
+
+        return Accepted(new
         {
             success = true,
-            brokerDelivered = sentToBroker,
+            brokerDelivered = true,
+            deviceConfirmed = false,
             command = cleanCommand,
             latestState = _repo.LatestTelemetry
         });

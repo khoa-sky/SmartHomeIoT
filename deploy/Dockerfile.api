@@ -1,0 +1,13 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY 2-backend-csharp/SmartHome.Api/SmartHome.Api.csproj 2-backend-csharp/SmartHome.Api/
+RUN dotnet restore 2-backend-csharp/SmartHome.Api/SmartHome.Api.csproj
+COPY 2-backend-csharp/SmartHome.Api/ 2-backend-csharp/SmartHome.Api/
+RUN dotnet publish 2-backend-csharp/SmartHome.Api/SmartHome.Api.csproj -c Release --no-restore -o /out
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /out .
+USER $APP_UID
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "SmartHome.Api.dll"]

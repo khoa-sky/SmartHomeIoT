@@ -43,6 +43,7 @@ dist-ssr/
 *.map
 *.hex
 build/
+1-firmware-esp32/SmartHome_ESP32_WiFi_MQTT/secrets.h
 
 # ==========================================================
 # OS & IDE

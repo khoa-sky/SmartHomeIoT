@@ -1,0 +1,19 @@
+$kind: http-request
+name: "System info exposes auth mode"
+order: 1100
+method: GET
+url: "{{base_url}}/api/system/info"
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: >-
+      const base = pm.environment.get('base_url') || pm.collectionVariables.get('base_url');
+      if (!/^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(base) || pm.environment.get('isolatedIntegration') !== 'true') {
+        pm.execution.skipRequest(); throw new Error('Only an explicitly isolated local integration API is allowed');
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: >-
+      pm.test('HTTP 200',()=>pm.response.to.have.status(200));
+      const x=pm.response.json();
+      pm.test('Auth mode is explicit',()=>pm.expect(x.authRequired).to.be.a('boolean'));

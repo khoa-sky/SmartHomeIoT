@@ -1,0 +1,33 @@
+No authorization data found. Please use the `postman login` command.
+Refer:https://learning.postman.com/docs/postman-cli/postman-cli-options/#postman-login
+
+Running your collection...
+postman
+
+SmartHome isolated integration smoke
+
+Root Verify rejected command stays absent after restart
+
+  GET http://127.0.0.1:52383/api/analytics/logs?category=DIEU_KHIEN&limit=100 [200 OK, 150 B, 271 ms]
+  Pass  HTTP 200
+  Pass  No rejected LIGHT command appears after restart
+
+------------------------------------------------------------------------
+|                         |             executed |              failed |
+--------------------------+----------------------+----------------------
+|              iterations |                    1 |                   0 |
+--------------------------+----------------------+----------------------
+|                requests |                    1 |                   0 |
+--------------------------+----------------------+----------------------
+|            test-scripts |                    1 |                   0 |
+--------------------------+----------------------+----------------------
+|      prerequest-scripts |                    1 |                   0 |
+--------------------------+----------------------+----------------------
+|              assertions |                    2 |                   0 |
+------------------------------------------------------------------------
+| total run duration: 645 ms                                           |
+------------------------------------------------------------------------
+| total data received: 2 B (approx)                                    |
+------------------------------------------------------------------------
+| average response time: 271 ms [min: 271 ms, max: 271 ms, s.d.: 0 us] |
+------------------------------------------------------------------------

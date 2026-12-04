@@ -1,0 +1,15 @@
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/.expo
+**/build
+graphify-out
+.git
+.agents
+docs
+postman
+4-mobile-react-native
+1-firmware-esp32
+deploy/.env
+*.local

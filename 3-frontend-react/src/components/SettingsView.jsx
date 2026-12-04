@@ -11,7 +11,7 @@ import {
   Cpu,
   CheckCircle2
 } from 'lucide-react';
-import { getExportCsvUrl } from '../services/apiClient';
+import { downloadCsvReport } from '../services/apiClient';
 
 /**
  * Apple-Settings-style Grouped Configuration Page for Aura Smart Home 2.0
@@ -354,8 +354,9 @@ const SettingsView = memo(function SettingsView({
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <a
-                href={getExportCsvUrl()}
+              <button
+                type="button"
+                onClick={() => downloadCsvReport().catch((error) => window.alert(error.message))}
                 style={{
                   backgroundColor: 'var(--olive-green)',
                   color: '#FFFFFF'
@@ -364,7 +365,7 @@ const SettingsView = memo(function SettingsView({
               >
                 <Download className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
                 <span>Tải báo cáo (.CSV)</span>
-              </a>
+              </button>
 
               <button
                 type="button"

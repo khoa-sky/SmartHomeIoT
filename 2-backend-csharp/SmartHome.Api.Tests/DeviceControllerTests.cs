@@ -25,35 +25,31 @@ public class DeviceControllerTests
     [InlineData("PUMP", "UNLOCK")]
     [InlineData("ALARM_TEST", "ON")]
     [InlineData("ALARM_TEST", "OFF")]
-    public async Task SendCommand_AllContractCombinations_AreAccepted(string cmd, string value)
+    public async Task SendCommand_AllContractCombinations_AreValidatedBeforeBrokerCheck(string cmd, string value)
     {
         using var fixture = new RepositoryFixture();
         var controller = new DeviceController(fixture.Repository, fixture.Mqtt);
 
         var result = await controller.SendCommand(new CommandDto { Cmd = cmd, Value = value });
 
-        var ok = Assert.IsType<OkObjectResult>(result);
-        var json = TestJson.Serialize(ok.Value);
-        Assert.True(json.GetProperty("success").GetBoolean());
+        var unavailable = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(503, unavailable.StatusCode);
+        var json = TestJson.Serialize(unavailable.Value);
+        Assert.False(json.GetProperty("success").GetBoolean());
         Assert.False(json.GetProperty("brokerDelivered").GetBoolean());
-        Assert.Equal(cmd, json.GetProperty("command").GetProperty("cmd").GetString());
-        Assert.Equal(value, json.GetProperty("command").GetProperty("value").GetString());
     }
 
     [Fact]
-    public async Task SendCommand_NormalizesCmdAndValueAndAppliesOptimisticState()
+    public async Task SendCommand_DoesNotInventDeviceStateWhenBrokerIsOffline()
     {
         using var fixture = new RepositoryFixture();
         var controller = new DeviceController(fixture.Repository, fixture.Mqtt);
 
         var result = await controller.SendCommand(new CommandDto { Cmd = " light ", Value = " on " });
 
-        var ok = Assert.IsType<OkObjectResult>(result);
-        var json = TestJson.Serialize(ok.Value);
-        Assert.Equal("LIGHT", json.GetProperty("command").GetProperty("cmd").GetString());
-        Assert.Equal("ON", json.GetProperty("command").GetProperty("value").GetString());
-        Assert.True(json.GetProperty("latestState").GetProperty("lightOn").GetBoolean());
-        Assert.True(fixture.Repository.LatestTelemetry.LightOn);
+        Assert.Equal(503, Assert.IsType<ObjectResult>(result).StatusCode);
+        Assert.False(fixture.Repository.LatestTelemetry.LightOn);
+        Assert.Empty(fixture.Repository.GetLogs("DIEU_KHIEN"));
     }
 
     [Fact]
@@ -121,19 +117,21 @@ public class DeviceControllerTests
     }
 
     [Fact]
-    public async Task SendCommand_WhenBrokerUnavailable_ReportsDeliveredFalseButSuccessTrue()
+    public async Task SendCommand_WhenBrokerUnavailable_Returns503WithoutSideEffects()
     {
         using var fixture = new RepositoryFixture();
         var controller = new DeviceController(fixture.Repository, fixture.Mqtt);
 
         var result = await controller.SendCommand(new CommandDto { Cmd = "PUMP", Value = "START" });
 
-        var ok = Assert.IsType<OkObjectResult>(result);
-        var json = TestJson.Serialize(ok.Value);
-        Assert.True(json.GetProperty("success").GetBoolean());
+        var unavailable = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(503, unavailable.StatusCode);
+        var json = TestJson.Serialize(unavailable.Value);
+        Assert.False(json.GetProperty("success").GetBoolean());
         Assert.False(json.GetProperty("brokerDelivered").GetBoolean());
-        Assert.True(fixture.Repository.LatestTelemetry.PumpOn);
-        Assert.Single(fixture.Repository.GetLogs("DIEU_KHIEN"));
+        Assert.False(json.GetProperty("deviceConfirmed").GetBoolean());
+        Assert.False(fixture.Repository.LatestTelemetry.PumpOn);
+        Assert.Empty(fixture.Repository.GetLogs("DIEU_KHIEN"));
     }
 
     [Fact]
@@ -156,9 +154,12 @@ public class DeviceControllerTests
             var controller = new DeviceController(fixture.Repository, fixture.Mqtt);
             var result = await controller.SendCommand(new CommandDto { Cmd = "LIGHT", Value = "ON" });
 
-            var ok = Assert.IsType<OkObjectResult>(result);
-            var json = TestJson.Serialize(ok.Value);
+            var acceptedResult = Assert.IsType<AcceptedResult>(result);
+            var json = TestJson.Serialize(acceptedResult.Value);
             Assert.True(json.GetProperty("brokerDelivered").GetBoolean());
+            Assert.False(json.GetProperty("deviceConfirmed").GetBoolean());
+            Assert.False(fixture.Repository.LatestTelemetry.LightOn);
+            Assert.Single(fixture.Repository.GetLogs("DIEU_KHIEN"));
 
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
             var payload = new StringBuilder();

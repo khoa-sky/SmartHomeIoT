@@ -86,6 +86,12 @@ Tài liệu này quy định chuẩn gói tin `JSON` thống nhất giữa **4 m
 | **4** | **Máy bơm (`IO26`)** | `"PUMP"` | `"START"` / `"STOP"` / `"UNLOCK"` | `"START"`: Bơm tưới ngay 1 đợt `2.5s`; `"STOP"`: Ngắt bơm ngay; `"UNLOCK"`: Mở khóa lỗi `[KHOA BOM]`. |
 | **5** | **Còi & 2 Đèn Đỏ** | `"ALARM_TEST"` | `"ON"` / `"OFF"` | Kêu còi Bíp + Chớp 2 Đèn Đỏ trong 2 giây để kiểm tra hệ thống báo động từ xa. |
 
+### Kết quả gửi lệnh qua REST
+
+- `POST /api/device/command` trả **202 Accepted** khi backend đã ghi khung MQTT QoS 0 vào kết nối broker. Phản hồi có `success=true`, `brokerDelivered=true`, `deviceConfirmed=false` và `latestState` là telemetry cuối cùng **chưa bị sửa giả định**. `brokerDelivered` không chứng minh ESP32 đã thực thi; chỉ telemetry đến sau mới chứng minh trạng thái thiết bị.
+- Khi broker không kết nối hoặc ghi thất bại, API trả **503 Service Unavailable** với `success=false`, `brokerDelivered=false`, `deviceConfirmed=false`; không đổi trạng thái thiết bị và không ghi nhật ký “đã gửi”.
+- Lệnh sai tên/giá trị vẫn trả **400 Bad Request**. 15 trường telemetry và 5 nhóm lệnh MQTT ở trên giữ nguyên.
+
 ---
 
 ## 4. Danh sách REST API trên Backend C# (`http://localhost:5000`)
@@ -309,3 +315,12 @@ Công cụ **`MQTTX`** cho phép kiểm thử toàn bộ luồng dữ liệu **B
 | **4** | **MQTTX → ESP32 (`SERVO`)** | Publish `SERVO IN`, `SERVO OUT`, `SERVO AUTO` | Servo quay êm đến `165°`/`15°`, ngắt xung PWM sau `0.6s` không rung rè; `telemetry` cập nhật đúng `servoAngle` & `servoMode`. |
 | **5** | **MQTTX → ESP32 (`PUMP` & `ALARM_TEST`)** | Publish `PUMP START`, `PUMP STOP`, `PUMP UNLOCK`, `ALARM_TEST ON` | Bơm chạy `2.5s` kèm nháy 2 đèn đỏ (không bật nếu đang báo cháy); `ALARM_TEST ON` hú còi + chớp đèn đỏ `2s` rồi tự tắt. |
 | **6** | **MQTTX → C# → Web/Mobile (Giả lập không cần mạch)** | Publish lần lượt Kịch bản 1 → 6 vào `telemetry` | Backend C# tự chuyển `Online = true`, ghi `EventLogs`, Web hiện Modal báo cháy ở Kịch bản 6, Mobile rung điện thoại. |
+
+## 9. Bổ sung hợp đồng giai đoạn 6
+
+- `GET /api/system/info` trả `{ authRequired, ... }` và cho phép truy cập không token để Web/Mobile biết có cần đăng nhập. `GET /` vẫn dành cho công cụ LAN cũ.
+- Khi `ASPNETCORE_ENVIRONMENT=Production` hoặc `Auth:Enabled=true`, mọi REST API còn lại và `/hubs/smarthome` yêu cầu JWT Bearer. Thiếu/hết hạn token trả `401`. Tài khoản `viewer` chỉ xem; `operator` mới được `POST /api/device/command`, viewer nhận `403`.
+- `POST /api/auth/login` nhận `{ "username": "...", "password": "..." }`, trả `{ accessToken, tokenType: "Bearer", expiresAt, role }` hoặc `401`; giới hạn 5 lần/phút/IP. Token hết hạn sau 30 phút. Không đặt token vào localStorage hay log; SignalR dùng `accessTokenFactory`.
+- Backend MQTT Production bắt buộc TLS với username/password; firmware dùng `secrets.h` cục bộ, chứng chỉ CA của broker và tài khoản riêng. Topic vẫn là cặp `telemetry`/`command` theo cấu hình; payload **không đổi**: 15 trường và 5 lệnh.
+- Broker phải cấp ACL theo hướng: ESP32 publish telemetry/subscribe command; backend subscribe telemetry/publish command. HTTP `202` ở lệnh chỉ xác nhận đã ghi gói MQTT QoS 0 vào socket broker, không xác nhận mạch đã thực thi; `503` báo broker chưa nhận được. UI chỉ đổi trạng thái thiết bị theo telemetry mới.
+- Hướng dẫn cấu hình triển khai: `deploy/README.md`. Các kịch bản xác thực đã có smoke test cục bộ; TLS broker/4G/thiết bị vật lý vẫn phải thử trên hạ tầng thật.
