@@ -63,3 +63,13 @@ Code dùng tiếp tại `../plan-postgresql/2-backend-csharp/`, cấu hình tạ
 ## Hợp tác tiếp theo
 
 Phân công và cách nhận nhánh/worktree theo [quy trình nhóm](../TEAM_WORKFLOW_AND_GIT_RULES.md). Các kế hoạch máy A/B cũ đã được thay bằng hướng dẫn chung; kết quả kiểm thử lịch sử ở trên giữ nguyên.
+
+## Bổ sung theo quyền duyệt: bản bàn giao nhánh tích hợp
+
+Đã tạo khoa-sky/team-integration-20261204 từ master5bd1209; snapshot7phần nguồn được commit trên handoff/* rồi merge --no-ff. [Commit nguồn và dấu vết](evidence/integration-2026-12-04/source-commits.json). Worktree gốc giữ nguyên; chữ test AnalyticsCard.js không được đưa vào bản bàn giao. Chỉ chuẩn hóa vài dòng trắng cuối file và hard-break Markdown khi chốt commit, không đổi nghiệp vụ.
+
+Trên chính checkout tích hợp: fresh npm ci; backend build0warning/error;38/38controller tests,12/12repository PostgreSQL16 tests,15/15Web và18/18Mobile helpers đạt; Web production build, Android/iOS export đạt. API thật với PostgreSQL guard DB đạt12requests/25assertion; restart tiến trình xác nhận ID nhật ký còn tồn tại (2assertion) và telemetry15field/offline (3assertion). MQTT127.0.0.1:1, SignalR chỉ negotiate, chưa stream/thiết bị E2E. [Summary và83fingerprint nguồn](evidence/integration-2026-12-04/summary.json).
+
+Fixture test riêng dùng DBsmarthome_repository_tests/port55440; đã down không-v giữ volume. Lần setup đầu healthcheck còn trỏ DBsmarthome nên lỗi, đã sửa đúng tên DB test và retry đạt; giữ raw log thất bại để truy vết. Postman CLI1.77 yêu cầu login cho --output; không login/signup hoặc dùng cloud report, thay bằng saved collection + stdout/exit/lifecycle.12request-level guard được quan sát thực thi. Các cảnh báo Rollup annotation, allow-scripts và NO_COLOR không làm build/export thất bại.
+
+INT-001 nay mô tả tích hợp đã hoàn tất; INT-003 mới giữ bước review/merge master riêng. INT-002 và DOC-002 đạt theo checks/hướng dẫn đã chạy; tổng16/33task,10/10mốc ngày. Cột Master/accepted của phần mới vẫn chưa tick. Bản nhánh này dùng để team nhận công việc tiếp, chưa production/đóng gói APK-IPA/điện thoại thật/4G.

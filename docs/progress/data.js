@@ -4,7 +4,7 @@
   'use strict';
   const today = '2026-12-04';
   const audit = { label: 'Snapshot Git & worktrees', href: 'evidence/audit-2026-12-02.json' };
-  const branch = name => 'khoa-sky/' + name + ' (chưa commit)';
+  const branch = name => 'khoa-sky/team-integration-20261204 (snapshot từ ' + name + ')';
 
   function task(id, title, owner, priority, status, criteria, extra = {}) {
     return {
@@ -48,24 +48,24 @@
 
     task('DB-001', 'Chuyển lưu trữ sang PostgreSQL local & migration', 'Backend (plan-postgresql)', 'P0', 'done',
       'Dùng PostgreSQL thay file JSON, migration chạy lại an toàn, giữ nguyên API hiện tại.', {
-        revision: 4, updated: today,
-        scope: 'Đã kiểm thử mã nhánh; chưa tích hợp', branch: branch('plan-postgresql'),
+        revision: 5, updated: today,
+        scope: 'Đã merge và kiểm thử trên nhánh tích hợp; chưa merge master', branch: branch('plan-postgresql'),
         milestones: { ...coded, testedBranch: true },
-        evidence: [{ label: 'Kết quả máy A và giới hạn', href: 'DAY_RESULT_2026-12-04.md' }, { label: 'TRX PostgreSQL16', href: 'evidence/machine-a-combined-2026-12-04/postgres16.trx' }],
+        evidence: [{ label: 'Kiểm chứng trên checkout tích hợp', href: 'evidence/integration-2026-12-04/summary.json' }, { label: 'Commit nguồn và merge', href: 'evidence/integration-2026-12-04/source-commits.json' }],
         testLevel: 'verified',
         testResult: '12/12 repository tests PostgreSQL16 đạt; 38/38 controller regression compile cùng mã PostgreSQL đạt trong snapshot tạm; restart probe 0/0.',
-        limits: 'Chưa merge master; controller tests dùng JSON constructor tương thích, chưa thử HTTP với PostgreSQL/MQTT thật hoặc nhập dữ liệu cũ.'
+        limits: 'Master vẫn5bd1209; MQTT test cô lập, chưa mạch/điện thoại/4G. Các source worktree gốc giữ nguyên; dùng nhánh tích hợp làm base bàn giao.'
       }),
 
     task('DB-002', 'Chạy lại & lưu log kiểm thử PostgreSQL độc lập', 'Backend / QA — máy A', 'P0', 'done',
       'Lưu lại lệnh chạy, kết quả pass cho migration, chống trùng ID và giữ dữ liệu sau khi restart.', {
-        revision: 4, updated: today,
-        scope: 'Đã xác minh trên snapshot mã nhánh; chưa tích hợp', dependencies: ['DB-001'], branch: branch('plan-postgresql'),
+        revision: 5, updated: today,
+        scope: 'Đã merge và kiểm thử trên nhánh tích hợp; chưa merge master', dependencies: ['DB-001'], branch: branch('plan-postgresql'),
         milestones: { ...coded, testedBranch: true },
-        evidence: [{ label: 'Log test DB16', href: 'evidence/machine-a-combined-2026-12-04/postgres16-raw.log' }, { label: 'Log restart tiến trình/container', href: 'evidence/machine-a-combined-2026-12-04/postgres16-restart-raw.log' }, { label: 'Fingerprint và đối chiếu', href: 'evidence/machine-a-combined-2026-12-04/verification.json' }],
+        evidence: [{ label: 'Kiểm chứng trên checkout tích hợp', href: 'evidence/integration-2026-12-04/summary.json' }, { label: 'Commit nguồn và merge', href: 'evidence/integration-2026-12-04/source-commits.json' }],
         testLevel: 'verified',
         testResult: 'Điều phối chạy độc lập 12/12 tests qua127.0.0.1:5433; probe-write/restart/probe-read tiến trình mới đạt0/0. Có TRX, raw log, exit code và SHA256.',
-        limits: 'Chỉ guarded test DB smarthome_repository_tests; không dữ liệu thật, không API host hay MQTT/ESP32 runtime.'
+        limits: 'Master vẫn5bd1209; MQTT test cô lập, chưa mạch/điện thoại/4G. Các source worktree gốc giữ nguyên; dùng nhánh tích hợp làm base bàn giao.'
       }),
 
     task('DB-003', 'Chuyển dữ liệu lịch sử từ file JSON sang PostgreSQL', 'Backend / Data', 'P1', 'todo',
@@ -80,17 +80,18 @@
 
     task('API-001', 'Sửa lỗi trùng ID nhật ký sự kiện', 'Backend (plan-postgresql)', 'P0', 'doing',
       'Sinh ID duy nhất kể cả khi khởi động lại server; xử lý gọn dữ liệu cũ bị trùng ID.', {
-        scope: 'Đã sửa trên nhánh riêng',
+        revision: 3, updated: today,
+        scope: 'ID mới đã kiểm thử trên integration; dữ liệu cũ chờ DB-003',
         branch: branch('plan-postgresql'),
-        milestones: coded,
+        milestones: { ...coded, testedBranch: true },
         evidence: [
           audit,
           { label: 'Code hiện tại trên master', href: '../../2-backend-csharp/SmartHome.Api/Data/SmartHomeRepository.cs' },
           { label: 'Báo cáo sửa lỗi', href: 'evidence/postgresql-reported-results.md' }
         ],
-        testLevel: 'reported',
-        testResult: 'Nhánh DB báo đã sửa lỗi sinh ID; trên master vẫn còn logic cũ.',
-        limits: 'Cần kiểm tra thêm bước chuyển dữ liệu cũ và gộp nhánh.'
+        testLevel: 'verified',
+        testResult: 'Repository tests ID/restart đạt trên integration; API command log đọc lại sau restart đạt. Chưa nhập/làm sạch ID trùng trong dữ liệu JSON cũ.',
+        limits: 'Giữ task đang làm vì xử lý dữ liệu cũ phụ thuộc DB-003; chưa merge master hoặc nghiệm thu thiết bị.'
       }),
 
     task('API-002', 'Phân biệt trạng thái "Đã gửi lệnh" và "Mạch đã nhận"', 'Backend + Firmware', 'P0', 'todo',
@@ -109,37 +110,37 @@
 
     task('API-005', 'Viết & chạy bộ test kiểm tra API điều khiển / thống kê', 'Backend QA (plan-server) — máy A', 'P0', 'done',
       'Bộ test kiểm tra ràng buộc 5 lệnh và API thống kê chạy pass hoàn toàn (mock MQTT, không bắn lệnh thật).', {
-        revision: 3, updated: today,
-        scope: 'Đã kiểm thử nhánh và snapshot ghép backend; chưa tích hợp', branch: branch('plan-server'),
+        revision: 4, updated: today,
+        scope: 'Đã merge và kiểm thử trên nhánh tích hợp; chưa merge master', branch: branch('plan-server'),
         milestones: { ...coded, testedBranch: true },
-        evidence: [{ label: 'Kết quả và phạm vi unit tests', href: 'evidence/machine-a-server-2026-12-04/result.md' }, { label: 'TRX server', href: 'evidence/machine-a-server-2026-12-04/results.trx' }, { label: 'TRX ghép mã PostgreSQL', href: 'evidence/machine-a-combined-2026-12-04/combined.trx' }],
+        evidence: [{ label: 'Kiểm chứng trên checkout tích hợp', href: 'evidence/integration-2026-12-04/summary.json' }, { label: 'Commit nguồn và merge', href: 'evidence/integration-2026-12-04/source-commits.json' }],
         testLevel: 'verified',
         testResult: '38/38 passed, 0 failed/skipped, exit0 trên plan-server và khi compile cùng mã PostgreSQL trong snapshot riêng.',
-        limits: 'Unit/controller với fake/disconnected MQTT và JSON repository constructor; không chứng minh request HTTP/SignalR/MQTT thật. Chưa merge master.'
+        limits: 'Master vẫn5bd1209; MQTT test cô lập, chưa mạch/điện thoại/4G. Các source worktree gốc giữ nguyên; dùng nhánh tích hợp làm base bàn giao.'
       }),
 
     task('WEB-001', 'Đồng bộ URL kết nối (HTTP/HTTPS) & chống lặp log trên Web', 'TV3 — Web (plan-web)', 'P0', 'done',
       'REST, SignalR và tải CSV dùng chung cấu hình URL; không bị nhân đôi dòng nhật ký; build đạt.', {
-        revision: 5, updated: today,
-        scope: 'Đã kiểm thử mã nhánh và đối chiếu snapshot; chưa tích hợp',
+        revision: 6, updated: today,
+        scope: 'Đã merge và kiểm thử trên nhánh tích hợp; chưa merge master',
         branch: branch('plan-web'),
         milestones: { ...coded, testedBranch: true },
-        evidence: [{ label: 'Kết quả ngày và giới hạn', href: 'DAY_RESULT_2026-12-04.md' }, { label: 'Đối chiếu nguồn, test và bundle', href: 'evidence/clients-2026-12-04/verification.json' }],
+        evidence: [{ label: 'Kiểm chứng trên checkout tích hợp', href: 'evidence/integration-2026-12-04/summary.json' }, { label: 'Commit nguồn và merge', href: 'evidence/integration-2026-12-04/source-commits.json' }],
         testLevel: 'verified',
         testResult: 'HY4 Flash Free: 15/15 test đạt; production build đạt; sửa query/hash và scheme-only trong URL base. Điều phối chạy lại helper tests trên snapshot khớp mã.',
-        limits: 'Chưa tích hợp master, chưa thử HTTP/SignalR/MQTT/ESP32 hoặc điện thoại thật. Build dùng dependency hiện có; chưa kiểm chứng fresh install/CI.'
+        limits: 'Master vẫn5bd1209; MQTT test cô lập, chưa mạch/điện thoại/4G. Các source worktree gốc giữ nguyên; dùng nhánh tích hợp làm base bàn giao.'
       }),
 
     task('MOB-001', 'Đồng bộ URL kết nối, chống lặp log & giới hạn biểu đồ Mobile', 'TV4 — Mobile (plan-mobile)', 'P0', 'done',
       'Hỗ trợ cả IP LAN và HTTPS; nhật ký không trùng; biểu đồ cắt tối đa 30/50 điểm; xuất bundle Android/iOS đạt. Độ mượt trên thiết bị kiểm tra riêng khi nghiệm thu.', {
-        revision: 5, updated: today,
-        scope: 'Đã kiểm thử mã nhánh và đối chiếu snapshot; chưa tích hợp',
+        revision: 6, updated: today,
+        scope: 'Đã merge và kiểm thử trên nhánh tích hợp; chưa merge master',
         branch: branch('plan-mobile'),
         milestones: { ...coded, testedBranch: true },
-        evidence: [{ label: 'Kết quả ngày và giới hạn', href: 'DAY_RESULT_2026-12-04.md' }, { label: 'Đối chiếu nguồn, test và bundle', href: 'evidence/clients-2026-12-04/verification.json' }],
+        evidence: [{ label: 'Kiểm chứng trên checkout tích hợp', href: 'evidence/integration-2026-12-04/summary.json' }, { label: 'Commit nguồn và merge', href: 'evidence/integration-2026-12-04/source-commits.json' }],
         testLevel: 'verified',
         testResult: 'MiMo V2.6 Flash Free: 18/18 test đạt; Expo export Android/iOS exit0; có bundle Hermes và hash artifact. Điều phối chạy lại helper tests trên snapshot khớp mã.',
-        limits: 'Chưa tích hợp master, chưa thử HTTP/SignalR/MQTT/ESP32 hoặc điện thoại thật. 30/50 điểm xác minh tĩnh; chưa đo độ mượt/FPS. Export không phải APK/IPA.'
+        limits: 'Master vẫn5bd1209; MQTT test cô lập, chưa mạch/điện thoại/4G. Các source worktree gốc giữ nguyên; dùng nhánh tích hợp làm base bàn giao.'
       }),
 
     task('MOB-002', 'Lưu cấu hình máy chủ & phiên đăng nhập trên Mobile', 'TV4 — Mobile', 'P1', 'todo',
@@ -166,13 +167,13 @@
 
     task('OPS-001', 'Chạy ổn định PostgreSQL bằng Docker Compose ở máy local', 'Vận hành (plan-deployment) — máy A', 'P0', 'done',
       'Lệnh docker compose up lên xanh (healthy), không đụng cổng DB có sẵn trên máy và khớp cấu hình với Backend.', {
-        revision: 3, updated: today,
-        scope: 'Đã chạy Compose và .NET storage qua5433; chưa tích hợp', branch: branch('plan-deployment'),
+        revision: 4, updated: today,
+        scope: 'Đã merge và kiểm thử trên nhánh tích hợp; chưa merge master', branch: branch('plan-deployment'),
         milestones: { ...coded, testedBranch: true },
-        evidence: [{ label: 'Log Compose và health/persistence', href: 'evidence/machine-a-compose-2026-12-04/raw-commands.log' }, { label: 'Runbook và giới hạn', href: 'evidence/machine-a-compose-2026-12-04/RUNBOOK.md' }, { label: 'Test .NET qua Compose16', href: 'evidence/machine-a-combined-2026-12-04/postgres16-raw.log' }],
+        evidence: [{ label: 'Kiểm chứng trên checkout tích hợp', href: 'evidence/integration-2026-12-04/summary.json' }, { label: 'Commit nguồn và merge', href: 'evidence/integration-2026-12-04/source-commits.json' }],
         testLevel: 'verified',
         testResult: 'PostgreSQL16 healthy; port5433, DB/user smarthome đồng bộ;12/12 .NET tests và restart probe đạt trên DB test riêng. Down không-v giữ volume; DB Windows5432 không đổi.',
-        limits: 'Container Compose đã dừng sau test, volume giữ lại; chưa chạy backend HTTP với DBsmarthome. Runbook có revision PowerShell sau runtime, phân biệt rõ lịch sử.'
+        limits: 'Master vẫn5bd1209; MQTT test cô lập, chưa mạch/điện thoại/4G. Các source worktree gốc giữ nguyên; dùng nhánh tích hợp làm base bàn giao.'
       }),
 
     task('OPS-002', 'Đưa Backend lên server công khai có HTTPS & WebSocket', 'Nhóm trưởng / Vận hành', 'P0', 'blocked',
@@ -199,20 +200,28 @@
         limits: 'Bước rà soát chuẩn bị, chưa thực hiện gộp code.'
       }),
 
-    task('INT-001', 'Review & gộp lần lượt các nhánh tính năng vào master', 'Nhóm trưởng + Các thành viên', 'P0', 'doing',
-      'Kiểm tra diff và log test của từng thành viên, giải quyết xung đột và merge sạch vào nhánh chính.', {
-        revision: 3, updated: today,
-        scope: 'Đã rà soát commit/fingerprint; chưa chốt commit hoặc tạo nhánh tích hợp',
-        branch: 'khoa-sky/gorgonian (review), plan-* (nguồn chưa commit)',
-        testLevel: 'static',
-        testResult: 'Remote master5bd1209;4feat có ancestry.46đường dẫn thay đổi app trong plan không trùng nhau;chưa mô phỏng merge commit plan vì chưa có commit. Old test d51b88e xung đột11file.',
+    task('INT-001', 'Review & gộp các phần đã kiểm thử vào nhánh tích hợp', 'Nhóm trưởng + Các thành viên', 'P0', 'done',
+      'Review nguồn, chốt commit riêng đúng phạm vi và merge sạch vào nhánh tích hợp để bàn giao; bước merge master theo INT-003.', {
+        revision: 4, updated: today,
+        scope: 'Đã chốt7commit nguồn và merge vào integration; master giữ nguyên',
+        branch: 'khoa-sky/team-integration-20261204',
+        testLevel: 'verified',
+        testResult: '7nhánh handoff được merge --no-ff trên checkout mới; source gốc không đổi, chữ test AnalyticsCard.js không được đưa vào. Build/tests/API trên integration đạt.',
+        milestones: { ...coded, testedBranch: true },
         dependencies: ['DB-002', 'API-005', 'WEB-001', 'MOB-001', 'OPS-001'],
-        evidence: [audit, { label: 'Kiểm tra merge và fingerprint', href: 'evidence/merge-readiness-2026-12-04.json' }, { label: 'Thứ tự tích hợp/bàn giao', href: '../TEAM_WORKFLOW_AND_GIT_RULES.md' }],
-        limits: 'Test riêng đã có; còn review/chốt commit đúng file, tích hợp nhánh riêng và chạy chung. Chưa commit/push/merge hoặc bàn giao SHA mới; không tự merge test/full-project.'
+        evidence: [{ label: 'Kiểm chứng trên checkout tích hợp', href: 'evidence/integration-2026-12-04/summary.json' }, { label: 'Commit nguồn và merge', href: 'evidence/integration-2026-12-04/source-commits.json' }],
+        limits: 'Chỉ merge integration theo quyền người dùng; master/release production thuộc bước riêng INT-003 và nghiệm thu toàn luồng vẫn chưa đạt.'
       }),
 
-    task('INT-002', 'Chạy build & kiểm thử tổng thể sau khi gộp nhánh', 'Nhóm trưởng / QA', 'P0', 'blocked',
+    task('INT-002', 'Chạy build & kiểm thử tổng thể sau khi gộp nhánh', 'Nhóm trưởng / QA', 'P0', 'done',
       'Build lại toàn bộ Backend, Web, Mobile và chạy lại toàn bộ test trên nhánh tích hợp không phát sinh lỗi.', {
+        revision: 3, updated: today,
+        scope: 'Đã kiểm tra trên checkout integration với dependency cài mới',
+        branch: 'khoa-sky/team-integration-20261204',
+        milestones: { ...coded, testedBranch: true }, testLevel: 'verified',
+        evidence: [{ label: 'Kiểm chứng trên checkout tích hợp', href: 'evidence/integration-2026-12-04/summary.json' }, { label: 'Commit nguồn và merge', href: 'evidence/integration-2026-12-04/source-commits.json' }],
+        testResult: 'Build0warning/error;38/38API,12/12PG,15/15Web,18/18Mobile;Web build,Android/iOS export đạt. API/PostgreSQL25assertion +5sau restart đạt.',
+        limits: 'Chưa firmware compile/flash, mạch/điện thoại thật, broker MQTT live hoặc stream E2E; Postman chỉ negotiate SignalR.',
         dependencies: ['INT-001']
       }),
 
@@ -228,7 +237,8 @@
 
     task('DOC-001', 'Soạn bảng checklist kiểm thử phần cứng & firmware ESP32', 'TV2 — Firmware / Điều phối', 'P1', 'done',
       'Có danh sách kiểm tra chi tiết cho đủ 15 thông số, 5 lệnh điều khiển và các tình huống an toàn trên mạch.', {
-        scope: 'Đã hoàn thành tài liệu',
+        revision: 3, updated: today,
+        scope: 'Checklist đã commit/merge nhánh tích hợp; runtime phần cứng chưa thử',
         branch: branch('plan-firmware'),
         milestones: coded,
         evidence: [{ label: 'Bản chụp checklist firmware', href: 'evidence/firmware-checklist-snapshot.md' }],
@@ -237,13 +247,14 @@
         limits: 'Mới xong phần tài liệu hướng dẫn, chờ cắm mạch tích kết quả ở việc FW-002.'
       }),
 
-    task('DOC-002', 'Cập nhật hướng dẫn cài đặt & chạy dự án thống nhất', 'Nhóm trưởng + Cả nhóm', 'P1', 'doing',
+    task('DOC-002', 'Cập nhật hướng dẫn cài đặt & chạy dự án thống nhất', 'Nhóm trưởng + Cả nhóm', 'P1', 'done',
       'Hướng dẫn chạy Backend, DB, Web, Mobile khớp đúng cổng, tên DB và cách xử lý lỗi thường gặp.', {
-        revision: 5, updated: today,
-        scope: 'Đã gom hướng dẫn và quy trình nhóm; còn xác minh chạy chung sau tích hợp',
-        milestones: coded,
-        evidence: [{ label: 'Phân công trên máy hiện tại', href: '../TEAM_WORKFLOW_AND_GIT_RULES.md' }, audit, { label: 'Bản nháp hướng dẫn DB', href: 'evidence/postgresql-reported-results.md' }],
-        limits: 'Hướng dẫn phân biệt master JSON và các worktree PostgreSQL; cần checkout tích hợp và kiểm tra chạy chung để chốt toàn bộ tiêu chí DOC-002.'
+        revision: 6, updated: today,
+        scope: 'Đã chốt hướng dẫn chạy chung và nhận nhánh tích hợp',
+        milestones: { ...coded, testedBranch: true },
+        evidence: [{ label: 'Kiểm chứng trên checkout tích hợp', href: 'evidence/integration-2026-12-04/summary.json' }, { label: 'Commit nguồn và merge', href: 'evidence/integration-2026-12-04/source-commits.json' }],
+        testLevel: 'verified', testResult: 'README/TEAM đã thống nhất base integration, Postgres5433 và fixture55440; fresh install/build/export/API fixture được chạy trên cùng checkout.',
+        limits: 'Hướng dẫn phát triển/test, chưa khẳng định môi trường production hoặc nghiệm thu điện thoại. Điều phối duy nhất hợp nhất tracker.'
       }),
 
     task('DOC-003', 'Hoàn thiện báo cáo đồ án, slide thuyết trình & video demo', 'Cả nhóm', 'P1', 'todo',
@@ -305,15 +316,22 @@
         evidence: [{ label: 'README và mục lục', href: '../../README.md' }, { label: 'Quy trình nhóm/worktree', href: '../TEAM_WORKFLOW_AND_GIT_RULES.md' }, { label: 'Đối chiếu dọn tài liệu và Git', href: 'evidence/documentation-cleanup-2026-12-04.json' }],
         testResult: 'Giữ16FR; kiểm tra links, tracker tests và diff whitespace; giữ code, log và worktree gốc. Đã đối chiếu remote master5bd1209 và seed plan chưa push.',
         limits: 'Chỉ tài liệu/quy trình; chưa tạo/publish nhánh cho thành viên, không commit/push/merge hoặc nghiệm thu ứng dụng.'
+      }),
+    task('INT-003', 'Review và merge nhánh tích hợp vào master', 'Nhóm trưởng / Reviewer', 'P0', 'todo',
+      'Review bản tích hợp đã kiểm thử, giải quyết ý kiến rồi merge master và đồng bộ GitHub khi được duyệt riêng.', {
+        revision: 1, updated: today, dependencies: ['INT-002'],
+        scope: 'Chưa thực hiện; master giữ nguyên theo phạm vi bàn giao',
+        evidence: [{ label: 'Base bàn giao và phân công', href: '../TEAM_WORKFLOW_AND_GIT_RULES.md' }],
+        limits: 'Quyền hiện tại chỉ chốt nhánh tích hợp để team nhận việc; không tự merge master.'
       })
   ];
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-04.9',
-    updatedAt: "2026-12-04T18:48:40+07:00",
+    revision: '2026-12-04.10',
+    updatedAt: "2026-12-04T19:13:13+07:00",
     today,
-    note: 'Đợt kỹ thuật6/6 giữ nguyên lịch sử. Thêm DOC-004 đã đạt về dọn tài liệu/quy trình nhóm: tổng13/32 task. Bổ sung review INT-001 vào ngày04/12:7/8 mốc đạt, INT-001 đang làm. Master vẫn5bd1209; chưa tích hợp hay nghiệm thu toàn luồng.',
+    note: 'Nhánh khoa-sky/team-integration-20261204 đã hợp nhất và kiểm thử để bàn giao.16/33 task đạt,10/10 mốc ngày; thêm INT-003 cho review/merge master riêng. Cột Master của phần mới chưa tick,0 nghiệm thu thiết bị/toàn luồng.',
     components: [
       { name: '1. Firmware ESP32', code: 'Đã có 2 sketch', tests: 'Đã có checklist, chờ mạch', integrated: 'Đã có bản nền', accepted: 'Chờ test mạch thật' },
       { name: '2. Backend & DB', code: 'JSON (master) · PostgreSQL (nhánh)', tests: '12/12 DB và38/38 server đạt; có log/TRX', integrated: 'Bản PostgreSQL chưa gộp', accepted: 'Chờ chạy toàn luồng' },
@@ -344,19 +362,19 @@
       {
         date: '2026-12-04',
         title: 'Chốt các đầu ra riêng trước khi tích hợp',
-        note: 'Giữ6/6 đợt kỹ thuật và DOC-004 đạt; bổ sung review INT-001, hiện7/8 mốc ngày. Chưa merge hoặc nghiệm thu toàn luồng.',
-        taskIds: ['INT-000', 'DB-002', 'OPS-001', 'API-005', 'WEB-001', 'MOB-001', 'DOC-004', 'INT-001']
+        note: 'Chốt thêm INT-001/INT-002/DOC-002 trên integration:10/10 mốc ngày. Giữ lịch sử6/6 đợt đầu; master và nghiệm thu toàn luồng chưa đạt.',
+        taskIds: ['INT-000', 'DB-002', 'OPS-001', 'API-005', 'WEB-001', 'MOB-001', 'DOC-004', 'INT-001', 'INT-002', 'DOC-002']
       }
     ],
     blockers: [
-      { id: 'B-02', priority: 'P0', title: 'Mã các worktree đã kiểm thử nhưng chưa review/tích hợp', owner: 'Điều phối / Chủ nhánh', tasks: ['INT-001','INT-002'], detail: '81fingerprint khớp nguồn đã test nhưng phần plan chưa commit/push. Merge HEAD hiện không mang dirty files; cần chốt commit và thử tích hợp riêng. test/full-project còn1commit cũ, mô phỏng xung đột11file.' },
+      { id: 'B-04', priority: 'P0', title: 'Nhánh tích hợp chờ review master; bảo mật/backup và nghiệm thu còn thiếu', owner: 'Nhóm trưởng / Cả nhóm', tasks: ['INT-003','API-003','FW-001','OPS-003'], detail: 'Bản integration đủ checks để nhận việc; chưa phải production. Chưa merge master, chuyển dữ liệu cũ, auth/MQTT TLS, backup/restore hoặc E2E thiết bị.' },
       { id: 'B-03', priority: 'P0', title: 'Chưa nghiệm thu ESP32 và điện thoại thật', owner: 'Firmware + Cả nhóm', tasks: ['FW-002','E2E-001','E2E-002'], detail: 'Chưa chứng minh HTTP với PostgreSQL, MQTT/SignalR, thiết bị và khác mạng hoạt động toàn luồng; unit test không thay nghiệm thu.' }
     ],
     nextActions: [
-      'Chốt các commit đúng phạm vi từ worktree đã kiểm thử; giữ nguyên AnalyticsCard test của người dùng; chuẩn bị nhánh tích hợp riêng.',
-      'Tích hợp DB/server/Compose rồi Web/Mobile/docs vào nhánh riêng; chạy checks chung và công bố SHA bàn giao sau review.',
-      'Chạy HTTP/PostgreSQL/SignalR/MQTT trong môi trường test riêng rồi thử mạch và điện thoại thật.',
-      'Hoàn tất chuyển dữ liệu cũ, bảo mật, backup/restore trước khi đưa backend lên Internet.'
+      'Thành viên fetch nhánh integration và tạo worktree/nhánh riêng theo TEAM_WORKFLOW_AND_GIT_RULES.',
+      'Reviewer xử lý INT-003; Backend tiếp tục DB-003/OPS-003 và bảo mật theo dependency.',
+      'Firmware/Web/Mobile phối hợp thử runtime với mạch, điện thoại và môi trường MQTT riêng; lưu bằng chứng E2E.',
+      'Hoàn tất auth/MQTT TLS, backup/restore trước khi triển khai HTTPS/WebSocket lên Internet.'
     ],
     journal: [
       {
@@ -470,6 +488,14 @@
         taskIds: ['INT-000','INT-001'],
         snapshot: 'Giữ13/32 task đạt; thêm INT-001 đang review vào ngày nên7/8 mốc. Không commit/push/merge thật, chưa chạy runtime chung,0 nghiệm thu toàn luồng. Chưa có SHA seed mới để giao máy khác.',
         evidence: [{ label: 'Audit merge', href: 'evidence/merge-readiness-2026-12-04.json' }]
+      },
+      {
+        at: "2026-12-04T19:13:13+07:00",
+        title: 'Người dùng duyệt: chốt commit, merge và kiểm thử nhánh tích hợp để bàn giao',
+        result: 'Tạo checkout/nhánh integration từ master5bd1209;7snapshot nguồn được commit riêng trên handoff/* và merge --no-ff. Fresh install/build và38API/12PG/15Web/18Mobile đạt; Android/iOS export đạt. API thật+PG25assertion, restart thêm5assertion đạt; MQTTloopback, không mạch thật.',
+        taskIds: ['INT-001','INT-002','DOC-002'],
+        snapshot: '16/33 task đạt,10/10 mốc ngày04/12. INT-001 được tách rõ tích hợp, INT-003 mới giữ bước merge master chưa làm. Không tick Master hoặc accepted cho phần mới;0 nghiệm thu toàn luồng. Source worktree và chữ test người dùng được giữ.',
+        evidence: [{ label: 'Checks tích hợp', href: 'evidence/integration-2026-12-04/summary.json' }, { label: 'Commit nguồn', href: 'evidence/integration-2026-12-04/source-commits.json' }]
       }
     ]
   };

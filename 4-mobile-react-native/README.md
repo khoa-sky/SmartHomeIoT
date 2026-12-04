@@ -4,7 +4,7 @@ Phân hệ Mobile kết nối backend qua REST và SignalR để giám sát, đi
 
 ## Nhận đúng phần việc
 
-Đọc [quy trình nhóm/worktree](../docs/TEAM_WORKFLOW_AND_GIT_RULES.md) trước khi code. Mã URL/dedup/chart mới đã kiểm thử ở plan-mobile (nhánh khoa-sky/plan-mobile), chưa commit/push/tích hợp master tại mốc04/12/2026. Worktree mới từ master không tự có phần thay đổi này.
+Đọc [quy trình nhóm/worktree](../docs/TEAM_WORKFLOW_AND_GIT_RULES.md) trước khi code. Mã URL/dedup/chart đã được commit và hợp nhất trong khoa-sky/team-integration-20261204. Thành viên tạo worktree/nhánh riêng từ origin/khoa-sky/team-integration-20261204; master vẫn bản nền cũ.
 
 ## Chạy phát triển
 
@@ -19,6 +19,6 @@ Dùng Expo Go/dev client tương thích project; cấu hình URL backend mà đi
 
 ## Bằng chứng và phần còn lại
 
-[Báo cáo ngày](../docs/progress/DAY_RESULT_2026-12-04.md) ghi18/18 helper tests và export Android/iOS đạt trên plan-mobile; đây không phải APK/IPA hoặc nghiệm thu điện thoại thật. Chart30/50 mới được đối chiếu tĩnh, chưa đo FPS. Tiếp theo cần thử thiết bị, reconnect, nhật ký và kết nối với backend test theo phân công.
+[Báo cáo ngày](../docs/progress/DAY_RESULT_2026-12-04.md) ghi18/18 helper tests và export Android/iOS đạt trên plan-mobile và đã chạy lại trên checkout tích hợp; đây không phải APK/IPA hoặc nghiệm thu điện thoại thật. Chart30/50 mới được đối chiếu tĩnh, chưa đo FPS. Tiếp theo cần thử thiết bị, reconnect, nhật ký và kết nối với backend test theo phân công.
 
-[Trang tiến độ chung](../docs/progress/index.html) do điều phối tổng hợp. Giữ tên15trường và5nhóm lệnh theo [hợp đồng MQTT/API](../docs/MQTT_API_CONTRACT.md). Lệnh test/export chỉ dùng khi project/scripts của checkout đó đã có; không coi kết quả nhánh khác là kết quả máy mình.
+[Trang tiến độ chung](../docs/progress/index.html) do điều phối tổng hợp. Giữ tên15trường và5nhóm lệnh theo [hợp đồng MQTT/API](../docs/MQTT_API_CONTRACT.md). Nhánh tích hợp đã có scripts test/export; người nhận chạy lại baseline trên máy mình và ghi rõ môi trường.

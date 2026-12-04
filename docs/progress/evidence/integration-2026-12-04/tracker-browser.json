@@ -1,0 +1,11 @@
+{
+  "id": "9fafefa9-66ed-48fe-9993-a43ad49c40b4",
+  "ok": true,
+  "result": {
+    "result": "{\"revision\":\"2026-12-04.10\",\"branch\":\"khoa-sky/team-integration-20261204\",\"project\":{\"total\":33,\"official\":16,\"personal\":16,\"blocked\":4,\"integrated\":1,\"accepted\":0},\"day\":{\"total\":10,\"official\":10,\"personal\":10,\"blocked\":0,\"integrated\":0,\"accepted\":0},\"integration\":\"done\",\"checks\":\"done\",\"masterReview\":\"todo\"}",
+    "origin": "file:///C:/Users/khoaA/orca/workspaces/SmartHomeIoT/team-integration-20261204/docs/progress/index.html"
+  },
+  "_meta": {
+    "runtimeId": "a214e4ef-2de1-4e17-87f7-bebeb3062711"
+  }
+}

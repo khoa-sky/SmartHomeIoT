@@ -1,0 +1,22 @@
+{
+  "branch": "khoa-sky/team-integration-20261204",
+  "verifiedApplicationCommit": "a84efc9a027b5145d8072964fff09e4d240b061a",
+  "verificationCommit": "8237fd677910beb3cfba02e8dd599a7227211a92",
+  "sourcesStillMatch": 83,
+  "protectedUserChangeExcluded": true,
+  "markdownLinks": 69,
+  "tracker": {
+    "total": 33,
+    "done": 16,
+    "dayTotal": 10,
+    "dayDone": 10,
+    "accepted": 0
+  },
+  "master": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+  "limits": [
+    "MQTT intentionally disconnected at127.0.0.1:1;no ESP32/device commands delivered",
+    "SignalR negotiate checked,not actual event-stream/device acceptance",
+    "No master merge,production deployment,APK/IPA or physical phone tests",
+    "Source worktrees untouched; snapshots committed to handoff/* and merged into integration"
+  ]
+}

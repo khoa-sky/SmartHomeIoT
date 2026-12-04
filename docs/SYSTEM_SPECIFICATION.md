@@ -8,7 +8,7 @@ Tài liệu này mô tả kiến trúc, phạm vi và tiêu chí nghiệm thu; k
 - ESP32 ↔ MQTT broker ↔ backend C#; Web React và Mobile React Native/Expo ↔ backend qua REST/SignalR. Mobile là app native Expo, Web là ứng dụng trình duyệt.
 - Broker mẫu hiện tại: `broker.emqx.io:1883`; telemetry `smarthome/khoa2026/telemetry`, command `smarthome/khoa2026/command`. Đây là cấu hình phát triển, chưa nghiệm thu bảo mật triển khai Internet.
 - Backend bản nền dùng MQTT worker tự triển khai qua TCP, không mặc định đã dùng MQTTnet. Cổng backend5000, SignalR `/hubs/smarthome`. Hub broadcast dữ liệu; lệnh điều khiển đi qua REST `POST /api/device/command`.
-- Master còn lưu JSON/in-memory. PostgreSQL ở nhánh `khoa-sky/plan-postgresql`, có migration/storage/DI và tests; Compose local ở `plan-deployment` dùng5433/DB smarthome. Chưa tích hợp master. PostgreSQL nhằm lưu readings, event logs, counters và trạng thái mới nhất; không giữ trạng thái ESP32 online từ lần chạy trước như bằng chứng mạch đang kết nối.
+- Master vẫn bản nền JSON/in-memory. Nhánh bàn giao `khoa-sky/team-integration-20261204` đã hợp nhất PostgreSQL, migration/storage/DI/tests và Compose local dùng5433/DB smarthome. Chưa merge master. PostgreSQL nhằm lưu readings, event logs, counters và trạng thái mới nhất; không giữ trạng thái ESP32 online từ lần chạy trước như bằng chứng mạch đang kết nối.
 - Không yêu cầu ESP32 và backend cùng Wi-Fi nếu đều truy cập được broker. Client phải truy cập được URL backend; dùng khác mạng cần môi trường HTTPS/WebSocket, auth và bảo mật MQTT hoàn tất theo backlog.
 
 ```mermaid

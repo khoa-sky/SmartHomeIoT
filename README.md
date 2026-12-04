@@ -1,53 +1,72 @@
 # Smart Home & Garden IoT
 
-Dự án gồm firmware ESP32, backend C#/.NET, Web React và Mobile React Native/Expo. ESP32 trao đổi với backend qua MQTT; Web/Mobile gọi REST API và nhận cập nhật qua SignalR.
+Dự án gồm ESP32, backend C#/.NET, Web React và Mobile React Native/Expo. ESP32 trao đổi qua MQTT; Web/Mobile dùng REST và SignalR.
 
-## Bắt đầu từ đây
+## Bản bàn giao hiện tại
 
-| Cần biết | Tài liệu chính |
+Nhánh đã hợp nhất và kiểm thử: **`khoa-sky/team-integration-20261204`**. Dùng nhánh này làm base cho công việc mới; `master` vẫn ở `5bd1209`, chưa được merge hoặc triển khai production.
+
+Các snapshot nguồn đã được commit riêng vào `handoff/*-20261204` và merge vào nhánh tích hợp. Worktree `plan-*` gốc giữ nguyên để bảo toàn công việc; không dùng dirty files ở đó thay cho SHA bàn giao.
+
+| Cần biết | Tài liệu |
 | --- | --- |
-| Hiện trạng, todo, blocker, nhật ký | [Trang tiến độ](docs/progress/index.html), mở trực tiếp bằng trình duyệt |
-| Tóm tắt kết quả đang có | [Hiện trạng](docs/progress/STATUS.md) |
-| Thành viên nhận phần việc, worktree và nhánh nào | [Quy trình nhóm và Git](docs/TEAM_WORKFLOW_AND_GIT_RULES.md) |
-| Kiến trúc, luồng hoạt động, yêu cầu nghiệm thu | [Đặc tả hệ thống](docs/SYSTEM_SPECIFICATION.md) |
-| 15 trường telemetry, 5 nhóm lệnh, REST/SignalR | [Hợp đồng MQTT/API](docs/MQTT_API_CONTRACT.md) |
+| Cách thành viên tạo nhánh/worktree và nhận việc | [Quy trình nhóm](docs/TEAM_WORKFLOW_AND_GIT_RULES.md) |
+| Todo, blocker, nhật ký | [Trang tiến độ](docs/progress/index.html), mở trực tiếp trong trình duyệt |
+| Tóm tắt hiện trạng | [STATUS](docs/progress/STATUS.md) |
+| Kiến trúc và yêu cầu nghiệm thu | [Đặc tả](docs/SYSTEM_SPECIFICATION.md) |
+| Telemetry/lệnh/REST/SignalR | [Hợp đồng MQTT/API](docs/MQTT_API_CONTRACT.md) |
 | Đấu nối ESP32 | [Sơ đồ chân](docs/HARDWARE_PINOUT.md) |
-| Cách cập nhật tiến độ | [Hướng dẫn tracker](docs/progress/README.md) |
-| Quy tắc cho agent | [AGENTS.md](AGENTS.md) |
+| Cập nhật tiến độ | [Hướng dẫn tracker](docs/progress/README.md) |
+| Quy tắc agent | [AGENTS](AGENTS.md) |
 
-## Hiện trạng cần hiểu trước khi code
+## Kiểm chứng trên nhánh tích hợp
 
-Mốc kiểm tra ngày04/12/2026: master ở `5bd1209`. Các sửa PostgreSQL, Compose, server tests, Web và Mobile đã được kiểm thử trong các worktree `plan-*`, nhưng **chưa commit/push/tích hợp master**. Tạo nhánh mới từ master lúc này sẽ có bản nền, không tự nhận các thay đổi chưa commit.
+Cài dependency bằng lockfile trên checkout mới rồi chạy: backend build đạt,38/38 controller tests,12/12 PostgreSQL tests,15/15 Web tests và build,18/18 Mobile helper tests và export Android/iOS. API thật + PostgreSQL test đạt25assertion; sau restart tiến trình thêm2assertion nhật ký và3assertion offline đạt. Xem [bằng chứng](docs/progress/evidence/integration-2026-12-04/summary.json) và [commit nguồn](docs/progress/evidence/integration-2026-12-04/source-commits.json).
 
-Đã có bằng chứng12/12 repository tests PostgreSQL,38/38 controller tests,15/15 Web tests và build,18/18 Mobile helper tests và export Android/iOS. Xem [báo cáo ngày](docs/progress/DAY_RESULT_2026-12-04.md). Chưa nghiệm thu ESP32/điện thoại thật hoặc toàn luồng khác mạng. Bundle Expo chưa phải APK/IPA. Số task hoàn thành không phải tỷ lệ chất lượng sản phẩm.
+MQTT trong smoke test bị cô lập ở127.0.0.1:1. Chưa nghiệm thu broker/mạch thật, stream SignalR toàn luồng, điện thoại hoặc4G. Export Mobile chưa phải APK/IPA. Tick task không phải tỷ lệ chất lượng.
 
-## Chạy đúng checkout
+## Chạy phát triển trên đúng nhánh bàn giao
 
-Chạy lệnh trong thư mục của worktree đang nhận, không mặc định đường dẫn máy khác. Đọc phiên bản .NET/Node/Expo trong project và lockfile; không tự nâng framework để sửa môi trường.
+Đọc phiên bản .NET/Node/Expo trong project và lockfile, cài công cụ tương thích; không tự nâng framework hàng loạt. Mở terminal ở root của worktree nhận việc.
 
-Backend bản nền trên master:
+PostgreSQL phát triển (5433, database/user smarthome):
 ```powershell
-dotnet run --project 2-backend-csharp/SmartHome.Api
+docker compose --env-file .env.example -f compose.postgres.yml up -d --wait
+$env:Storage__Provider = 'Postgres'
+$env:ConnectionStrings__SmartHome = 'Host=127.0.0.1;Port=5433;Database=smarthome;Username=smarthome;Password=SmartHomeDevOnly2026'
+dotnet run --project 2-backend-csharp/SmartHome.Api --no-launch-profile --urls http://0.0.0.0:5000
 ```
 
-Bản nền lưu JSON; mã PostgreSQL hiện ở `plan-postgresql`. Bản Compose ở `plan-deployment` dùng `127.0.0.1:5433`, DB/user `smarthome`. Runbook đã kiểm chứng nằm trong [bằng chứng Compose](docs/progress/evidence/machine-a-compose-2026-12-04/RUNBOOK.md). Đặt Storage/ConnectionStrings trong cùng phiên shell khi chạy bản PostgreSQL; dotnet không tự đọc .env. Các phần này cần được review/tích hợp trước khi có một checkout chạy chung.
+Password trên chỉ là mẫu local. Dotnet không tự đọc .env. Trước khi bật backend, điều phối thống nhất MQTT host/topics test và phần cứng để các máy không cùng điều khiển một mạch ngoài ý muốn. Cấu hình mặc định broker public chưa phải cấu hình production.
 
-Web, từ thư mục `3-frontend-react` của đúng worktree:
+Web: từ `3-frontend-react` của worktree:
 ```powershell
 npm ci
+npm test
 npm run dev
 ```
 
-Mobile, từ thư mục `4-mobile-react-native` của đúng worktree:
+Mobile: từ `4-mobile-react-native`:
 ```powershell
 npm ci
+npm test
 npx expo start
 ```
 
-Dùng Expo Go/dev client tương thích phiên bản project. Điện thoại cần truy cập được cả Metro và backend. Backend mặc định cổng5000; Vite thường5173. Dùng IP LAN của máy chạy backend khi thử cùng mạng, hoặc URL test truy cập được đã được điều phối cung cấp. Expo tunnel không tự đưa backend lên Internet.
+Điện thoại cần truy cập được cả Metro và URL backend. Expo tunnel không tự public backend. Firmware đọc [checklist](docs/FIRMWARE_ACCEPTANCE_CHECKLIST.md) trước khi nạp/thử mạch.
 
-Firmware: mở sketch WiFi/MQTT trong `1-firmware-esp32`, cấu hình Wi-Fi và nạp bằng công cụ phù hợp. Dùng [hợp đồng MQTT/API](docs/MQTT_API_CONTRACT.md) và [checklist phần cứng](docs/progress/evidence/firmware-checklist-snapshot.md) khi kiểm thử.
+## Chạy lại kiểm tra API/PostgreSQL cô lập
 
-## Làm việc nhóm
+Dùng test DB riêng `smarthome_repository_tests`, port55440; không trỏ tests vào dữ liệu cần giữ.
+```powershell
+$env:POSTGRES_PASSWORD = 'SmartHomeDevOnly2026'
+docker compose -p smarthome-team-integration -f compose.postgres.yml -f docs/progress/evidence/integration-2026-12-04/compose-test.override.yml up -d --wait
+$env:SMARTHOME_POSTGRES_TEST_CONNECTION = 'Host=127.0.0.1;Port=55440;Database=smarthome_repository_tests;Username=smarthome;Password=SmartHomeDevOnly2026'
+dotnet build SmartHomeIoT.sln
+dotnet test 2-backend-csharp/SmartHome.Api.Tests/SmartHome.Api.Tests.csproj
+dotnet test 2-backend-csharp/SmartHome.Postgres.Tests/SmartHome.Postgres.Tests.csproj
+node scripts/verify-integration-api.cjs
+docker compose -p smarthome-team-integration -f compose.postgres.yml -f docs/progress/evidence/integration-2026-12-04/compose-test.override.yml down
+```
 
-Mỗi thành viên sở hữu một phân hệ, mỗi nhánh/worktree chỉ một người hoặc agent ghi. Nhóm trưởng quản lý tích hợp và bảng tiến độ chung. Trên cùng máy có thể tiếp quản worktree hiện có sau khi bàn giao người ghi; trên máy riêng phải nhận commit/nhánh đã push. Chi tiết và các bước chuẩn bị seed nằm trong [quy trình nhóm](docs/TEAM_WORKFLOW_AND_GIT_RULES.md).
+Cần Postman CLI; collection nằm ở `postman/collections/integration-smoke`. Runner dùng port HTTP loopback tạm, MQTT loopback port1, tự dừng API và lưu log/exit code; không cần đăng nhập Postman/cloud report. Không dùng `down -v` nếu muốn giữ volume.
