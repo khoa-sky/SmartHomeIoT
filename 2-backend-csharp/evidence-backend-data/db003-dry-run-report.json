@@ -1,0 +1,164 @@
+{
+  "tool": "SmartHome.LegacyMigration",
+  "toolVersion": "1.0.0",
+  "startedAtUtc": "2026-12-04T13:34:38.7356887Z",
+  "completedAtUtc": "2026-12-04T13:34:38.843009Z",
+  "sourcePath": "C:\\Users\\Admin\\orca\\workspaces\\SmartHomeIoT\\backend-data\\2-backend-csharp\\SmartHome.LegacyMigration\\Fixtures\\legacy-smarthome-store.synthetic.json",
+  "sourceSha256": "1d94115f45c875289d63fd3fa212a696d3a9ec3cb84a18c1eb203b9114cb8934",
+  "sourceBytes": 4073,
+  "backupPath": "C:\\Users\\Admin\\orca\\workspaces\\SmartHomeIoT\\backend-data\\2-backend-csharp\\evidence-backend-data\\backups\\legacy-smarthome-store.synthetic.json.pre-migration-20261204T133438Z.bak",
+  "backupSha256": "1d94115f45c875289d63fd3fa212a696d3a9ec3cb84a18c1eb203b9114cb8934",
+  "backupVerified": true,
+  "connection": "Host=127.0.0.1;Port=55441;Database=smarthome_migration_test;Username=smarthome",
+  "dryRun": true,
+  "postgreSqlVersion": null,
+  "parsing": {
+    "rawReadings": 16,
+    "validReadings": 7,
+    "rejectedReadings": 8,
+    "duplicateReadingsRemoved": 1,
+    "rawLogs": 14,
+    "validLogs": 6,
+    "rejectedLogs": 5,
+    "duplicateLogsRemoved": 3,
+    "rejected": [
+      {
+        "kind": "reading",
+        "ordinal": 7,
+        "reason": "invalid-id",
+        "rawSnippet": "{ \u0022Id\u0022: 0, \u0022Timestamp\u0022: \u00222026-12-03T08:06:00Z\u0022, \u0022Temp\u0022: 30.0, \u0022Hum\u0022: 60.0, \u0022Soil\u0022: 40, \u0022Flame\u0022: 4000, \u0022FireAlert\u0022: false, \u0022Rain\u0022: false, \u0022PumpOn\u0022: false }"
+      },
+      {
+        "kind": "reading",
+        "ordinal": 8,
+        "reason": "invalid-timestamp",
+        "rawSnippet": "{ \u0022Id\u0022: 7, \u0022Timestamp\u0022: \u0022not-a-date\u0022, \u0022Temp\u0022: 30.0, \u0022Hum\u0022: 60.0, \u0022Soil\u0022: 40, \u0022Flame\u0022: 4000, \u0022FireAlert\u0022: false, \u0022Rain\u0022: false, \u0022PumpOn\u0022: false }"
+      },
+      {
+        "kind": "reading",
+        "ordinal": 9,
+        "reason": "temp-missing-or-out-of-range",
+        "rawSnippet": "{ \u0022Id\u0022: 8, \u0022Timestamp\u0022: \u00222026-12-03T08:07:00Z\u0022, \u0022Temp\u0022: \u0022hot\u0022, \u0022Hum\u0022: 60.0, \u0022Soil\u0022: 40, \u0022Flame\u0022: 4000, \u0022FireAlert\u0022: false, \u0022Rain\u0022: false, \u0022PumpOn\u0022: false }"
+      },
+      {
+        "kind": "reading",
+        "ordinal": 10,
+        "reason": "hum-missing-or-out-of-range",
+        "rawSnippet": "{ \u0022Id\u0022: 9, \u0022Timestamp\u0022: \u00222026-12-03T08:08:00Z\u0022, \u0022Temp\u0022: 30.0, \u0022Hum\u0022: 150.0, \u0022Soil\u0022: 40, \u0022Flame\u0022: 4000, \u0022FireAlert\u0022: false, \u0022Rain\u0022: false, \u0022PumpOn\u0022: false }"
+      },
+      {
+        "kind": "reading",
+        "ordinal": 11,
+        "reason": "soil-missing-or-out-of-range",
+        "rawSnippet": "{ \u0022Id\u0022: 10, \u0022Timestamp\u0022: \u00222026-12-03T08:09:00Z\u0022, \u0022Temp\u0022: 30.0, \u0022Hum\u0022: 60.0, \u0022Soil\u0022: 101, \u0022Flame\u0022: 4000, \u0022FireAlert\u0022: false, \u0022Rain\u0022: false, \u0022PumpOn\u0022: false }"
+      },
+      {
+        "kind": "reading",
+        "ordinal": 12,
+        "reason": "not-an-object",
+        "rawSnippet": "null"
+      },
+      {
+        "kind": "reading",
+        "ordinal": 13,
+        "reason": "not-an-object",
+        "rawSnippet": "\u0022garbage-string\u0022"
+      },
+      {
+        "kind": "reading",
+        "ordinal": 15,
+        "reason": "invalid-timestamp",
+        "rawSnippet": "{ \u0022Id\u0022: 12, \u0022Timestamp\u0022: \u00222099-01-01T00:00:00Z\u0022, \u0022Temp\u0022: 30.0, \u0022Hum\u0022: 60.0, \u0022Soil\u0022: 40, \u0022Flame\u0022: 4000, \u0022FireAlert\u0022: false, \u0022Rain\u0022: false, \u0022PumpOn\u0022: false }"
+      },
+      {
+        "kind": "log",
+        "ordinal": 9,
+        "reason": "invalid-id",
+        "rawSnippet": "{ \u0022Id\u0022: 0, \u0022Timestamp\u0022: \u00222026-12-03T08:03:00Z\u0022, \u0022Category\u0022: \u0022PIR\u0022, \u0022Source\u0022: \u0022ESP32\u0022, \u0022Message\u0022: \u0022invalid-id\u0022 }"
+      },
+      {
+        "kind": "log",
+        "ordinal": 10,
+        "reason": "category-empty",
+        "rawSnippet": "{ \u0022Id\u0022: 7, \u0022Timestamp\u0022: \u00222026-12-03T08:04:00Z\u0022, \u0022Category\u0022: \u0022  \u0022, \u0022Source\u0022: \u0022ESP32\u0022, \u0022Message\u0022: \u0022empty-category\u0022 }"
+      },
+      {
+        "kind": "log",
+        "ordinal": 11,
+        "reason": "message-empty",
+        "rawSnippet": "{ \u0022Id\u0022: 8, \u0022Timestamp\u0022: \u00222026-12-03T08:05:00Z\u0022, \u0022Category\u0022: \u0022PIR\u0022, \u0022Source\u0022: \u0022ESP32\u0022, \u0022Message\u0022: \u0022   \u0022 }"
+      },
+      {
+        "kind": "log",
+        "ordinal": 12,
+        "reason": "invalid-timestamp",
+        "rawSnippet": "{ \u0022Id\u0022: 10, \u0022Timestamp\u0022: null, \u0022Category\u0022: \u0022PIR\u0022, \u0022Source\u0022: \u0022ESP32\u0022, \u0022Message\u0022: \u0022null-timestamp\u0022 }"
+      },
+      {
+        "kind": "log",
+        "ordinal": 14,
+        "reason": "not-an-object",
+        "rawSnippet": "null"
+      }
+    ],
+    "duplicates": [
+      {
+        "kind": "reading",
+        "sourceId": 3,
+        "removed": 1,
+        "resolution": "kept-newest-timestamp"
+      },
+      {
+        "kind": "log",
+        "sourceId": 5,
+        "removed": 1,
+        "resolution": "kept-newest-timestamp"
+      },
+      {
+        "kind": "log",
+        "sourceId": 9,
+        "removed": 2,
+        "resolution": "kept-newest-timestamp"
+      }
+    ]
+  },
+  "counters": {
+    "source": {
+      "totalPumpRuns": 7,
+      "totalPirDetections": 12,
+      "totalRainEvents": 3,
+      "totalFireAlerts": 2
+    },
+    "target": null,
+    "match": false
+  },
+  "import": {
+    "newReadings": 0,
+    "alreadyImportedReadings": 0,
+    "newLogs": 0,
+    "alreadyImportedLogs": 0,
+    "stateApplied": false,
+    "stateAlreadyApplied": false,
+    "latestTelemetrySource": null
+  },
+  "target": {
+    "readingCount": 0,
+    "logCount": 0,
+    "duplicateLogIds": 0,
+    "duplicateReadingIds": 0,
+    "missingReadings": 0,
+    "mismatchedReadings": 0,
+    "missingLogs": 0,
+    "mismatchedLogs": 0,
+    "rowCountsMatchLedger": false
+  },
+  "checks": {
+    "source-backup-created-and-verified": true,
+    "all-source-elements-accounted-for": true,
+    "dry-run": true
+  },
+  "warnings": [],
+  "errors": [],
+  "passed": true,
+  "exitCode": 0
+}

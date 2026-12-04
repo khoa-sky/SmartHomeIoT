@@ -1,0 +1,18 @@
+{
+  "SensorReadings": [
+    { "Id": 21, "Timestamp": "2026-12-03T09:00:00+07:00", "Temp": 28.5, "Hum": 70.0, "Soil": 50, "Flame": 4095, "FireAlert": false, "Rain": false, "PumpOn": false },
+    { "Id": 22, "Timestamp": "2026-12-03T09:01:00+07:00", "Temp": 28.8, "Hum": 69.0, "Soil": 49, "Flame": 4095, "FireAlert": false, "Rain": true, "PumpOn": false },
+    { "Id": 23, "Timestamp": "2026-12-03T09:02:00+07:00", "Temp": 200.0, "Hum": 69.0, "Soil": 49, "Flame": 4095, "FireAlert": false, "Rain": false, "PumpOn": false }
+  ],
+  "EventLogs": [
+    { "Id": 31, "Timestamp": "2026-12-03T09:03:00+07:00", "Category": "GIAN_PHOI", "Source": "ESP32", "Message": "Troi mua, thu gian phoi vao 165 do." },
+    { "Id": 32, "Timestamp": "2026-12-03T09:04:00+07:00", "Category": "PIR", "Source": "NUT_VAT_LY", "Message": "Khoa PIR bang nut vat ly." }
+  ],
+  "State": {
+    "TotalPumpRuns": 1,
+    "TotalPirDetections": 2,
+    "TotalRainEvents": 3,
+    "TotalFireAlerts": 4
+  },
+  "LatestTelemetryJson": "{\"temp\":28.8,\"hum\":69.0,\"soil\":49,\"flame\":4095,\"fireAlert\":false,\"pir\":false,\"pirLocked\":false,\"rain\":true,\"servoAngle\":165,\"servoMode\":\"AUTO\",\"lightOn\":false,\"redLedOn\":false,\"pumpOn\":false,\"pumpLocked\":false,\"pumpCount\":0}"
+}
