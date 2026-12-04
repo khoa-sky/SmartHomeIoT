@@ -159,15 +159,15 @@
 
     task('FW-002', 'Test thực tế các kịch bản tự động & mất Wi-Fi trên mạch thật', 'TV2 — Firmware', 'P0', 'doing',
       'Cắm mạch test đủ: báo cháy ngắt bơm, đất khô tự tưới/khóa bơm sau 5 lần, mưa thu giàn phơi, nút bấm khi rớt Wi-Fi.', {
-        revision: 6, updated: '2026-12-05',
-        scope: 'MQTT hiện flame=4095 và hết báo cháy; nguyên nhân dao động trước đó chưa rõ, chưa đạt nghiệm thu',
+        revision: 7, updated: '2026-12-05',
+        scope: 'Đã tái hiện Lua 4095→0 và báo cháy trên Serial COM7; chưa xác định lỗi phần cứng, chưa nghiệm thu',
         branch: 'khoa-sky/graphify-integration (theo dõi bằng chứng mạch thật)',
         dependencies: ['DOC-001'],
         evidence: [{ label: 'Checklist kiểm thử mạch', href: 'evidence/firmware-checklist-snapshot.md' }, { label: 'Kiểm tra COM7 04/12', href: 'evidence/com7-serial-2026-12-04.md' }, { label: 'Quan sát MQTT khi báo cháy', href: 'evidence/iot-hardware-observation-2026-12-04.md' }, { label: 'Chẩn đoán tín hiệu lửa 05/12', href: 'evidence/flame-diagnosis-2026-12-05.md' }],
         milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
         testLevel: 'verified',
-        testResult: 'COM7 Serial lượt trước đạt; MQTT 04/12 báo cháy, 05/12 có 11 gói flame 865→0; lượt 00:06 nhận 8/8 gói flame=4095, fireAlert=false, rain=false.',
-        limits: 'Mẫu bình thường mới chỉ 9 giây. Chưa có log Serial lượt này vì Arduino IDE giữ COM7; chưa đo SIG, kiểm tra dây/firmware nạp hoặc thử ngõ ra/E2E. Topic công khai không có deviceId.'
+        testResult: 'COM7 115200: 20 giây đầu 41 dòng Lua=4095; phiên 40 giây sau 82 dòng, 78 dòng Lua=0 và 76 dòng báo cháy, không có boot/reconnect. Bơm OFF, đèn đỏ báo nháy.',
+        limits: 'Chưa biết có tác động vật lý lúc tín hiệu đổi, chưa đo SIG/GND hay kiểm tra dây/cảm biến; chưa xác minh firmware nạp hoặc thử đủ ngõ ra/E2E.'
       }),
 
     task('OPS-001', 'Chạy ổn định PostgreSQL bằng Docker Compose ở máy local', 'Vận hành (plan-deployment) — máy A', 'P0', 'done',
@@ -344,12 +344,12 @@
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-05.2',
-    updatedAt: "2026-12-05T00:06:00+07:00",
+    revision: '2026-12-05.3',
+    updatedAt: "2026-12-05T00:09:00+07:00",
     today: '2026-12-05',
-    note: 'MQTT hiện 8/8 gói flame=4095, fireAlert=false; trước đó từng dao động xuống 0, nguyên nhân chưa xác định. FW-002 đang làm; 17/34 task đạt,0/1 mốc ngày05/12. Chưa nghiệm thu toàn luồng.',
+    note: 'Serial COM7 tái hiện Lua 4095→0 và báo cháy, không có khởi động lại; nguyên nhân tín hiệu chưa xác định. FW-002 đang làm; 17/34 task đạt,0/1 mốc ngày05/12. Chưa nghiệm thu toàn luồng.',
     components: [
-      { name: '1. Firmware ESP32', code: 'Đã có 2 sketch', tests: 'COM7 boot; MQTT hiện flame=4095, trước đó từng về 0', integrated: 'Đã có bản nền', accepted: 'Chưa đạt; cần xác định nguyên nhân và thử ngõ ra thật' },
+      { name: '1. Firmware ESP32', code: 'Đã có 2 sketch', tests: 'COM7 trực tiếp: Lua 4095→0, báo cháy; không boot lại', integrated: 'Đã có bản nền', accepted: 'Chưa đạt; cần xác định nguyên nhân và thử ngõ ra thật' },
       { name: '2. Backend & DB', code: 'JSON (master) · PostgreSQL (nhánh)', tests: '12/12 DB và38/38 server đạt; có log/TRX', integrated: 'Bản PostgreSQL chưa gộp', accepted: 'Chờ chạy toàn luồng' },
       { name: '3. Web React', code: 'Đang nâng cấp HTTPS & dedup', tests: '15/15 tests và production build đạt', integrated: 'Bản nâng cấp chưa gộp', accepted: 'Chờ test chung với mạch' },
       { name: '4. Mobile Expo', code: 'Đang nâng cấp URL & dedup', tests: '18/18 helpers; export Android/iOS đạt', integrated: 'Bản nâng cấp chưa gộp', accepted: 'Chờ cài thử trên điện thoại' },
@@ -384,13 +384,13 @@
       {
         date: '2026-12-05',
         title: 'Chẩn đoán cảm biến lửa trên mạch thật',
-        note: 'Đối chiếu mã với nhà sản xuất, đo MQTT chỉ đọc; hiện flame=4095 nhưng chưa có log Serial/đo SIG hoặc kiểm tra dây.',
+        note: 'Đối chiếu mã, đo MQTT và đọc COM7 trực tiếp; đã tái hiện Lua về 0, chờ kiểm tra dây/điện áp SIG.',
         taskIds: ['FW-002']
       }
     ],
     blockers: [
       { id: 'B-04', priority: 'P0', title: 'Nhánh tích hợp chờ review master; bảo mật/backup và nghiệm thu còn thiếu', owner: 'Nhóm trưởng / Cả nhóm', tasks: ['INT-003','API-003','FW-001','OPS-003'], detail: 'Bản integration đủ checks để nhận việc; chưa phải production. Chưa merge master, chuyển dữ liệu cũ, auth/MQTT TLS, backup/restore hoặc E2E thiết bị.' },
-      { id: 'B-03', priority: 'P0', title: 'Chưa xác định nguyên nhân tín hiệu lửa từng về 0; chưa nghiệm thu ESP32', owner: 'Firmware + Cả nhóm', tasks: ['FW-002','E2E-001','E2E-002'], detail: 'MQTT hiện 8/8 gói flame=4095 và fireAlert=false, nhưng trước đó tụt về 0. Chưa có log Serial lượt này, phép che mắt, đo SIG/GND hay xác nhận dây; chưa thử ngõ ra và E2E.' }
+      { id: 'B-03', priority: 'P0', title: 'COM7 tái hiện Lua về 0 và báo cháy; chưa nghiệm thu ESP32', owner: 'Firmware + Cả nhóm', tasks: ['FW-002','E2E-001','E2E-002'], detail: 'Serial trực tiếp đổi 4095→0, 78/82 dòng thấp và 76/82 dòng báo cháy, không boot lại. Cần xác định tác động môi trường, dây/nguồn/cảm biến và đo SIG/GND; chưa thử ngõ ra hoặc E2E.' }
     ],
     nextActions: [
       'Thành viên fetch nhánh integration và tạo worktree/nhánh riêng theo TEAM_WORKFLOW_AND_GIT_RULES.',
@@ -558,6 +558,14 @@
         taskIds: ['FW-002'],
         snapshot: 'FW-002 đang làm; bình thường ở mẫu ngắn không chứng minh lỗi cũ đã hết. Chưa có log Arduino trực tiếp hoặc nghiệm thu phần cứng.',
         evidence: [{ label: 'Quan sát lúc 00:06 và giới hạn', href: 'evidence/flame-diagnosis-2026-12-05.md' }]
+      },
+      {
+        at: '2026-12-05T00:09:00+07:00',
+        title: 'Serial COM7 tái hiện báo cháy khi Lua tụt về 0',
+        result: 'COM7 đọc 41 dòng bình thường trong 20 giây; phiên tiếp 82 dòng/40 giây, 78 dòng Lua=0 và 76 dòng [BAO CHAY!]. Không có boot lại/MQTT reconnect, bơm OFF.',
+        taskIds: ['FW-002'],
+        snapshot: 'FW-002 vẫn đang làm và chưa nghiệm thu. Lỗi đã tái hiện ở đầu vào vật lý; chưa phân biệt cảm biến, dây/nguồn hoặc nguồn IR ngoài.',
+        evidence: [{ label: 'Log chọn lọc COM7 và chẩn đoán', href: 'evidence/flame-diagnosis-2026-12-05.md' }]
       }
     ]
   };

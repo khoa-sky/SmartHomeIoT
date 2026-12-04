@@ -19,3 +19,16 @@ Chưa có quan sát trực tiếp mắt cảm biến, giá trị điện áp ho�
 - Windows vẫn nhận CH340 COM7 trạng thái OK nhưng Arduino Serial Monitor giữ cổng, lệnh mở COM7 riêng trả `Access to the path 'COM7' is denied`; không đóng ứng dụng của người dùng.
 - Subscribe MQTT **chỉ đọc** thêm 9 giây, nhận 8 gói: cả 8 có `flame=4095`, `fireAlert=false`, `rain=false`; `soil=63–64`, `temp=29.4`, `hum=79`.
 - Tín hiệu đã trở lại trạng thái bình thường tại thời điểm này. Đây chỉ là mẫu ngắn; chưa chứng minh nguyên nhân cũ đã hết hoặc phần cứng ổn định dài hạn. Chưa có log chữ từ Arduino Serial Monitor.
+
+## Đọc trực tiếp COM7 lúc 00:08–00:09 (+07)
+
+- Người dùng đóng Arduino Serial Monitor. Mở COM7 ở 115200, DTR/RTS tắt; đọc 20 giây đầu được 41 dòng `Lua:4095`, `Mua:Kho`, `Bom:OFF`, `[MQTT:OK]`, không báo cháy. Cổng được đóng sạch.
+- Mở lại và theo dõi 40 giây: **82 dòng** trạng thái `[MQTT:OK]`; dòng đầu `Lua:4095`, rồi tín hiệu chuyển đột ngột xuống `Lua:0` và giữ trong **78/82 dòng**. Sau khoảng 1 giây log xuất hiện `==> [BAO CHAY!]` trong 76/82 dòng. `DenDo` chuyển `NHAY/OFF`, `Bom:OFF`. Không thấy `rst:`/khởi động lại hay MQTT reconnect trong phiên này. Cổng được đóng sạch.
+
+```text
+[MQTT:OK] ... | Lua:4095 | Bom:OFF
+[MQTT:OK] ... | Lua:0 | Bom:OFF
+[MQTT:OK] ... | DenDo:NHAY | Lua:0 | Bom:OFF ==> [BAO CHAY!]
+```
+
+Sự cố **tái hiện trên Serial của đúng bo COM7**. Chuyển 4095→0 khi vi điều khiển vẫn chạy và các cảm biến khác còn cập nhật cho thấy lỗi nằm ở đường tín hiệu/cảm biến lửa hoặc điều kiện quang học tại cảm biến; log một mình chưa phân biệt được dây, nguồn, bản thân cảm biến hay nguồn hồng ngoại ngoài. Firmware xử lý cảnh báo đúng ngưỡng đã lập trình; chưa có bằng chứng để sửa ngưỡng. Cần biết người dùng có tác động vật lý lúc chuyển trạng thái không, rồi đo SIG so với GND tại cảm biến/IO34. Chưa nghiệm thu.
