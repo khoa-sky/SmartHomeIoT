@@ -1,0 +1,42 @@
+﻿=== DEVICE / EMULATOR / SIMULATOR ENVIRONMENT CHECK (4-mobile-react-native) ===
+timestamp: 2026-12-04T21:54:58.9763414+07:00
+powershell: 5.1.26100.9818
+
+--- PATH executables ---
+NOT_FOUND adb
+NOT_FOUND adb.exe
+NOT_FOUND emulator
+NOT_FOUND avdmanager
+NOT_FOUND sdkmanager
+NOT_FOUND xcrun
+NOT_FOUND xcodebuild
+FOUND java -> C:\Program Files\Common Files\Oracle\Java\javapath\java.exe (Version 21.0.8.0)
+FOUND node -> C:\Program Files\nodejs\node.exe (Version 24.21.0.0)
+FOUND npm -> C:\Program Files\nodejs\npm.ps1 (Version )
+FOUND npx -> C:\Program Files\nodejs\npx.ps1 (Version )
+NOT_FOUND expo
+
+--- ANDROID_HOME / ANDROID_SDK_ROOT / ANDROID env vars ---
+ANDROID_HOME=
+ANDROID_SDK_ROOT=
+ANDROID_HOME_ANDROID=
+ANDROID_SDK=
+
+--- Candidate Android SDK roots ---
+ROOT C:\Users\Admin\AppData\Local\Android\Sdk -> False
+ROOT C:\Android\Sdk -> False
+ROOT C:\Users\Admin\Android\Sdk -> False
+ROOT C:\opt\android-sdk -> False
+ROOT C:\ProgramData\Android\Sdk -> False
+ROOT D:\android-sdk -> False
+ROOT C:\Android -> False
+
+--- adb devices ---
+
+--- adb version ---
+
+--- emulator check ---
+
+--- xcrun / xcodebuild (iOS simulator) ---
+
+PHYSICAL_DEVICE_CHECK_UNAVAILABLE_NO_ADB

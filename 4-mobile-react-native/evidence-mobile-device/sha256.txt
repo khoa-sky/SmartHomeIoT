@@ -1,0 +1,17 @@
+SMART HOME IOT - MOBILE (4-mobile-react-native) - SHA256 RECORD
+run: mobile runtime verification 2026-12-04
+backend: http://127.0.0.1:5199
+generated_by: OpenCode agent (task: mobile runtime verification, helper tests, Android/iOS export)
+
+14a1aa561cc19816d857bcdcc751dbbdcb7b96e2ee2a889516167f69385c538b  4-mobile-react-native/evidence-mobile-device/export-android/_expo/static/js/android/AppEntry-a64525a725c3ba04ea842b46bcb2b8bb.hbc
+f59b7e36dee0212c3c6ead9840593282f0fac2ec014a213af6505cb3e8350a6e  4-mobile-react-native/evidence-mobile-device/export-android/metadata.json
+dd80ffbba770c0ad668b0be3277adc1fb3fff32003e719a99f41da288aac4964  4-mobile-react-native/evidence-mobile-device/export-ios/_expo/static/js/ios/AppEntry-3215a92b52c92a8ddd520d833c544d7d.hbc
+b4f3808da025159639961a87cc9f9c8737e55dc116fd6cf2ee9d20fbf32dcd8d  4-mobile-react-native/evidence-mobile-device/export-ios/metadata.json
+5f0213fe7f2ed9b75c2f5639e375ae095a156263027cedae5168951ef12640ac  4-mobile-react-native/App.js
+062975c071f4cb7f53e19b016f1edd94b924c0972b2a9b4f04774ab582f275ac  4-mobile-react-native/src/services/serverUrl.js
+65beafc8cf82ed4280926a1e6c18c2d45949573ea3027dbd1519155e83565f10  4-mobile-react-native/src/services/eventDedup.js
+ad33702d922e59903fa0695aedff9a0ca5fb81dc4daa4780b9c2c5bfcdd060fe  4-mobile-react-native/src/services/mobileApi.js
+96c709692af482a3121c200ca9b490433cb1ac34b03725489694a586c9e395ed  4-mobile-react-native/__tests__/serverUrl.test.mjs
+73312e31f16b337eb73e4c80cca82ad8443096b92d3637e8cabea8bf319253d9  4-mobile-react-native/__tests__/eventDedup.test.mjs
+24171e6cb84e6076def5204881c5fa178cc24ed18baf40475ac28dd5bdab37e4  4-mobile-react-native/__tests__/mobileApi.test.mjs
+1b8a4b213c528de9dddee019d140d4d8e4777381f0eec64b692266a56d5a89c9  4-mobile-react-native/evidence-mobile-device/report.md
