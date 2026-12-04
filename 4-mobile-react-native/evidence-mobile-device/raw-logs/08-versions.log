@@ -1,0 +1,11 @@
+﻿=== VERSIONS (4-mobile-react-native verification run) ===
+timestamp: 2026-12-04T21:55:00.0296307+07:00
+powershell: 5.1.26100.9818
+node: v24.21.0
+npm: 11.19.0
+npx expo --version: 58.1.23
+local ./node_modules/.bin/expo --version: 58.1.21
+local expo package version: 58.0.26
+react-native version: 0.88.1
+react version: 19.3.0
+javascript engine note: Hermes via Expo Go / dev client (no Hermes binary invoked in this run)

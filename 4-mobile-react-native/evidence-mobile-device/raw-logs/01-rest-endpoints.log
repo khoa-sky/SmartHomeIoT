@@ -1,0 +1,25 @@
+=== REST endpoint verification against http://127.0.0.1:5199 ===
+timestamp: 2026-12-04T20:47:27.0400007+07:00
+powershell: 5.1.26100.9818
+
+[device/status] http://127.0.0.1:5199/api/device/status -> HTTP 200, content-type=application/json; charset=utf-8, bytes=277
+      body(first 300): {"temp":32,"hum":65,"soil":40,"flame":55,"fireAlert":false,"pir":false,"pirLocked":false,"rain":false,"servoAngle":15,"servoMode":"AUTO","lightOn":true,"redLedOn":false,"pumpOn":false,"pumpLocked":false,"pumpCount":0,"online":false,"lastUpdated":"2026-12-04T12:56:05.7412117Z"}
+[analytics/summary] http://127.0.0.1:5199/api/analytics/summary -> HTTP 200, content-type=application/json; charset=utf-8, bytes=167
+      body(first 300): {"maxTemp":32,"minTemp":32,"avgTemp":32,"avgHum":65,"avgSoil":40,"totalPumpRuns":0,"estimatedWaterMl":0,"totalPirDetections":0,"totalRainEvents":0,"totalFireAlerts":0}
+[analytics/history?limit=50] http://127.0.0.1:5199/api/analytics/history?limit=50 -> HTTP 200, content-type=application/json; charset=utf-8, bytes=2
+      body(first 300): []
+[analytics/logs] http://127.0.0.1:5199/api/analytics/logs?category=ALL&limit=100 -> HTTP 200, content-type=application/json; charset=utf-8, bytes=1192
+      body(first 300): [{"id":8,"timestamp":"2026-12-04T13:39:57.161419Z","category":"DIEU_KHIEN","source":"WEB_MOBILE","message":"G?i l?nh di?u khi?n t? xa: [LIGHT = ON]"},{"id":7,"timestamp":"2026-12-04T13:38:18.902481Z","category":"DIEU_KHIEN","source":"WEB_MOBILE","message":"G?i l?nh di?u khi?n t? xa: [LIGHT = ON]"},{
+[analytics/export-csv] http://127.0.0.1:5199/api/analytics/export-csv -> HTTP 200, content-type=text/csv; charset=utf-8, bytes=1047
+      body(first 300): BÁO CÁO TH?NG KÊ & NH?T Kİ H? TH?NG SMART HOME - VIETDUINO ESP32 Th?i gian xu?t báo cáo:,04/12/2026 20:47:27  --- 1. NH?T Kİ S? KI?N H? TH?NG --- ID,Th?i Gian,Phân Lo?i,Ngu?n Kích Ho?t,N?i Dung Chi Ti?t 8,2026-12-04 13:39:57,DIEU_KHIEN,WEB_MOBILE,"G?i l?nh di?u khi?n t? xa: [LIGHT = ON]" 7,202
+[device/connection] http://127.0.0.1:5199/api/device/connection -> HTTP 200, content-type=application/json; charset=utf-8, bytes=219
+      body(first 300): {"brokerConnected":false,"brokerHost":"127.0.0.1","brokerPort":1,"telemetryTopic":"smarthome/test-ui-20261204/telemetry","commandTopic":"smarthome/test-ui-20261204/command","esp32Online":false,"lastPacketReceived":null}
+[root] http://127.0.0.1:5199/ -> HTTP 200, content-type=application/json; charset=utf-8, bytes=468
+      body(first 300): {"system":"Smart Home & Smart Garden IoT Backend (C# ASP.NET Core 3-Layer)","status":"RUNNING","lanIpAddress":"192.168.1.104","localUrl":"http://localhost:5000","mobileLanUrl":"http://192.168.1.104:5000","endpoints":["GET  /api/device/status","GET  /api/device/connection","POST /api/device/command",
+[signalr/negotiate] http://127.0.0.1:5199/hubs/smarthome/negotiate?negotiateVersion=1 -> HTTP 200, content-type=application/json, bytes=316
+      body(first 300): {"negotiateVersion":1,"connectionId":"W3H-AxfEyBCbkdmfYjAaIA","connectionToken":"Ilgo4ad5gRhOyuhg1C-PlQ","availableTransports":[{"transport":"WebSockets","transferFormats":["Text","Binary"]},{"transport":"ServerSentEvents","transferFormats":["Text"]},{"transport":"LongPolling","transferFormats":["Te
+[analytics/logs DELETE (may 404/405)] http://127.0.0.1:5199/api/analytics/logs -> ERROR: Exception calling "GetResponse" with "0" argument(s): "The remote server returned an error: (405) Method Not Allowed." (httpStatus=405)
+CSV lines: 19
+
+failures>=400 or transport errors: 1
+exit-marker: failures=1

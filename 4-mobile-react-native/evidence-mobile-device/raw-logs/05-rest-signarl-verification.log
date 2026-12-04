@@ -1,0 +1,45 @@
+﻿=== MOBILE RUNTIME VERIFICATION LOG (4-mobile-react-native) ===
+timestamp: 2026-12-04T21:51:56.6220474+07:00
+powershell: 5.1.26100.9818
+node: v24.21.0
+backend under test: http://127.0.0.1:5199
+
+=== GET / ===
+STATUS=200
+{"system":"Smart Home & Smart Garden IoT Backend (C# ASP.NET Core 3-Layer)","status":"RUNNING","lanIpAddress":"192.168.1.104","localUrl":"http://localhost:5000","mobileLanUrl":"http://192.168.1.104:5000","endpoints":["GET  /api/device/status","GET  /api/device/connection","POST /api/device/command","GET  /api/analytics/summary","GET  /api/analytics/history","GET  /api/analytics/logs","GET  /api/analytics/export-csv","WS   /hubs/smarthome (SignalR Real-time Hub)"]}
+
+=== GET /api/device/status ===
+STATUS=200
+{"temp":32,"hum":65,"soil":40,"flame":55,"fireAlert":false,"pir":false,"pirLocked":false,"rain":false,"servoAngle":15,"servoMode":"AUTO","lightOn":false,"redLedOn":false,"pumpOn":false,"pumpLocked":false,"pumpCount":0,"online":false,"lastUpdated":"2026-12-04T14:43:14.1571939Z"}
+
+=== GET /api/device/connection ===
+STATUS=200
+{"brokerConnected":false,"brokerHost":"127.0.0.1","brokerPort":1,"telemetryTopic":"smarthome/test-ui-20261204/telemetry","commandTopic":"smarthome/test-ui-20261204/command","esp32Online":false,"lastPacketReceived":null}
+
+=== GET /api/analytics/summary ===
+STATUS=200
+{"maxTemp":32,"minTemp":32,"avgTemp":32,"avgHum":65,"avgSoil":40,"totalPumpRuns":0,"estimatedWaterMl":0,"totalPirDetections":0,"totalRainEvents":0,"totalFireAlerts":0}
+
+=== GET /api/analytics/history?limit=50 ===
+STATUS=200
+[]
+
+=== GET /api/analytics/logs?category=ALL&limit=100 ===
+STATUS=200
+[{"id":9,"timestamp":"2026-12-04T13:50:31.415024Z","category":"DIEU_KHIEN","source":"WEB_MOBILE","message":"Gửi lệnh điều khiển từ xa: [LIGHT = ON]"},{"id":8,"timestamp":"2026-12-04T13:39:57.161419Z","category":"DIEU_KHIEN","source":"WEB_MOBILE","message":"Gửi lệnh điều khiển từ xa: [LIGHT = ON]"},{"id":7,"timestamp":"2026-12-04T13:38:18.902481Z","category":"DIEU_KHIEN","source":"WEB_MOBILE","message":"Gửi lệnh điều khiển từ xa: [LIGHT = ON]"},{"id":6,"timestamp":"2026-12-04T13:37:28.714538Z","category":"DIEU_KHIEN","source":"WEB_MOBILE","message":"Gửi lệnh điều khiển từ xa: [LIGHT = ON]"},{"id":5,"timestamp":"2026-12-04T13:36:49.433237Z","category":"DIEU_KHIEN","source":"WEB_MOBILE","message":"Gửi lệnh điều khiển từ xa: [LIGHT = ON]"},{"id":4,"timestamp":"2026-12-04T13:36:01.31056Z","category":"DIEU_KHIEN","source":"WEB_MOBILE","message":"Gửi lệnh điều khiển từ xa: [LIGHT = ON]"},{"id":3,"timestamp":"2026-12-04T13:35:19.424336Z","category":"DIEU_KHIEN","source":"WEB_MOBILE","message":"Gửi lệnh điều khiển từ xa: [LIGHT = ON]"},{"id":2,"timestamp":"2026-12-04T13:33:51.512902Z","category":"DIEU_KHIEN","source":"WEB_MOBILE","message":"Gửi lệnh điều khiển từ xa: [LIGHT = ON]"},{"id":1,"timestamp":"2026-12-04T13:32:13.993863Z","category":"DIEU_KHIEN","source":"WEB_MOBILE","message":"Gửi lệnh điều khiển từ xa: [LIGHT = ON]"}]
+
+=== GET /api/analytics/export-csv ===
+STATUS=200
+CONTENTTYPE=text/csv; charset=utf-8
+BODY_STARTS_WITH=﻿BÁO CÁO THỐNG KÊ & NHẬT KÝ HỆ THỐNG SMART HOME - VIETDUINO ESP32
+Thời gian xuất báo cáo:,04/12/2026 21:51:57
+
+--- 1.
+
+=== SIGNALR: POST /hubs/smarthome/negotiate?negotiateVersion=1 ===
+STATUS=200
+{"negotiateVersion":1,"connectionId":"azCvXHvfHcE3Wq53hR8FWQ","connectionToken":"dUCoa-u2XOs3-si_C3L1Dw","availableTransports":[{"transport":"WebSockets","transferFormats":["Text","Binary"]},{"transport":"ServerSentEvents","transferFormats":["Text"]},{"transport":"LongPolling","transferFormats":["Text","Binary"]}]}
+
+=== SIGNALR: GET /hubs/smarthome (no negotiate -> expect 400) ===
+ERROR_STATUS=400
+ERROR=The remote server returned an error: (400) Bad Request.
