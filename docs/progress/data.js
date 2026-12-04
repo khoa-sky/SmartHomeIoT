@@ -159,15 +159,15 @@
 
     task('FW-002', 'Test thực tế các kịch bản tự động & mất Wi-Fi trên mạch thật', 'TV2 — Firmware', 'P0', 'doing',
       'Cắm mạch test đủ: báo cháy ngắt bơm, đất khô tự tưới/khóa bơm sau 5 lần, mưa thu giàn phơi, nút bấm khi rớt Wi-Fi.', {
-        revision: 3, updated: today,
-        scope: 'Đã kiểm tra Serial sơ bộ trên mạch thật; chưa đạt các kịch bản nghiệm thu',
+        revision: 4, updated: today,
+        scope: 'Đã kiểm tra Serial sơ bộ và telemetry MQTT; cảm biến lửa đang báo cháy liên tục, chưa đạt nghiệm thu',
         branch: 'khoa-sky/graphify-integration (theo dõi bằng chứng mạch thật)',
         dependencies: ['DOC-001'],
-        evidence: [{ label: 'Checklist kiểm thử mạch', href: 'evidence/firmware-checklist-snapshot.md' }, { label: 'Kiểm tra COM7 04/12', href: 'evidence/com7-serial-2026-12-04.md' }],
+        evidence: [{ label: 'Checklist kiểm thử mạch', href: 'evidence/firmware-checklist-snapshot.md' }, { label: 'Kiểm tra COM7 04/12', href: 'evidence/com7-serial-2026-12-04.md' }, { label: 'Quan sát MQTT khi báo cháy', href: 'evidence/iot-hardware-observation-2026-12-04.md' }],
         milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
         testLevel: 'verified',
-        testResult: 'Đã đọc COM7 CH340 ở 115200 trong 15 giây: ESP32 khởi động, nhận LCD/DHT20, log Wi-Fi OK và MQTT OK, trạng thái cảm biến cập nhật.',
-        limits: 'Chỉ xác nhận log Serial; chưa độc lập kiểm tra broker nhận telemetry, chưa thử 5 lệnh, cháy/bơm/mưa/mất Wi-Fi hoặc Backend/Web/Mobile.'
+        testResult: 'COM7 Serial lượt trước đạt; MQTT broker lượt này nhận 13 gói/14 giây. fireAlert=true liên tục, flame chủ yếu 0, rain=true; chưa đạt kiểm thử phần cứng toàn bộ.',
+        limits: 'Arduino IDE giữ COM7 ở lượt này. Chưa xác định lỗi cảm biến lửa/mưa; MQTT topic công khai không có deviceId. Chưa thử ngõ ra vật lý, 5 lệnh, mất Wi-Fi hoặc Backend/Web/Mobile.'
       }),
 
     task('OPS-001', 'Chạy ổn định PostgreSQL bằng Docker Compose ở máy local', 'Vận hành (plan-deployment) — máy A', 'P0', 'done',
@@ -344,12 +344,12 @@
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-04.12',
-    updatedAt: "2026-12-04T23:49:00+07:00",
+    revision: '2026-12-04.13',
+    updatedAt: "2026-12-04T23:55:00+07:00",
     today,
-    note: 'COM7 mở được, ESP32 có log Wi-Fi/MQTT và cảm biến; FW-002 đang kiểm tra, chưa nghiệm thu. 17/34 task đạt,11/12 mốc ngày04/12; master và nghiệm thu toàn luồng vẫn chưa đạt.',
+    note: 'MQTT đang nhận telemetry nhưng báo cháy liên tục (flame chủ yếu 0) và báo mưa. FW-002 đang làm, cần xử lý cảm biến/đấu dây trước kiểm thử ngõ ra. 17/34 task đạt,11/12 mốc ngày04/12; chưa nghiệm thu toàn luồng.',
     components: [
-      { name: '1. Firmware ESP32', code: 'Đã có 2 sketch', tests: 'COM7: boot, I2C, Wi-Fi, MQTT theo Serial; chờ test kịch bản', integrated: 'Đã có bản nền', accepted: 'Chờ nghiệm thu mạch thật' },
+      { name: '1. Firmware ESP32', code: 'Đã có 2 sketch', tests: 'COM7 boot; MQTT 13 gói; flame=0/fireAlert=true, rain=true', integrated: 'Đã có bản nền', accepted: 'Chưa đạt; cần xử lý cảm biến và thử ngõ ra thật' },
       { name: '2. Backend & DB', code: 'JSON (master) · PostgreSQL (nhánh)', tests: '12/12 DB và38/38 server đạt; có log/TRX', integrated: 'Bản PostgreSQL chưa gộp', accepted: 'Chờ chạy toàn luồng' },
       { name: '3. Web React', code: 'Đang nâng cấp HTTPS & dedup', tests: '15/15 tests và production build đạt', integrated: 'Bản nâng cấp chưa gộp', accepted: 'Chờ test chung với mạch' },
       { name: '4. Mobile Expo', code: 'Đang nâng cấp URL & dedup', tests: '18/18 helpers; export Android/iOS đạt', integrated: 'Bản nâng cấp chưa gộp', accepted: 'Chờ cài thử trên điện thoại' },
@@ -378,18 +378,18 @@
       {
         date: '2026-12-04',
         title: 'Chốt các đầu ra riêng trước khi tích hợp',
-        note: 'Giữ kết quả10/10 mốc tích hợp cũ; thêm Graphify và bắt đầu thử ESP32 qua COM7. Master và nghiệm thu toàn luồng chưa đạt.',
+        note: 'Giữ kết quả10/10 mốc tích hợp cũ; Graphify và thử ESP32 qua COM7/MQTT. Cảnh báo lửa liên tục; chưa nghiệm thu.',
         taskIds: ['INT-000', 'DB-002', 'OPS-001', 'API-005', 'WEB-001', 'MOB-001', 'DOC-004', 'INT-001', 'INT-002', 'DOC-002', 'TRACK-004', 'FW-002']
       }
     ],
     blockers: [
       { id: 'B-04', priority: 'P0', title: 'Nhánh tích hợp chờ review master; bảo mật/backup và nghiệm thu còn thiếu', owner: 'Nhóm trưởng / Cả nhóm', tasks: ['INT-003','API-003','FW-001','OPS-003'], detail: 'Bản integration đủ checks để nhận việc; chưa phải production. Chưa merge master, chuyển dữ liệu cũ, auth/MQTT TLS, backup/restore hoặc E2E thiết bị.' },
-      { id: 'B-03', priority: 'P0', title: 'Chưa nghiệm thu ESP32 và điện thoại thật', owner: 'Firmware + Cả nhóm', tasks: ['FW-002','E2E-001','E2E-002'], detail: 'COM7 đã mở được và Serial báo Wi-Fi/MQTT OK. Chưa thử lệnh/kịch bản tự động, chưa chứng minh broker → Backend → PostgreSQL/SignalR → Web/Mobile hoạt động toàn luồng.' }
+      { id: 'B-03', priority: 'P0', title: 'Cảnh báo lửa liên tục; chưa nghiệm thu ESP32 và điện thoại thật', owner: 'Firmware + Cả nhóm', tasks: ['FW-002','E2E-001','E2E-002'], detail: 'MQTT nhận fireAlert=true với flame chủ yếu 0 và rain=true; cần xác nhận tình trạng thực, dây/nguồn/ngõ cảm biến. Chưa thử ngõ ra và broker → Backend → Web/Mobile toàn luồng.' }
     ],
     nextActions: [
       'Thành viên fetch nhánh integration và tạo worktree/nhánh riêng theo TEAM_WORKFLOW_AND_GIT_RULES.',
       'Reviewer xử lý INT-003; Backend tiếp tục DB-003/OPS-003 và bảo mật theo dependency.',
-      'Firmware/Web/Mobile phối hợp thử runtime với mạch, điện thoại và môi trường MQTT riêng; lưu bằng chứng E2E.',
+      'Firmware kiểm tra nguyên nhân flame=0/rain=true, sau đó phối hợp thử ngõ ra vật lý và runtime với Web/Mobile; lưu bằng chứng E2E.',
       'Hoàn tất auth/MQTT TLS, backup/restore trước khi triển khai HTTPS/WebSocket lên Internet.'
     ],
     journal: [
@@ -528,6 +528,14 @@
         taskIds: ['FW-002'],
         snapshot: 'FW-002 đang làm; chỉ đạt kiểm tra Serial sơ bộ. Chưa thử lệnh, tự động hóa, mất Wi-Fi hoặc Backend/Web/Mobile; không tick nghiệm thu.',
         evidence: [{ label: 'Log chọn lọc và giới hạn', href: 'evidence/com7-serial-2026-12-04.md' }]
+      },
+      {
+        at: '2026-12-04T23:55:00+07:00',
+        title: 'Đọc telemetry MQTT khi Arduino IDE giữ COM7',
+        result: 'Subscribe broker nhận 13 gói/14 giây: fireAlert=true liên tục, flame chủ yếu 0, rain=true, servoAngle=165, pumpOn=false; backend chưa chạy.',
+        taskIds: ['FW-002'],
+        snapshot: 'FW-002 vẫn đang làm. Chưa chứng minh thiết bị vật lý hoặc nghiệm thu E2E; ưu tiên xử lý cảm biến lửa và xác nhận mưa trước khi thử cơ cấu chấp hành.',
+        evidence: [{ label: 'Ma trận quan sát và giới hạn', href: 'evidence/iot-hardware-observation-2026-12-04.md' }]
       }
     ]
   };
