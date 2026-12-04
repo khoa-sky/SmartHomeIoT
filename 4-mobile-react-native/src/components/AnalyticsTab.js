@@ -61,7 +61,7 @@ function getCategoryStyle(category, theme) {
 
 /**
  * AnalyticsTab — Synchronized with 3-frontend-react/src/components/AnalyticsView.jsx:
- * - Top bar with sample limit filter (15 / 25 / 50 mẫu), Refresh button, and CSV Export button
+ * - Top bar with sample limit filter (30 / 50 mẫu), Refresh button, and CSV Export button
  * - 4 Signature KPI Cards (Nhiệt độ trung bình, Độ ẩm không khí TB, Chu kỳ tưới tự động, Tổng sự kiện an ninh)
  * - Interactive Sensor History Chart with tap inspection
  * - 3 Grouped Activity Summary Cards (Lịch sử bật/tắt thiết bị, Hoạt động máy bơm, Cảnh báo & Cảm biến PIR)
@@ -77,7 +77,7 @@ function AnalyticsTab({
   onRefresh,
   onRequestClearLogs
 }) {
-  const [sampleLimit, setSampleLimit] = useState(25);
+  const [sampleLimit, setSampleLimit] = useState(30);
   const [selectedMetric, setSelectedMetric] = useState('temp');
   const [selectedSampleIdx, setSelectedSampleIdx] = useState(null);
   const [logFilter, setLogFilter] = useState('ALL');
@@ -186,7 +186,7 @@ function AnalyticsTab({
         </View>
 
         <View style={styles.toolbarRow}>
-          {/* Sample Limit Segmented Switcher (15 / 25 / 50 mẫu) */}
+          {/* Sample Limit Segmented Switcher (30 / 50 mẫu) */}
           <View
             style={[
               styles.sampleSwitcher,
@@ -196,12 +196,15 @@ function AnalyticsTab({
               }
             ]}
           >
-            {[15, 25, 50].map((limit) => {
+            {[30, 50].map((limit) => {
               const active = sampleLimit === limit;
               return (
                 <TouchableOpacity
                   key={limit}
-                  onPress={() => setSampleLimit(limit)}
+                  onPress={() => {
+                    setSampleLimit(limit);
+                    setSelectedSampleIdx(null);
+                  }}
                   activeOpacity={0.8}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
@@ -498,7 +501,10 @@ function AnalyticsTab({
             <View
               style={[
                 styles.barsContainer,
-                { borderBottomColor: theme.border }
+                {
+                  borderBottomColor: theme.border,
+                  gap: visibleHistory.length > 30 ? 2 : 4
+                }
               ]}
             >
               {visibleHistory.map((sample, idx) => {
