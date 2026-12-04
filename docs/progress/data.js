@@ -157,12 +157,17 @@
       'Cấu hình xác thực tài khoản/TLS cho Broker, tránh người lạ gửi lệnh điều khiển; giữ đúng chuẩn 15 trường/5 lệnh.'
     ),
 
-    task('FW-002', 'Test thực tế các kịch bản tự động & mất Wi-Fi trên mạch thật', 'TV2 — Firmware', 'P0', 'blocked',
+    task('FW-002', 'Test thực tế các kịch bản tự động & mất Wi-Fi trên mạch thật', 'TV2 — Firmware', 'P0', 'doing',
       'Cắm mạch test đủ: báo cháy ngắt bơm, đất khô tự tưới/khóa bơm sau 5 lần, mưa thu giàn phơi, nút bấm khi rớt Wi-Fi.', {
-        scope: 'Đã có checklist, chờ mạch thật',
+        revision: 3, updated: today,
+        scope: 'Đã kiểm tra Serial sơ bộ trên mạch thật; chưa đạt các kịch bản nghiệm thu',
+        branch: 'khoa-sky/graphify-integration (theo dõi bằng chứng mạch thật)',
         dependencies: ['DOC-001'],
-        evidence: [{ label: 'Checklist kiểm thử mạch', href: 'evidence/firmware-checklist-snapshot.md' }],
-        limits: 'Cần nạp code có cấu hình Wi-Fi thật lên bo Vietduino ESP32 và quay video/chụp log Serial.'
+        evidence: [{ label: 'Checklist kiểm thử mạch', href: 'evidence/firmware-checklist-snapshot.md' }, { label: 'Kiểm tra COM7 04/12', href: 'evidence/com7-serial-2026-12-04.md' }],
+        milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
+        testLevel: 'verified',
+        testResult: 'Đã đọc COM7 CH340 ở 115200 trong 15 giây: ESP32 khởi động, nhận LCD/DHT20, log Wi-Fi OK và MQTT OK, trạng thái cảm biến cập nhật.',
+        limits: 'Chỉ xác nhận log Serial; chưa độc lập kiểm tra broker nhận telemetry, chưa thử 5 lệnh, cháy/bơm/mưa/mất Wi-Fi hoặc Backend/Web/Mobile.'
       }),
 
     task('OPS-001', 'Chạy ổn định PostgreSQL bằng Docker Compose ở máy local', 'Vận hành (plan-deployment) — máy A', 'P0', 'done',
@@ -339,12 +344,12 @@
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-04.11',
-    updatedAt: "2026-12-04T23:20:00+07:00",
+    revision: '2026-12-04.12',
+    updatedAt: "2026-12-04T23:49:00+07:00",
     today,
-    note: 'Đã cấu hình Graphify code-only trên nhánh công cụ từ team/integration-stage5.17/34 task đạt,11/11 mốc ngày04/12; master và nghiệm thu toàn luồng vẫn chưa đạt. Graph không thay kiểm thử.',
+    note: 'COM7 mở được, ESP32 có log Wi-Fi/MQTT và cảm biến; FW-002 đang kiểm tra, chưa nghiệm thu. 17/34 task đạt,11/12 mốc ngày04/12; master và nghiệm thu toàn luồng vẫn chưa đạt.',
     components: [
-      { name: '1. Firmware ESP32', code: 'Đã có 2 sketch', tests: 'Đã có checklist, chờ mạch', integrated: 'Đã có bản nền', accepted: 'Chờ test mạch thật' },
+      { name: '1. Firmware ESP32', code: 'Đã có 2 sketch', tests: 'COM7: boot, I2C, Wi-Fi, MQTT theo Serial; chờ test kịch bản', integrated: 'Đã có bản nền', accepted: 'Chờ nghiệm thu mạch thật' },
       { name: '2. Backend & DB', code: 'JSON (master) · PostgreSQL (nhánh)', tests: '12/12 DB và38/38 server đạt; có log/TRX', integrated: 'Bản PostgreSQL chưa gộp', accepted: 'Chờ chạy toàn luồng' },
       { name: '3. Web React', code: 'Đang nâng cấp HTTPS & dedup', tests: '15/15 tests và production build đạt', integrated: 'Bản nâng cấp chưa gộp', accepted: 'Chờ test chung với mạch' },
       { name: '4. Mobile Expo', code: 'Đang nâng cấp URL & dedup', tests: '18/18 helpers; export Android/iOS đạt', integrated: 'Bản nâng cấp chưa gộp', accepted: 'Chờ cài thử trên điện thoại' },
@@ -373,13 +378,13 @@
       {
         date: '2026-12-04',
         title: 'Chốt các đầu ra riêng trước khi tích hợp',
-        note: 'Giữ kết quả10/10 mốc tích hợp cũ; thêm TRACK-004 cho cấu hình Graphify. Master và nghiệm thu toàn luồng chưa đạt.',
-        taskIds: ['INT-000', 'DB-002', 'OPS-001', 'API-005', 'WEB-001', 'MOB-001', 'DOC-004', 'INT-001', 'INT-002', 'DOC-002', 'TRACK-004']
+        note: 'Giữ kết quả10/10 mốc tích hợp cũ; thêm Graphify và bắt đầu thử ESP32 qua COM7. Master và nghiệm thu toàn luồng chưa đạt.',
+        taskIds: ['INT-000', 'DB-002', 'OPS-001', 'API-005', 'WEB-001', 'MOB-001', 'DOC-004', 'INT-001', 'INT-002', 'DOC-002', 'TRACK-004', 'FW-002']
       }
     ],
     blockers: [
       { id: 'B-04', priority: 'P0', title: 'Nhánh tích hợp chờ review master; bảo mật/backup và nghiệm thu còn thiếu', owner: 'Nhóm trưởng / Cả nhóm', tasks: ['INT-003','API-003','FW-001','OPS-003'], detail: 'Bản integration đủ checks để nhận việc; chưa phải production. Chưa merge master, chuyển dữ liệu cũ, auth/MQTT TLS, backup/restore hoặc E2E thiết bị.' },
-      { id: 'B-03', priority: 'P0', title: 'Chưa nghiệm thu ESP32 và điện thoại thật', owner: 'Firmware + Cả nhóm', tasks: ['FW-002','E2E-001','E2E-002'], detail: 'Chưa chứng minh HTTP với PostgreSQL, MQTT/SignalR, thiết bị và khác mạng hoạt động toàn luồng; unit test không thay nghiệm thu.' }
+      { id: 'B-03', priority: 'P0', title: 'Chưa nghiệm thu ESP32 và điện thoại thật', owner: 'Firmware + Cả nhóm', tasks: ['FW-002','E2E-001','E2E-002'], detail: 'COM7 đã mở được và Serial báo Wi-Fi/MQTT OK. Chưa thử lệnh/kịch bản tự động, chưa chứng minh broker → Backend → PostgreSQL/SignalR → Web/Mobile hoạt động toàn luồng.' }
     ],
     nextActions: [
       'Thành viên fetch nhánh integration và tạo worktree/nhánh riêng theo TEAM_WORKFLOW_AND_GIT_RULES.',
@@ -515,6 +520,14 @@
         taskIds: ['TRACK-004'],
         snapshot: '17/34 task nguồn đạt,11/11 mốc ngày04/12 theo dữ liệu tracker nhánh công cụ. Graph không chứng minh runtime; master và nghiệm thu toàn luồng chưa đạt.',
         evidence: [{ label: 'Hướng dẫn', href: '../GRAPHIFY.md' }, { label: 'Kết quả', href: 'evidence/graphify-2026-12-04.json' }]
+      },
+      {
+        at: '2026-12-04T23:49:00+07:00',
+        title: 'Mở COM7 và đọc log ESP32 trên mạch thật',
+        result: 'Windows nhận CH340 COM7; mở 115200 trong 15 giây, thu 41 dòng. ESP32 boot, phát hiện LCD 0x27/DHT20 0x38, Serial báo Wi-Fi OK/MQTT OK và cảm biến đổi trạng thái.',
+        taskIds: ['FW-002'],
+        snapshot: 'FW-002 đang làm; chỉ đạt kiểm tra Serial sơ bộ. Chưa thử lệnh, tự động hóa, mất Wi-Fi hoặc Backend/Web/Mobile; không tick nghiệm thu.',
+        evidence: [{ label: 'Log chọn lọc và giới hạn', href: 'evidence/com7-serial-2026-12-04.md' }]
       }
     ]
   };
