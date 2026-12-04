@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: smarthome-plan-postgres-5433
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: smarthome
+      POSTGRES_DB: smarthome
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD to the local development sample from .env.example}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - smarthome-plan-pg-5433-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -U smarthome -d smarthome -tAc \"SELECT 1\" | grep -qx 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  smarthome-plan-pg-5433-data:
