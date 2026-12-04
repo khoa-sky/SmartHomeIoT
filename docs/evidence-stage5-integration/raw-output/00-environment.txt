@@ -1,0 +1,7 @@
+﻿VerifiedCodeSha=846993b299d4c1aaa20a30dfbd31ceb9f0dbd193
+Date=2026-12-04T23:11:07.4402703+07:00
+OS=Microsoft Windows NT 10.0.26300.0
+dotnet=10.0.402
+node=v24.21.0
+npm=11.19.0
+psql=psql (PostgreSQL) 18.6
