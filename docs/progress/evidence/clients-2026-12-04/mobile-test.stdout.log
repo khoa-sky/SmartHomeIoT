@@ -1,0 +1,26 @@
+✔ event log keys use ids from both casing styles (2.9825ms)
+✔ mergeEventLogs dedups repeats and keeps newest first within limit (2.2063ms)
+✔ mergeEventLogs dedups id-less logs with identical content (0.9594ms)
+✔ history keys collapse REST and SignalR samples from the same second (0.9785ms)
+✔ mergeHistorySamples sorts ascending and keeps 50 samples (4.5878ms)
+✔ chart switches between 30 and 50 last samples (0.9946ms)
+✔ mobile API default follows detected Expo LAN host (10.3235ms)
+✔ REST, SignalR hub and CSV export share one base URL (1.9882ms)
+✔ fetch helpers call endpoints under the configured base path (5.3209ms)
+✔ command POST keeps the contract payload and shared base (6.9358ms)
+✔ LAN IPv4 without scheme keeps http and adds default port (7.958ms)
+✔ public host without scheme defaults to https (0.6919ms)
+✔ full https URL preserves scheme, port and path (0.9119ms)
+✔ unsupported scheme and invalid port are normalized away (0.6976ms)
+✔ IPv6 loopback is bracketed and keeps default port for legacy host (0.8167ms)
+✔ empty input falls back to a LAN default (0.5529ms)
+✔ extractServerHost returns bare host for LAN and public URLs (0.6754ms)
+✔ joinServerPath appends endpoints to the same base path (0.7985ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 310.844

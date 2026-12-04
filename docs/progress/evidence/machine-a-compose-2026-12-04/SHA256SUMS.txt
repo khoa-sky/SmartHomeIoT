@@ -1,0 +1,19 @@
+# SHA256 Fingerprints — Machine A — 2026-12-04
+
+Computed with .NET `System.Security.Cryptography.SHA256` (PowerShell `Get-FileHash` unavailable in this shell).
+
+Runtime revision (files as verified during the 2026-12-04 container run, recorded in raw-commands.log STEP 20):
+7B1013BA7932D5F87E801995D7A87F2D39AB4A1ABA93F7C2B6DEF167A13B3F33  compose.postgres.yml
+345BEFED9F0CDACBF84447D8D86870CF89B124406A371E9070BBBFF5B6216D52  .env.example
+D7919A8A642ACDEDEDB2BCC974B9C240F5347D4C1B330FA497187D6AED5B8B94  docs/LOCAL_POSTGRESQL.md  (old, runtime revision only)
+
+Current revision after coordinator review:
+7B1013BA7932D5F87E801995D7A87F2D39AB4A1ABA93F7C2B6DEF167A13B3F33  compose.postgres.yml  (UNCHANGED)
+345BEFED9F0CDACBF84447D8D86870CF89B124406A371E9070BBBFF5B6216D52  .env.example  (UNCHANGED)
+A15B1208FE216CFF8BD8591F98256C89A3BD96CCB2C02EB8A3F3EA66A05C2414  docs/LOCAL_POSTGRESQL.md  (NEW docs revision: PowerShell-safe psql, smarthome_ops_probe_20261204, backend env vars)
+
+No container was rerun after the review; the raw log remains the authentic runtime log.
+Coordinator ran 12/12 PostgreSQL tests on Compose 16 / 5433 and down without -v; separate DB smarthome_repository_tests remains in the retained volume.
+
+Raw command output with exit codes: raw-commands.log
+Reproduction steps: RUNBOOK.md

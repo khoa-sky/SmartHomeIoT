@@ -1,0 +1,10 @@
+../../../../../orca/workspaces/SmartHomeIoT/plan-web/3-frontend-react/node_modules/@microsoft/signalr/dist/esm/Utils.js (189:0): A comment
+
+"/*#__PURE__*/"
+
+in "../../../../../orca/workspaces/SmartHomeIoT/plan-web/3-frontend-react/node_modules/@microsoft/signalr/dist/esm/Utils.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+../../../../../orca/workspaces/SmartHomeIoT/plan-web/3-frontend-react/node_modules/@microsoft/signalr/dist/esm/Utils.js (207:0): A comment
+
+"/*#__PURE__*/"
+
+in "../../../../../orca/workspaces/SmartHomeIoT/plan-web/3-frontend-react/node_modules/@microsoft/signalr/dist/esm/Utils.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.

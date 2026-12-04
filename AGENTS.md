@@ -29,3 +29,14 @@ Trước khi sửa bất kỳ file nào hoặc chạy lệnh `git commit`, AI Ag
 - **Thành viên 3 (Nhánh `feat/frontend-web-react`):** Chỉ sửa trong `3-frontend-react/`.
 - **Thành viên 4 (Nhánh `feat/mobile-react-native`):** Chỉ sửa trong `4-mobile-react-native/`.
 - **Giữ nguyên tên 15 trường JSON `Telemetry` và 5 lệnh `Command` (`LIGHT`, `PIR_LOCK`, `SERVO`, `PUMP`, `ALARM_TEST`)** theo đúng `docs/MQTT_API_CONTRACT.md` để 4 phân hệ luôn đồng bộ 100%.
+
+## 3. QUẢN LÝ TIẾN ĐỘ TRONG REPOSITORY
+
+“Sau mỗi công việc hoàn tất hoặc thay đổi trạng thái, cập nhật trang index theo dõi trước khi báo cáo cuối. Cập nhật todo dự án, todo ngày, minh chứng, blocker và nhật ký. Không tick việc chưa kiểm chứng. Agent trong worktree chỉ sửa checkout của mình và gửi kết quả cho người điều phối tổng hợp.”
+
+- Trang chung: [`docs/progress/index.html`](docs/progress/index.html). Nguồn chính thức: `docs/progress/data.js`; quy trình: `docs/progress/README.md`.
+- Giữ ID task cố định, tăng `revision` khi nội dung/trạng thái/minh chứng đổi. Todo ngày tham chiếu cùng ID, không tạo bản sao để đếm tiến độ.
+- Phân biệt có mã, kiểm thử đạt trên nhánh, tích hợp nhánh chính và nghiệm thu toàn luồng. Không coi có commit/file hay lời agent báo xong là bằng chứng runtime đạt.
+- Minh chứng cần lệnh, môi trường, phiên bản/fingerprint, kết quả và giới hạn. Báo cáo chưa tái kiểm chứng ghi rõ `reported`, không tick mốc test/nghiệm thu.
+- Tick cá nhân trên trình duyệt không phải dữ liệu tiến độ chính thức. Giữ lịch sử ngày và kết quả tại thời điểm báo cáo trong nhật ký.
+- Người điều phối chịu trách nhiệm bảng chung; không sửa checkout hoặc thay đổi dở của agent khác. Việc cập nhật tài liệu không tự cấp quyền sửa nghiệp vụ, merge hoặc deploy.

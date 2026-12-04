@@ -1,0 +1,23 @@
+✔ resolveApiBaseUrl preserves Vite dev proxy (same-origin relative paths) when VITE_API_BASE_URL is unset (2.6928ms)
+✔ resolveApiBaseUrl uses same-origin on HTTPS deployments without VITE_API_BASE_URL instead of http://<host>:5000 (0.9492ms)
+✔ resolveApiBaseUrl normalizes explicit HTTPS VITE_API_BASE_URL, subpath, and same-origin tokens (1.2535ms)
+✔ normalizeApiBaseUrl prevents Mixed Content when page is HTTPS and VITE_API_BASE_URL uses http:// (0.7008ms)
+✔ normalizeApiBaseUrl rejects scheme-only bases and strips query/hash from the base (0.6423ms)
+✔ buildApiUrl never appends an endpoint after a base query string and keeps path queries intact (0.5187ms)
+✔ REST endpoints, SignalR hub, root info, and CSV export all share the exact configured base URL (250.6841ms)
+✔ same-origin base URL routes REST, SignalR hub, root info, and CSV export without port 5000 leak (1.3547ms)
+✔ fetchServerRootInfo returns null gracefully when same-origin / serves SPA HTML instead of JSON (0.7196ms)
+✔ getEventLogId normalizes numeric, zero, string, and PascalCase IDs (2.5233ms)
+✔ upsertEventLog ignores duplicate realtime event when snapshot already contains same ID (2.3524ms)
+✔ mergeEventLogs deduplicates when realtime event arrives BEFORE snapshot resolves (1.1966ms)
+✔ mergeEventLogs places newer missed events from reconnect snapshot ahead of older existing logs (0.6451ms)
+✔ mergeEventLogs keeps older tail logs below snapshot and respects maxItems limit (0.5903ms)
+✔ dedupeEventLogs orders same-millisecond Backend C# events by descending numeric ID and preserves ID-less items (0.9794ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 596.8021

@@ -1,0 +1,14 @@
+﻿Starting Metro Bundler
+
+iOS Bundled 23121ms node_modules\expo\AppEntry.js (633 modules)
+
+ΓÇ║ Assets (1):
+src\assets\scandinavian-living-room.jpg (818KB)
+
+ΓÇ║ ios bundles (1):
+_expo/static/js/ios/AppEntry-3215a92b52c92a8ddd520d833c544d7d.hbc (1.7MB)
+
+ΓÇ║ Files (1):
+metadata.json (208B)
+
+Exported: C:\Users\khoaA\orca\workspaces\SmartHomeIoT\plan-mobile\4-mobile-react-native\dist\ios

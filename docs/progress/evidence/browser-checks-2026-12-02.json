@@ -1,0 +1,46 @@
+[
+  {
+    "id": "517c40bd-0029-45e1-b688-3171c1acdf91",
+    "ok": true,
+    "result": {
+      "result": "{\"test\":\"real-source-revision-reload\",\"pass\":true,\"sourceRevision\":2,\"sourceStatus\":\"blocked\",\"overrides\":{\"TRACK-001\":{\"revision\":1,\"checked\":false}}}",
+      "origin": "file:///C:/Users/khoaA/orca/workspaces/SmartHomeIoT/gorgonian/docs/progress/index.html"
+    },
+    "_meta": {
+      "runtimeId": "a2852895-c48b-42b1-8dd5-84697060358f"
+    }
+  },
+  {
+    "id": "a4ec544f-8720-4a0d-99cf-c9d33c122405",
+    "ok": true,
+    "result": {
+      "result": "{\"test\":\"reset-and-history-and-unique-count\",\"pass\":true,\"counts\":{\"project\":{\"total\":31,\"official\":4,\"personal\":4,\"blocked\":9,\"integrated\":1,\"accepted\":0},\"day\":{\"total\":6,\"official\":4,\"personal\":4,\"blocked\":0,\"integrated\":1,\"accepted\":0}}}",
+      "origin": "file:///C:/Users/khoaA/orca/workspaces/SmartHomeIoT/gorgonian/docs/progress/index.html"
+    },
+    "_meta": {
+      "runtimeId": "a2852895-c48b-42b1-8dd5-84697060358f"
+    }
+  },
+  {
+    "id": "e33863c1-42cf-43ff-bbd0-376eb655bfa1",
+    "ok": true,
+    "result": {
+      "result": "{\"test\":\"final-counts-and-project-to-day-sync\",\"pass\":true,\"counts\":{\"project\":{\"total\":31,\"official\":6,\"personal\":5,\"blocked\":9,\"integrated\":1,\"accepted\":0},\"day\":{\"total\":6,\"official\":6,\"personal\":5,\"blocked\":0,\"integrated\":1,\"accepted\":0}}}",
+      "origin": "file:///C:/Users/khoaA/orca/workspaces/SmartHomeIoT/gorgonian/docs/progress/index.html"
+    },
+    "_meta": {
+      "runtimeId": "a2852895-c48b-42b1-8dd5-84697060358f"
+    }
+  },
+  {
+    "id": "52ae291e-a20c-4b33-85d9-8e1ce871ff51",
+    "ok": true,
+    "result": {
+      "result": "{\"test\":\"final-reload-and-reset\",\"pass\":true,\"counts\":{\"project\":{\"total\":31,\"official\":6,\"personal\":6,\"blocked\":9,\"integrated\":1,\"accepted\":0},\"day\":{\"total\":6,\"official\":6,\"personal\":6,\"blocked\":0,\"integrated\":1,\"accepted\":0}},\"done\":[\"BASE-001\",\"INT-000\",\"DOC-001\",\"TRACK-001\",\"TRACK-002\",\"TRACK-003\"]}",
+      "origin": "file:///C:/Users/khoaA/orca/workspaces/SmartHomeIoT/gorgonian/docs/progress/index.html"
+    },
+    "_meta": {
+      "runtimeId": "a2852895-c48b-42b1-8dd5-84697060358f"
+    }
+  }
+]

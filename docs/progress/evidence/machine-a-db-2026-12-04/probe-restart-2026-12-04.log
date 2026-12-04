@@ -1,0 +1,17 @@
+﻿Microsoft PowerShell 7.4.x
+$env:SMARTHOME_POSTGRES_TEST_CONNECTION = 'Host=127.0.0.1;Port=55439;Database=smarthome_repository_tests;Username=smarthome_test;Password=local_test_only'
+dotnet 2-backend-csharp/SmartHome.Postgres.Tests/bin/Debug/net10.0/SmartHome.Postgres.Tests.dll --probe-write
+echo "PROBE_WRITE_EXIT=$LASTEXITCODE"
+docker restart smarthome-plan-pg-test-20261202
+docker exec smarthome-plan-pg-test-20261202 pg_isready -U smarthome_test -d smarthome_repository_tests
+dotnet 2-backend-csharp/SmartHome.Postgres.Tests/bin/Debug/net10.0/SmartHome.Postgres.Tests.dll --probe-read
+echo "PROBE_READ_EXIT=$LASTEXITCODE"
+
+1
+PROBE_WRITE_EXIT=0
+smarthome-plan-pg-test-20261202
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS   PORTS                      NAMES
+35fbe8a38c71   postgres:18   "docker-entrypoint.s..."   42 hours ago   Up Less than a second   127.0.0.1:55439->5432/tcp   smarthome-plan-pg-test-20261202
+/var/run/postgresql:5432 - accepting connections
+1
+PROBE_READ_EXIT=0

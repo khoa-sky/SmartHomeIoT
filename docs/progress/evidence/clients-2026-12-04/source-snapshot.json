@@ -1,0 +1,272 @@
+{
+  "at": "2026-12-04T11:03:48.687Z",
+  "path": "C:\\Users\\khoaA\\AppData\\Local\\Temp\\smarthome-client-validation-YhP3k1",
+  "scope": "Read-only client source snapshot; dependencies reused through junction, no API/MQTT calls",
+  "files": [
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/utils/eventLogs.js",
+      "sha256": "bd15515ce19310a685231e88811ab8e91b793b5139944a3327fd8bce9ce79a01"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/tests/apiClient.test.js",
+      "sha256": "55e72b8edb2abfe170c22db4c4a5219f4af8f62cf0bd3b1f8161bdc0e3c7652d"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/tests/eventLogs.test.js",
+      "sha256": "3c9e87a499d1fa315649d9c5a967b31f37fd8b7395cbfd9d609754d48f3c5c5b"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/index.html",
+      "sha256": "bb2d19a0da5a9857f44f3b1a93f885cd758afba8e7e879e04034bbb9f571e319"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/package-lock.json",
+      "sha256": "ee32bba01e42a1fcafc06240aabb21f26f2ee876b9d4e1da30ae99a30fa70d6c"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/package.json",
+      "sha256": "6f66e6d384af8796294c514995a5047db5c7103a54e1ae3e28809db915c96c8a"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/postcss.config.js",
+      "sha256": "d00d62d72fecfc7e4dc649a070e4767f89235844aba390bf6b4ba192b9722957"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/App.jsx",
+      "sha256": "0c8d98881c5d7ace84f88a16df5fcec644bb81a2294d0d1b2d76b8ad7c1e1aea"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/assets/scandinavian-living-room.jpg",
+      "sha256": "35a8c3e7a184a08704ad72606935ca6f6ee5533905059d2ec7a13225d3ef272e"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/AnalyticsCard.jsx",
+      "sha256": "5449028e6783f148d7a509de5f057a90c22febd009445ae7d54677fce33690f8"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/AnalyticsView.jsx",
+      "sha256": "b334464e0e3d61bda9ea36acf7dda039bdb55e8c1ba80ae14d8df33e217af99a"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/AnimatedNumber.jsx",
+      "sha256": "3c01cff12622d5ea89702e935637535ae2f30ffa479a2b8f4eca0227e7a1cb91"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/CircularGauge.jsx",
+      "sha256": "ba1f4752410c6dd90333a9e3d0b86b6b8cc98efb77952ed1ccfcbe5d3538091c"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/ConnectionBadge.jsx",
+      "sha256": "c0da7fe083255fbc953cf1d6fd8b919c1e8c02411c438c614261a54903b891fc"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/DeviceControlPanels.jsx",
+      "sha256": "2bcc0ac2cd8e5e978ef77bf8570b104cd242781c4c746a0f85e252112a9e1dcc"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/Header.jsx",
+      "sha256": "41b97c9ca89059f97660c35540ab3f6b1d7b9a2cf2ad401c5ced209b26e517f6"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/HeroBanner.jsx",
+      "sha256": "9baec1c27b98e7b5ac0f1827fca8816dc9cb7196814821e2015f2da4c98a110c"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/LivingRoomCard.jsx",
+      "sha256": "7fe99fe3ffd6a03f9e2cc9db5216ba19ef1a58d52a4bda4569aebc69be2f021c"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/SensorCards.jsx",
+      "sha256": "01950c909c5e4252c07d3405c96fe279a654f94addb29c9c03e21424d74db470"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/SensorOverviewGrid.jsx",
+      "sha256": "d8977a935eb6d58479de61c287bf9f1005d341cbaeffaa1eefd09a6ade9db057"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/SettingsView.jsx",
+      "sha256": "e515f65b3deafdaadab906abf3b64c11d05ee29c0c7d90c0c37448bf7b775788"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/Sidebar.jsx",
+      "sha256": "f916386344cbaec2b277401197f7d9d2a16cbcfc9bb4e478892c462a28892665"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/components/SmartDeviceList.jsx",
+      "sha256": "9edada2bff66e269f4c0c56f7cd3307653aa53c89371793419c449c1ebed5e75"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/hooks/useSmartHomeHub.js",
+      "sha256": "fe0c2e4f7de23ff97156f10a632261c2570d208202dfd0379399f82c22eee206"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/index.css",
+      "sha256": "6a0924a472f105fd549365b75a9733d33844e82e0236182cdf9d1bfe51fa4401"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/main.jsx",
+      "sha256": "452fa8f08fd11395e474aba40826105ee1d078f1d278203de2b58d6545f82351"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/src/services/apiClient.js",
+      "sha256": "1cb0692b86ab8d9c1838fe175a6cb5708606bf0eac0ddefbe0fc1e556359fbad"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/tailwind.config.js",
+      "sha256": "73fcbd07be5808a1caa3794f5556243f8e613b8d32b7f577f2efc819011e4c95"
+    },
+    {
+      "worktree": "plan-web",
+      "path": "3-frontend-react/vite.config.js",
+      "sha256": "fa1db4875aba8cb7749116bf119376a3226ecfe51fdd65d900b6f7d91e1dec22"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/__tests__/eventDedup.test.mjs",
+      "sha256": "8b914c7736cb9912218692b1e3c907d342f0538d6cdb9ded41482d38bb89354d"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/__tests__/loadModules.mjs",
+      "sha256": "c5b0e593ff72dcf2d72211200ebdba2355ba128ffd7fef19d2f7c202d26f1463"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/__tests__/mobileApi.test.mjs",
+      "sha256": "abd86d3812bff962d929df175dafac270ae01b56d90a23dc018b05ad9b739807"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/__tests__/serverUrl.test.mjs",
+      "sha256": "5927e7ea2864d67d54fb0647ce8a899d84dc8fc2ffe1ef9c2b03288622bc0b05"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/services/eventDedup.js",
+      "sha256": "7322250d8a53afe06059b1d68834d44c5b82e43e828d6128898e7f2ec1cc1d93"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/services/serverUrl.js",
+      "sha256": "bf8673bd6b3c62231b5e0093c42224524d525c5fa2478dc39ed640689186535c"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/App.js",
+      "sha256": "5f0213fe7f2ed9b75c2f5639e375ae095a156263027cedae5168951ef12640ac"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/README.md",
+      "sha256": "8271b2a87e143912be62c28488f6e64c04321a45d3312f09496c9222cfb14e66"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/app.json",
+      "sha256": "7f23dd0f8c4c2ac17eb804676e0c28ff1758894e676fa646ba107f3c89ff6004"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/package-lock.json",
+      "sha256": "8d2c8c20d3afe3572063cb1bfaf2ec252cb2bc0acebd856c21866789483954b8"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/package.json",
+      "sha256": "cf7c37a4d08722a90497f29281df9ca164a5a123102c248e9dd9bc12c49a5917"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/assets/scandinavian-living-room.jpg",
+      "sha256": "35a8c3e7a184a08704ad72606935ca6f6ee5533905059d2ec7a13225d3ef272e"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/components/AnalyticsCard.js",
+      "sha256": "335f7c2fdd57cdf22dffa06169141bd35eebb2f489caffc8e7b120c112e96606"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/components/AnalyticsTab.js",
+      "sha256": "98e5032be33c6e101e5eabbda96cc30e4abbde0536796121024527f1c1d0204d"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/components/CircularGauge.js",
+      "sha256": "ba290622d44b8cf336345e4bb01c651d7611ba3cf9043453fc8d0d3ee9103e10"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/components/DeviceControlPanels.js",
+      "sha256": "1b01d88d7069b549a2309b65a9fa924bf692c5b782f74b21213f145074a8f36a"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/components/FireAlertModal.js",
+      "sha256": "73bb70879d1b6e31184633f2087193a7feb7eda54cb73236630181c9cbebde0f"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/components/HeaderBar.js",
+      "sha256": "db66f6d4aa89f5ef6293d1d7751d94365811ea22a9020bd4111c985f5b68ef17"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/components/LivingRoomCard.js",
+      "sha256": "89a0fcb425501970647d2251d050713781e7f3634a5120dfe8e11f609570b934"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/components/SensorOverviewGrid.js",
+      "sha256": "dfbf42454fc5f715f5157d1e1f8965f8947f0439e7823a8937fca5a598ce981b"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/components/SettingsTab.js",
+      "sha256": "5d8de98d0617496e643505f2bb3e9618e52dee6bdc4cfe8e38fcf4d8ed1aabec"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/components/SmartDeviceList.js",
+      "sha256": "fdda3f3457835823649f17205144ee4a00fc87455a5d2155158d0619aab676ec"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/services/mobileApi.js",
+      "sha256": "ad33702d922e59903fa0695aedff9a0ca5fb81dc4daa4780b9c2c5bfcdd060fe"
+    },
+    {
+      "worktree": "plan-mobile",
+      "path": "4-mobile-react-native/src/theme/tokens.js",
+      "sha256": "a9d0dd0dc7c18ed78eea0df3843a3fa5e26e867a1d11f975a01a40754e2c3d3f"
+    }
+  ]
+}

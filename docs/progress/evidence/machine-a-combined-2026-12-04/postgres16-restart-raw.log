@@ -1,0 +1,34 @@
+COMMAND: compose up -d --wait; guarded test DB retained from prior test
+ Network plan-deployment_default Creating 
+ Network plan-deployment_default Creating 
+ Network plan-deployment_default Created 
+ Network plan-deployment_default Created 
+ Container smarthome-plan-postgres-5433 Creating 
+ Container smarthome-plan-postgres-5433 Created 
+ Container smarthome-plan-postgres-5433 Starting 
+ Container smarthome-plan-postgres-5433 Started 
+ Container smarthome-plan-postgres-5433 Waiting 
+ Container smarthome-plan-postgres-5433 Healthy 
+UP_EXIT=0
+COMMAND: dotnet snapshot SmartHome.Postgres.Tests.dll --probe-write (dedicated test DB only)
+1
+PROBE_WRITE_EXIT=0
+COMMAND: docker compose restart postgres, then up -d --wait for health
+ Container smarthome-plan-postgres-5433 Restarting 
+ Container smarthome-plan-postgres-5433 Started 
+RESTART_EXIT=0
+ Container smarthome-plan-postgres-5433 Running 
+ Container smarthome-plan-postgres-5433 Waiting 
+ Container smarthome-plan-postgres-5433 Healthy 
+WAIT_EXIT=0
+COMMAND: dotnet snapshot SmartHome.Postgres.Tests.dll --probe-read in NEW process after DB container restart
+1
+PROBE_READ_EXIT=0
+COMMAND: compose down WITHOUT -v
+ Container smarthome-plan-postgres-5433 Stopping 
+ Container smarthome-plan-postgres-5433 Stopped 
+ Container smarthome-plan-postgres-5433 Removing 
+ Container smarthome-plan-postgres-5433 Removed 
+ Network plan-deployment_default Removing 
+ Network plan-deployment_default Removed 
+DOWN_EXIT=0

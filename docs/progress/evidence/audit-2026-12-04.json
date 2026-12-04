@@ -1,0 +1,80 @@
+{
+  "capturedAt": "2026-12-04T17:14:04.6264002+07:00",
+  "branch": "khoa-sky/gorgonian",
+  "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+  "remoteMaster": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d\trefs/heads/master",
+  "limits": "Read-only Git/source audit; no application tests rerun; no new agent/worktree.",
+  "worktrees": [
+    {
+      "status": [
+        " M 2-backend-csharp/SmartHome.Api/Data/Entities/EventLog.cs",
+        " M 2-backend-csharp/SmartHome.Api/Data/Entities/SensorReading.cs",
+        " M 2-backend-csharp/SmartHome.Api/Data/SmartHomeRepository.cs",
+        " M 2-backend-csharp/SmartHome.Api/Program.cs",
+        " M 2-backend-csharp/SmartHome.Api/SmartHome.Api.csproj",
+        " M 2-backend-csharp/SmartHome.Api/appsettings.json",
+        "?? 2-backend-csharp/SmartHome.Api/Data/Entities/RepositoryState.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Data/JsonSmartHomeStore.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Data/PostgresSmartHomeStore.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Data/SmartHomeDbContext.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Data/StorageRegistration.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Migrations/",
+        "?? 2-backend-csharp/SmartHome.Postgres.Tests/"
+      ],
+      "name": "plan-postgresql",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d"
+    },
+    {
+      "status": [
+        "?? 2-backend-csharp/SmartHome.Api.Tests/"
+      ],
+      "name": "plan-server",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d"
+    },
+    {
+      "status": [
+        "?? .env.example",
+        "?? compose.postgres.yml",
+        "?? docs/LOCAL_POSTGRESQL.md"
+      ],
+      "name": "plan-deployment",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d"
+    },
+    {
+      "status": [
+        " M 3-frontend-react/package.json",
+        " M 3-frontend-react/src/App.jsx",
+        " M 3-frontend-react/src/components/AnalyticsView.jsx",
+        " M 3-frontend-react/src/components/Header.jsx",
+        " M 3-frontend-react/src/services/apiClient.js",
+        " M 3-frontend-react/vite.config.js",
+        "?? 3-frontend-react/src/utils/",
+        "?? 3-frontend-react/tests/"
+      ],
+      "name": "plan-web",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d"
+    },
+    {
+      "status": [
+        " M 4-mobile-react-native/App.js",
+        " M 4-mobile-react-native/package.json",
+        " M 4-mobile-react-native/src/components/AnalyticsTab.js",
+        " M 4-mobile-react-native/src/components/HeaderBar.js",
+        " M 4-mobile-react-native/src/components/SettingsTab.js",
+        " M 4-mobile-react-native/src/services/mobileApi.js",
+        "?? 4-mobile-react-native/__tests__/",
+        "?? 4-mobile-react-native/src/services/eventDedup.js",
+        "?? 4-mobile-react-native/src/services/serverUrl.js"
+      ],
+      "name": "plan-mobile",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d"
+    },
+    {
+      "status": [
+        "?? docs/FIRMWARE_ACCEPTANCE_CHECKLIST.md"
+      ],
+      "name": "plan-firmware",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d"
+    }
+  ]
+}

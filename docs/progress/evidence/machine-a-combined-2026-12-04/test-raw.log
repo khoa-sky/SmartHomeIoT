@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  Restored C:\Users\khoaA\AppData\Local\Temp\smarthome-machine-a-validation-QCaqf4\2-backend-csharp\SmartHome.Api\SmartHome.Api.csproj (in 1.53 sec).
+  Restored C:\Users\khoaA\AppData\Local\Temp\smarthome-machine-a-validation-QCaqf4\2-backend-csharp\SmartHome.Api.Tests\SmartHome.Api.Tests.csproj (in 1.52 sec).
+  SmartHome.Api -> C:\Users\khoaA\AppData\Local\Temp\smarthome-machine-a-validation-QCaqf4\2-backend-csharp\SmartHome.Api\bin\Debug\net10.0\SmartHome.Api.dll
+  SmartHome.Api.Tests -> C:\Users\khoaA\AppData\Local\Temp\smarthome-machine-a-validation-QCaqf4\2-backend-csharp\SmartHome.Api.Tests\bin\Debug\net10.0\SmartHome.Api.Tests.dll
+Test run for C:\Users\khoaA\AppData\Local\Temp\smarthome-machine-a-validation-QCaqf4\2-backend-csharp\SmartHome.Api.Tests\bin\Debug\net10.0\SmartHome.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: C:\Users\khoaA\orca\workspaces\SmartHomeIoT\gorgonian\docs\progress\evidence\machine-a-combined-2026-12-04\combined.trx
+
+Passed!  - Failed:     0, Passed:    38, Skipped:     0, Total:    38, Duration: 3 s - SmartHome.Api.Tests.dll (net10.0)

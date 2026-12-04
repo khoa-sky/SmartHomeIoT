@@ -1,0 +1,147 @@
+{
+  "at": "2026-12-04T10:40:06.282Z",
+  "path": "C:\\Users\\khoaA\\AppData\\Local\\Temp\\smarthome-machine-a-validation-QCaqf4",
+  "scope": "Read-only source snapshot for combined compile/controller regression; no host or MQTT started",
+  "files": [
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Data/Entities/RepositoryState.cs",
+      "sha256": "4613d9826dda97b46b1c4ea0eb384c63cac7ea95565aa4d1fa653cbbe368f94a"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Data/JsonSmartHomeStore.cs",
+      "sha256": "987097b806820a7e52088b10a23cf70ada2eac7d2fc0566e947de24e458d3065"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Data/PostgresSmartHomeStore.cs",
+      "sha256": "62050f67cfc3d20084f7f31d270d4c2e42635bdacabd9015fb4a7d691890197b"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Data/SmartHomeDbContext.cs",
+      "sha256": "9ca65f1eca711a8dd1321f372d8af4d811929f218375c1020f108d9c28c09d44"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Data/StorageRegistration.cs",
+      "sha256": "8e3dc9767d2e07ca007ecb7596d1bf8dee420b9a079e1576d83a2106ead9f303"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Migrations/20261202161059_InitialPostgres.Designer.cs",
+      "sha256": "cf380c1442efaed560aeae2b2614ba8feb23eb37746aa3faa47910a666ec71a1"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Migrations/20261202161059_InitialPostgres.cs",
+      "sha256": "ab538d55db2a6717f57f548093bfa2126e71517bccef4a964cf39bfc81c67731"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Migrations/SmartHomeDbContextModelSnapshot.cs",
+      "sha256": "dbdfb5a7dd5ed20ecea3cbf95f6b93d3dbc264b3bd6b1290f81303c3d6fa9e00"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Controllers/AnalyticsController.cs",
+      "sha256": "2212f07c0de19b9d75c7d8c1c52c332e6c7cfdcd37e8decd11c353443e8d815b"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Controllers/DeviceController.cs",
+      "sha256": "c49096cefc5cdfaeaead6994c196bfbb95dc2670ac8f831a2c707b721f1e6caf"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/DTOs/SmartHomeDtos.cs",
+      "sha256": "524fe851d285f8ff6ab242f2b600c33742089acd2fb30d803958e7232c0876cf"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Data/Entities/EventLog.cs",
+      "sha256": "de0d3a9c47dc1bb6f1f70c10a99ef9786c2c3fbf32db41417e3153b5a01ed660"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Data/Entities/SensorReading.cs",
+      "sha256": "4e67cfb65ce8309f4af7c75b94ce9aabdfa218c37390c26db245b8d4ac7dad8d"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Data/SmartHomeRepository.cs",
+      "sha256": "3799e2175c3f91cc770f336c713d2da90270a0d251174a64e45a29e282595a19"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Hubs/SmartHomeHub.cs",
+      "sha256": "ee18e8a87f2aab96ffa06dc6c128531b85f0ce2b66595d483e784e3e1aa4a8c9"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Program.cs",
+      "sha256": "6bb8771cb352b5af31f50d1478c3c585fc79e8d452650cea280c8211a86cdd4f"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Properties/launchSettings.json",
+      "sha256": "2a7d4f1c8df8db53c5f00072728a0628cab328260ff690e72d3deb4de44f2b50"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/Services/MqttWorkerService.cs",
+      "sha256": "4816e2b2359b1413028256baf3f4f39520c1d2d53469b4d35d67475c8591eb4e"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/SmartHome.Api.csproj",
+      "sha256": "7fa05d2dbc795391b8888e217280e777a4d000c271dddbb9899d5672ba27fe1a"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Api/appsettings.json",
+      "sha256": "168d6b2f7125988681b8707a489778832bb311f7cd446f78152fdd7516fc52a0"
+    },
+    {
+      "worktree": "plan-server",
+      "path": "2-backend-csharp/SmartHome.Api.Tests/AnalyticsControllerTests.cs",
+      "sha256": "da5cc455ef4a6040b13be2f9341644b61f4c33a38ab4456b3cd48c2ef39a1df4"
+    },
+    {
+      "worktree": "plan-server",
+      "path": "2-backend-csharp/SmartHome.Api.Tests/DeviceControllerTests.cs",
+      "sha256": "8e24753276cd532ce75f20f5d59596687ce590df79bd8413386623c3f14b2512"
+    },
+    {
+      "worktree": "plan-server",
+      "path": "2-backend-csharp/SmartHome.Api.Tests/SmartHome.Api.Tests.csproj",
+      "sha256": "97e42a54444c50bd6414a14e57a83dfe0d7a92f3da183c34e6e214f0dd9fe9e7"
+    },
+    {
+      "worktree": "plan-server",
+      "path": "2-backend-csharp/SmartHome.Api.Tests/TestSupport.cs",
+      "sha256": "dd0af31160fb4206eed5454b16b6a75932675bd10e4361121ec6f67e1203f59e"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Postgres.Tests/Program.cs",
+      "sha256": "9d0004a2ed88fe144d278846dd4fdc36399624648eb4cf776ebad608fe4a13e6"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Postgres.Tests/README.md",
+      "sha256": "9eecf42f80c2bb4220d9f6f47db8cad268ff071ac5acc560d0dab13909a63f6c"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Postgres.Tests/RepositoryTests.cs",
+      "sha256": "91adb904f5a9f7b3abcb300fc75d3709c755f6e51621fda788fbd8b15102c608"
+    },
+    {
+      "worktree": "plan-postgresql",
+      "path": "2-backend-csharp/SmartHome.Postgres.Tests/SmartHome.Postgres.Tests.csproj",
+      "sha256": "6bd566ac3f9b13a2ba3089d2b2853b5f6a5b65322589f05ebf695afdb9217a53"
+    }
+  ]
+}
