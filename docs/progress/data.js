@@ -323,15 +323,26 @@
         scope: 'Chưa thực hiện; master giữ nguyên theo phạm vi bàn giao',
         evidence: [{ label: 'Base bàn giao và phân công', href: '../TEAM_WORKFLOW_AND_GIT_RULES.md' }],
         limits: 'Quyền hiện tại chỉ chốt nhánh tích hợp để team nhận việc; không tự merge master.'
+      }),
+    task('TRACK-004', 'Cấu hình Graphify cho agent trên nhánh tích hợp', 'Điều phối / Tài liệu', 'P1', 'done',
+      'Có skill dùng chung, cấu hình Antigravity, graph code-only và truy vấn được backend cùng hai sketch ESP32.', {
+        revision: 1, updated: today,
+        scope: 'Đã cấu hình và kiểm tra trên nhánh graphify-integration; chưa merge master',
+        branch: 'khoa-sky/graphify-integration (base team/integration-stage5 08af154)',
+        milestones: { code: true, testedBranch: true, integrated: false, accepted: false },
+        evidence: [{ label: 'Hướng dẫn', href: '../GRAPHIFY.md' }, { label: 'Kết quả tạo graph', href: 'evidence/graphify-2026-12-04.json' }, { label: 'Graph JSON', href: '../../graphify-out/graph.json' }],
+        testLevel: 'verified',
+        testResult: 'Graphify 0.9.126 quét 151 file mã, 1223 node và 2473 cạnh; explain MqttWorkerService trả về vị trí và quan hệ mã.',
+        limits: 'Graph code-only bỏ qua Markdown; cần tạo lại sau khi đổi nhánh hoặc sửa mã. Không thay thế kiểm thử ứng dụng.'
       })
   ];
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-04.10',
-    updatedAt: "2026-12-04T19:13:13+07:00",
+    revision: '2026-12-04.11',
+    updatedAt: "2026-12-04T23:20:00+07:00",
     today,
-    note: 'Nhánh khoa-sky/team-integration-20261204 đã hợp nhất và kiểm thử để bàn giao.16/33 task đạt,10/10 mốc ngày; thêm INT-003 cho review/merge master riêng. Cột Master của phần mới chưa tick,0 nghiệm thu thiết bị/toàn luồng.',
+    note: 'Đã cấu hình Graphify code-only trên nhánh công cụ từ team/integration-stage5.17/34 task đạt,11/11 mốc ngày04/12; master và nghiệm thu toàn luồng vẫn chưa đạt. Graph không thay kiểm thử.',
     components: [
       { name: '1. Firmware ESP32', code: 'Đã có 2 sketch', tests: 'Đã có checklist, chờ mạch', integrated: 'Đã có bản nền', accepted: 'Chờ test mạch thật' },
       { name: '2. Backend & DB', code: 'JSON (master) · PostgreSQL (nhánh)', tests: '12/12 DB và38/38 server đạt; có log/TRX', integrated: 'Bản PostgreSQL chưa gộp', accepted: 'Chờ chạy toàn luồng' },
@@ -362,8 +373,8 @@
       {
         date: '2026-12-04',
         title: 'Chốt các đầu ra riêng trước khi tích hợp',
-        note: 'Chốt thêm INT-001/INT-002/DOC-002 trên integration:10/10 mốc ngày. Giữ lịch sử6/6 đợt đầu; master và nghiệm thu toàn luồng chưa đạt.',
-        taskIds: ['INT-000', 'DB-002', 'OPS-001', 'API-005', 'WEB-001', 'MOB-001', 'DOC-004', 'INT-001', 'INT-002', 'DOC-002']
+        note: 'Giữ kết quả10/10 mốc tích hợp cũ; thêm TRACK-004 cho cấu hình Graphify. Master và nghiệm thu toàn luồng chưa đạt.',
+        taskIds: ['INT-000', 'DB-002', 'OPS-001', 'API-005', 'WEB-001', 'MOB-001', 'DOC-004', 'INT-001', 'INT-002', 'DOC-002', 'TRACK-004']
       }
     ],
     blockers: [
@@ -496,6 +507,14 @@
         taskIds: ['INT-001','INT-002','DOC-002'],
         snapshot: '16/33 task đạt,10/10 mốc ngày04/12. INT-001 được tách rõ tích hợp, INT-003 mới giữ bước merge master chưa làm. Không tick Master hoặc accepted cho phần mới;0 nghiệm thu toàn luồng. Source worktree và chữ test người dùng được giữ.',
         evidence: [{ label: 'Checks tích hợp', href: 'evidence/integration-2026-12-04/summary.json' }, { label: 'Commit nguồn', href: 'evidence/integration-2026-12-04/source-commits.json' }]
+      },
+      {
+        at: '2026-12-04T23:20:00+07:00',
+        title: 'Cài Graphify và tạo graph mã nguồn dùng chung cho agent',
+        result: 'Cài Graphify0.9.126; cấu hình skill dùng chung, quy tắc Antigravity và ánh xạ firmware .ino sang C++. Tạo graph code-only từ Stage5 08af154; 151 file,1223 node,2473 cạnh; truy vấn MqttWorkerService trả đúng nguồn/quan hệ.',
+        taskIds: ['TRACK-004'],
+        snapshot: '17/34 task nguồn đạt,11/11 mốc ngày04/12 theo dữ liệu tracker nhánh công cụ. Graph không chứng minh runtime; master và nghiệm thu toàn luồng chưa đạt.',
+        evidence: [{ label: 'Hướng dẫn', href: '../GRAPHIFY.md' }, { label: 'Kết quả', href: 'evidence/graphify-2026-12-04.json' }]
       }
     ]
   };

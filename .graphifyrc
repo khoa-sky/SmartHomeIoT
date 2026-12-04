@@ -1,0 +1,2 @@
+# ESP32 Arduino sketches are C++ and belong in the code graph.
+language.ino=cpp

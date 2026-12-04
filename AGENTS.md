@@ -40,3 +40,9 @@ Trước khi sửa bất kỳ file nào hoặc chạy lệnh `git commit`, AI Ag
 - Minh chứng cần lệnh, môi trường, phiên bản/fingerprint, kết quả và giới hạn. Báo cáo chưa tái kiểm chứng ghi rõ `reported`, không tick mốc test/nghiệm thu.
 - Tick cá nhân trên trình duyệt không phải dữ liệu tiến độ chính thức. Giữ lịch sử ngày và kết quả tại thời điểm báo cáo trong nhật ký.
 - Người điều phối chịu trách nhiệm bảng chung; không sửa checkout hoặc thay đổi dở của agent khác. Việc cập nhật tài liệu không tự cấp quyền sửa nghiệp vụ, merge hoặc deploy.
+
+## 4. DÙNG GRAPHIFY CHO CÂU HỎI VỀ MÃ NGUỒN
+
+- Xem [hướng dẫn Graphify](docs/GRAPHIFY.md). Graph chia sẻ ở `graphify-out/graph.json` là ảnh chụp mã của nhánh được ghi trong hướng dẫn; đổi nhánh hoặc sửa mã thì tạo lại graph trong checkout của mình.
+- Với câu hỏi về quan hệ giữa các thành phần, hỏi `graphify query "..." --budget 400` hoặc `graphify explain "..."` trước khi đọc rộng nhiều file. Kiểm tra lại kết luận quan trọng bằng mã và `docs/MQTT_API_CONTRACT.md`.
+- Graph được tạo bằng `--code-only` và `--no-label`, không gọi mô hình cho bước lập chỉ mục. Truy vấn của agent vẫn dùng token để đọc kết quả; không coi Graphify là bằng chứng kiểm thử hoặc nghiệm thu.

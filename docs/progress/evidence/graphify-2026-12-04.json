@@ -1,0 +1,22 @@
+{
+  "updatedAt": "2026-12-04T23:20:00+07:00",
+  "sourceBranch": "team/integration-stage5",
+  "sourceCommit": "08af154f566028220c23fc82b2b7cf4f7686f8a0",
+  "tool": "graphifyy 0.9.126",
+  "commands": [
+    "graphify extract . --code-only",
+    "graphify cluster-only . --no-label",
+    "graphify explain MqttWorkerService"
+  ],
+  "result": {
+    "codeFiles": 151,
+    "nodes": 1223,
+    "edges": 2473,
+    "firmwareSketches": [
+      "1-firmware-esp32/SmartHome_ESP32_WiFi_MQTT/SmartHome_ESP32_WiFi_MQTT.ino",
+      "1-firmware-esp32/SmartHome_ESP32_Offline/SmartHome_ESP32_Offline.ino"
+    ],
+    "query": "MqttWorkerService resolved to 2-backend-csharp/SmartHome.Api/Services/MqttWorkerService.cs:L15 and linked to SmartHomeRepository, DeviceController and telemetry methods"
+  },
+  "limits": "Code-only graph excludes Markdown and media. Graph is a source snapshot, not a runtime test or acceptance result. Rebuild after checkout changes."
+}
