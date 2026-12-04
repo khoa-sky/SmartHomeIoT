@@ -1,262 +1,85 @@
-# 📘 TÀI LIỆU ĐẶC TẢ CHỨC NĂNG & LUỒNG HỆ THỐNG: WEB / MOBILE ĐIỀU KHIỂN TỪ XA & DASHBOARD QUẢN LÝ SMART HOME – SMART GARDEN
+# Đặc tả hệ thống Smart Home & Garden IoT
 
-> [!IMPORTANT]
-> Tài liệu này dùng làm **bản thiết kế chuẩn (Blueprint)** cho cả nhóm phát triển dự án **Ngôi nhà & Khu vườn Thông minh (Vietduino ESP32 + C# ASP.NET Core + React & Tailwind CSS)**. Toàn bộ thành viên (Nhúng ESP32, Backend C#, Frontend React) dựa vào tài liệu này để nắm rõ hệ thống có những màn hình nào, gồm những nút bấm/biểu đồ gì và dữ liệu chạy qua lại như thế nào.
+Tài liệu này mô tả kiến trúc, phạm vi và tiêu chí nghiệm thu; không phải báo cáo chức năng đã chạy đạt. Hiện trạng/bằng chứng nằm ở [tracker](progress/index.html) và [báo cáo ngày](progress/DAY_RESULT_2026-12-04.md). [Hợp đồng MQTT/API](MQTT_API_CONTRACT.md) là nguồn tên trường, lệnh và endpoint; [quy trình nhóm](TEAM_WORKFLOW_AND_GIT_RULES.md) là nguồn phân công duy nhất.
 
----
+## 1. Kiến trúc và nơi lưu dữ liệu
 
-## 1. TỔNG QUAN MỤC TIÊU CỦA PHẦN MỀM WEB / MOBILE
-
-Hệ thống phần mềm được xây dựng dưới dạng **Responsive Web Application (chuẩn Desktop & Mobile Web App)** kết nối thời gian thực với bo mạch **Vietduino ESP32** để giải quyết 2 bài toán cốt lõi:
-
-1. **Phân hệ 1 — Điều khiển & Giám sát Thời gian thực (`Live Remote Control` - Tối ưu cho cả Điện thoại & Laptop):**
-   * Giúp chủ nhà xem tức thời mọi thông số cảm biến trong nhà và ngoài vườn (độ trễ `< 100ms`).
-   * Điều khiển bật/tắt thiết bị từ xa với cơ chế **Đồng bộ 2 chiều (`2-Way Sync`)**: Bấm nút vật lý trên mạch thì giao diện Web/Mobile nhảy theo; bấm nút trên Web/Mobile thì thiết bị trên mạch thực thi ngay.
-2. **Phân hệ 2 — Dashboard Quản lý, Thống kê & Báo cáo (`Analytics & Management Dashboard` - Tối ưu cho màn hình quản lý):**
-   * Tổng hợp dữ liệu lịch sử thành các chỉ số thống kê (`Max`, `Min`, `Trung bình`, số lần hoạt động).
-   * Biểu diễn sự biến thiên môi trường qua biểu đồ trực quan, lưu vết toàn bộ lịch sử sự kiện (`Audit Logs`) và xuất báo cáo ra file **Excel (`.CSV`)**.
-
----
-
-## 2. SƠ ĐỒ KIẾN TRÚC & 4 LUỒNG DỮ LIỆU CỐT LÕI (SYSTEM DATA FLOWS)
-
-### 2.1. Sơ đồ Kiến trúc Tổng thể Toàn Hệ thống
+- ESP32 xử lý cảm biến, nút bấm và cơ cấu chấp hành tại chỗ, duy trì tự động khi mất mạng.
+- ESP32 ↔ MQTT broker ↔ backend C#; Web React và Mobile React Native/Expo ↔ backend qua REST/SignalR. Mobile là app native Expo, Web là ứng dụng trình duyệt.
+- Broker mẫu hiện tại: `broker.emqx.io:1883`; telemetry `smarthome/khoa2026/telemetry`, command `smarthome/khoa2026/command`. Đây là cấu hình phát triển, chưa nghiệm thu bảo mật triển khai Internet.
+- Backend bản nền dùng MQTT worker tự triển khai qua TCP, không mặc định đã dùng MQTTnet. Cổng backend5000, SignalR `/hubs/smarthome`. Hub broadcast dữ liệu; lệnh điều khiển đi qua REST `POST /api/device/command`.
+- Master còn lưu JSON/in-memory. PostgreSQL ở nhánh `khoa-sky/plan-postgresql`, có migration/storage/DI và tests; Compose local ở `plan-deployment` dùng5433/DB smarthome. Chưa tích hợp master. PostgreSQL nhằm lưu readings, event logs, counters và trạng thái mới nhất; không giữ trạng thái ESP32 online từ lần chạy trước như bằng chứng mạch đang kết nối.
+- Không yêu cầu ESP32 và backend cùng Wi-Fi nếu đều truy cập được broker. Client phải truy cập được URL backend; dùng khác mạng cần môi trường HTTPS/WebSocket, auth và bảo mật MQTT hoàn tất theo backlog.
 
 ```mermaid
 flowchart LR
-    subgraph HW["1. TẦNG PHẦN CỨNG (VIETDUINO ESP32)"]
-        S["6 Cảm biến:\n- DHT20 (Nhiệt/Ẩm)\n- LM393 (Độ ẩm đất)\n- MKE-S04 (Lửa)\n- PIR HC-SR501 (Người)\n- HS0217V (Mưa)\n- Nút bấm vật lý (IO25)"]
-        A["5 Thiết bị chấp hành:\n- Đèn Trắng (IO32)\n- Cụm 2 Đèn Đỏ (IO14)\n- Còi Buzzer (IO19)\n- Relay Máy bơm (IO26)\n- Servo Giàn phơi (IO33)"]
-        LCD["Màn hình tại chỗ:\nLCD1602 I2C (0x27)"]
-    end
-
-    subgraph BROKER["2. TẦNG TRUYỀN THÔNG IOT"]
-        MQTT(("MQTT Broker\n(Cổng 1883)\nKèm công cụ giám sát\nMQTTX"))
-    end
-
-    subgraph BE["3. TẦNG BACKEND (C# ASP.NET CORE)"]
-        WORKER["MqttWorkerService\n(Nhận/Gửi gói tin MQTT)"]
-        API["REST API Controllers\n(Điều khiển, Thống kê, Xuất CSV)"]
-        HUB["SmartHomeHub\n(SignalR Real-time)"]
-        DB[("Database\n(SQLite / SQL Server)\n- SensorReadings\n- EventLogs")]
-    end
-
-    subgraph FE["4. TẦNG GIAO DIỆN (REACT + TAILWIND)"]
-        MOB["Giao diện Mobile\n(Quét QR điều khiển từ xa)"]
-        WEB["Giao diện Desktop\n(Điều khiển & Dashboard Thống kê)"]
-    end
-
-    S --> HW
-    HW --> A
-    HW --> LCD
-    HW <== "Wi-Fi (JSON qua MQTT)" ==> MQTT
-    MQTT <== "MQTTnet" ==> WORKER
-    WORKER --> DB
-    WORKER --> HUB
-    API <--> DB
-    API --> WORKER
-    HUB <== "WebSocket (SignalR)" ==> MOB
-    HUB <== "WebSocket (SignalR)" ==> WEB
-    MOB -- "HTTP POST / SignalR" --> API
-    WEB -- "HTTP POST / SignalR" --> API
+    ESP[ESP32: cảm biến và điều khiển] <-->|MQTT| MQ[Broker]
+    MQ <-->|MQTT| BE[Backend C#]
+    BE --> DB[(JSON bản nền / PostgreSQL nhánh)]
+    WEB[Web React] -->|REST đọc và gửi lệnh| BE
+    MOB[Mobile Expo] -->|REST đọc và gửi lệnh| BE
+    BE -->|SignalR| WEB
+    BE -->|SignalR| MOB
 ```
 
----
+## 2. Các luồng chính
 
-### 2.2. Chi tiết 4 Luồng Hoạt Động (Sequence Flows)
+1. **Telemetry:** ESP32 gửi15trường theo hợp đồng mỗi1giây hoặc khi thay đổi trạng thái. Backend nhận/chuẩn hóa, cập nhật latest state, phát ReceiveTelemetry; khi trạng thái đổi thì ghi log/counters và phát NewEventLog/ReceiveSummary theo logic worker. Lưu mẫu đọc khác với tần suất broadcast: bản nền lưu khi giá trị đổi hoặc qua5giây.
+2. **Điều khiển:** Web/Mobile POST cmd/value; backend kiểm tra5nhóm lệnh và publish MQTT. Phản hồi success/brokerDelivered/optimistic state không thay thế xác nhận mạch đã thực thi; cần telemetry và log tương ứng.
+3. **Thao tác tại mạch:** nút/cảm biến xử lý local trước, telemetry đưa trạng thái lên backend rồi SignalR đồng bộ các client. Mất Wi-Fi vẫn phải giữ tự động tại ESP32.
+4. **Báo cháy:** ESP32 xử lý còi/đèn và ngắt bơm theo firmware; fireAlert truyền lên backend và client hiển thị cảnh báo. Rung/âm thanh trên client phải được thử trên môi trường thật; có mã chưa phải đạt nghiệm thu.
+5. **Lịch sử/thống kê:** client gọi summary/history/logs/export-csv; mỗi client dùng một base URL cho REST, SignalR và CSV. Reconnect/snapshot/live events không được nhân đôi nhật ký.
+6. **Mất kết nối:** backend bản nền đánh dấu ESP32 offline khi quá6giây không có gói. Client cần phân biệt backend không truy cập được với ESP32 offline; reconnect không nhân listener/timer. Chưa đo latency/FPS trên mạch và điện thoại thật.
 
-#### 🔹 Luồng 1: Luồng Giám sát Cảm biến Thời gian thực (`Telemetry Flow` — Mỗi 1 giây/lần)
-1. **Tại ESP32:** Cứ mỗi `1000ms`, ESP32 gom toàn bộ thông số hiện tại (Nhiệt độ, Độ ẩm khí, Độ ẩm đất, Giá trị lửa, Trạng thái PIR, Mưa, Đèn trắng, Đèn đỏ, Máy bơm, Góc Servo) đóng gói thành 1 chuỗi `JSON` và `Publish` lên Topic `smarthome/telemetry`.
-2. **Tại Backend C#:** `MqttWorkerService` nhận gói tin `JSON`:
-   * Đẩy ngay lập tức gói tin đó qua **`SignalR Hub`** xuống tất cả trình duyệt Laptop và Điện thoại đang mở (độ trễ `< 20ms`).
-   * Kiểm tra xem có sự thay đổi trạng thái nào không (ví dụ: Đèn vừa chuyển từ `OFF` sang `ON`, hoặc Mưa vừa chuyển từ `Kho` sang `CO_MUA`) $\rightarrow$ Nếu có, tự động ghi 1 dòng vào bảng **`EventLogs`**.
-   * Định kỳ (mỗi `5–10 giây` hoặc khi thông số biến động), lưu 1 bản ghi vào bảng **`SensorReadings`** để vẽ biểu đồ lịch sử.
-3. **Tại Giao diện React:** Nhận sự kiện SignalR `ReceiveTelemetry`, tự động cập nhật con số trên các thẻ cảm biến, đổi màu công tắc và vẽ thêm điểm mới vào biểu đồ thời gian thực mà không cần tải lại trang.
+## 3. Yêu cầu chức năng và tiêu chí nghiệm thu
 
-```mermaid
-sequenceDiagram
-    participant ESP as Vietduino ESP32
-    participant MQ as MQTT Broker (1883)
-    participant CS as Backend C# (.NET)
-    participant DB as Database (SQLite/SQL)
-    participant UI as React UI (Web & Mobile)
+Các ID FR dưới đây được giữ từ tài liệu yêu cầu cũ để không mất phạm vi khi gom tài liệu. Đây là **mục tiêu cần kiểm chứng**, không kế thừa checkbox hoặc tỷ lệ hoàn thành cũ.
 
-    loop Mỗi 1 giây (Non-blocking)
-        ESP->>MQ: Publish JSON -> Topic "smarthome/telemetry"
-        MQ->>CS: MqttWorkerService nhận gói tin JSON
-        CS->>UI: SignalR Broadcast ("ReceiveTelemetry", data)
-        UI->>UI: Cập nhật số liệu, màu sắc công tắc & vẽ điểm biểu đồ
-        alt Có thay đổi trạng thái (Bật đèn / Mưa / Bơm / Cháy)
-            CS->>DB: Ghi nhật ký vào bảng EventLogs
-            CS->>UI: SignalR Broadcast ("NewEventLog", logItem)
-        end
-        opt Định kỳ lưu mẫu biểu đồ
-            CS->>DB: Lưu thông số vào bảng SensorReadings
-        end
-    end
-```
+### FR-01 — Nhóm FR-01: Yêu cầu Chức năng tại Bo mạch Phần cứng (`ESP32 Embedded Firmware`)
+
+| Mã YC | Tên Chức năng | Mô tả Chi tiết Yêu cầu Kỹ thuật | Tiêu chí Nghiệm thu (Pass/Fail) |
+| :-: | :--- | :--- | :--- |
+| **FR-01.1** | **Giám sát môi trường & Hiển thị LCD tại chỗ** | Đọc nhiệt độ (`°C`), độ ẩm khí (`%`) từ `DHT20` mỗi `1.5s` và độ ẩm đất (`%`) mỗi `0.5s`. Hiển thị trực tiếp lên màn hình `LCD1602` dòng 1 (`T:..C Am:..%`) và dòng 2 (`Dat:..% TT`). | Màn hình LCD hiển thị rõ nét, không bị rác chữ hay treo khi máy bơm đóng/ngắt. |
+| **FR-01.2** | **Báo cháy khẩn cấp đa kênh tại mạch** | Khi cảm biến lửa `IO34 < 15` liên tục trong `1.0s`: Kích hoạt Còi `IO19` kêu ngắt quãng nhanh, Cụm 2 Đèn Đỏ `IO14` chớp đồng bộ theo còi, LCD hiện `"!! CANH BAO !! / PHAT HIEN LUA!"`, ngắt máy bơm ngay nếu đang bơm. | Ban ngày không báo giả; khi dí bật lửa/đèn sát cảm biến 1 giây thì hú còi + chớp 2 đèn đỏ ngay lập tức. |
+| **FR-01.3** | **Chiếu sáng thông minh & Nút bấm 2 chế độ** | - Khi `!khoaPIR`: Có người đi qua (`PIR:CO`) -> Đèn Trắng `IO32` tự bật sáng và giữ sáng luôn.<br>- **Bấm nhả ngắn nút `IO25` (`< 1.2s`):** Bật/Tắt Đèn Trắng (khi tắt sẽ khóa tạm PIR 5 giây).<br>- **Ấn đè giữ nút `IO25` (`>= 1.2s`):** Đảo chế độ `khoaPIR` (Khóa PIR: tắt đèn + kêu 1 tiếng Bíp dài `300ms`; Mở lại PIR: kêu 2 tiếng Bíp ngắn). | Quơ tay đèn tự sáng giữ nguyên; bấm nhả tắt đèn; đè giữ 1.2s nghe tiếng Bíp rõ ràng và LCD đổi sang `PIR:OFF`. |
+| **FR-01.4** | **Giàn phơi tự động theo mưa chống giật** | - Khi cảm biến mưa `IO23 == LOW` liên tục `3 lần đọc (0.6s)` -> Xác nhận mưa, quay Servo `IO33` về `165°` (Thu đồ).<br>- Khi khô ráo liên tục `2.0s` -> Quay Servo ra `15°` (Phơi đồ).<br>- Sau khi quay `0.6s` phải ngắt xung giữ PWM (`ledcWrite(0)`). | Đụng nhẹ vào dây Servo không quay nhầm; nhỏ nước lên tấm kẽm 0.6s Servo thu đồ êm, không kêu rè rè. |
+| **FR-01.5** | **Tưới cây tự động theo đợt & Bảo vệ bơm** | - Khi đất khô `< 30%` trong 3 lần đo liên tiếp -> Bật Relay Bơm `IO26` trong `2.5s` + Chớp 2 Đèn Đỏ `IO14` mỗi `0.25s`, sau đó nghỉ `12s` chờ nước ngấm.<br>- Nếu tưới đủ `5 đợt` mà đất chưa lên `>= 40%` -> Tự động khóa bơm (`khoaBom = true`, LCD hiện `LOI:DAT`). | Máy bơm chạy đúng 2.5s rồi nghỉ 12s; chớp 2 đèn đỏ khi bơm; tự khóa sau 5 lần nếu rút cảm biến đất ra ngoài. |
+| **FR-01.6** | **Kết nối Wi-Fi / MQTT Không chặn (`Offline-First`)** | Kết nối Wi-Fi và MQTT Broker ở chế độ chạy ngầm. Gửi gói tin JSON `telemetry` mỗi `1s` (hoặc ngay khi có sự kiện đổi trạng thái) và nhận lệnh tại `command`. | Khi tắt Wi-Fi hoặc mất mạng, nút bấm vật lý và mọi cảm biến trên mạch vẫn phản hồi tức thì 100%, không bị đơ. |
 
 ---
 
-#### 🔹 Luồng 2: Luồng Điều khiển Thiết bị Từ xa (`Remote Control Flow` — Từ Điện thoại / Laptop xuống Mạch)
-1. **Tại Giao diện React:** Người dùng chạm vào một công tắc trên Điện thoại hoặc Laptop (ví dụ: Bấm nút **"Bật Đèn Phòng Khách"** hoặc **"Khóa cảm biến PIR"**).
-2. **Tại Backend C#:** Nhận lệnh qua API `POST /api/device/command` (hoặc qua SignalR Hub):
-   * Ghi nhận vào bảng `EventLogs` (ví dụ: `"[ĐIỀU KHIỂN TỪ XA] Người dùng bật Đèn Trắng từ Web/Mobile"`).
-   * Phát lệnh `JSON` xuống Topic MQTT `smarthome/command` (ví dụ: `{"cmd": "LIGHT", "value": "ON"}`).
-3. **Tại ESP32:** Hàm `mqttCallback()` trên ESP32 bắt được gói tin tức thời:
-   * Gọi trực tiếp hàm phần cứng tương ứng (`datTrangThaiDen(true)` hoặc `datCheDoKhoaPIR(true)` làm còi kêu Bíp).
-   * Ngay lập tức gửi gói tin `smarthome/telemetry` mới nhất lên Server để xác nhận thiết bị thật đã đổi trạng thái thành công.
+### FR-02 — Nhóm FR-02: Yêu cầu Chức năng Giao diện Điều khiển Từ xa (`Web & Mobile Remote Control`)
 
-```mermaid
-sequenceDiagram
-    participant User as Người dùng (Điện thoại / Web)
-    participant UI as React Frontend
-    participant CS as Backend C# (.NET)
-    participant MQ as MQTT Broker
-    participant ESP as Vietduino ESP32 (Phần cứng)
-
-    User->>UI: Chạm nút "Khóa cảm biến PIR (Chế độ Đi ngủ)"
-    UI->>CS: POST /api/device/command {"cmd": "PIR_LOCK", "value": "LOCK"}
-    CS->>MQ: Publish -> Topic "smarthome/command"
-    MQ->>ESP: Nhận lệnh trong mqttCallback()
-    ESP->>ESP: Gọi datCheDoKhoaPIR(true) -> Tắt đèn + Còi kêu BÍP DÀI 300ms + LCD hiện PIR:OFF
-    ESP->>MQ: Publish trạng thái mới ngay lập tức ("pirLocked": true)
-    MQ->>CS: Nhận trạng thái xác nhận
-    CS->>UI: SignalR cập nhật UI sang trạng thái "ĐÃ KHÓA PIR" trên mọi thiết bị
-```
+| Mã YC | Tên Chức năng | Mô tả Chi tiết Yêu cầu Kỹ thuật | Tiêu chí Nghiệm thu (Pass/Fail) |
+| :-: | :--- | :--- | :--- |
+| **FR-02.1** | **Hiển thị Trạng thái Kết nối Mạch (`Online/Offline`)** | Hiển thị huy hiệu `ESP32 ONLINE` (Xanh) khi nhận được gói tin MQTT đều đặn, và tự chuyển sang `CHỜ DỮ LIỆU / OFFLINE` (Cam/Đỏ) nếu quá 6 giây mạch không phản hồi. | Rút nguồn ESP32 sau 6s Web báo Offline; cắm nguồn lại Web tự báo Online màu xanh. |
+| **FR-02.2** | **Giám sát 4 Thẻ Cảm biến Thời gian thực** | Hiển thị trực tiếp Nhiệt độ (`°C`), Độ ẩm không khí (`%`), Độ ẩm đất (`%` kèm thanh tiến trình màu) và Trạng thái Lửa / Thời tiết mưa qua `SignalR`. | Nhiệt độ, độ ẩm, đất, mưa trên Web khớp 100% với màn hình LCD1602 và Serial Monitor. |
+| **FR-02.3** | **Điều khiển Đèn Trắng & Khóa/Mở PIR 2 Chiều** | - Có nút `Bật Đèn Trắng` / `Tắt Đèn Trắng` từ xa.<br>- Có nút `Khóa PIR (Chế độ Đi ngủ)` / `Mở Lại PIR` từ xa.<br>- Đồng bộ 2 chiều: Bấm nút vật lý `IO25` trên mạch thì trạng thái trên Web/Mobile tự nhảy theo ngay lập tức. | Bấm Khóa PIR trên Web/Điện thoại -> Còi trên mạch kêu Bíp dài và LCD hiện `PIR:OFF`. Bấm nút trên mạch -> Web tự đổi màu nút. |
+| **FR-02.4** | **Điều khiển Giàn phơi Servo 3 Chế độ** | Cung cấp 3 nút chế độ: `Tự Động Theo Mưa (AUTO)`, `Cưỡng Bức Đưa Đồ Ra (15°)`, `Cưỡng Bức Thu Đồ Vào (165°)`. Hiển thị góc hiện tại của Servo trên giao diện. | Bấm `Thu Đồ Vào (165°)` trên Web -> Servo trên mạch quay ngay về 165°; bấm `Tự Động` -> Servo quay lại theo cảm biến mưa. |
+| **FR-02.5** | **Điều khiển Máy bơm & Mở khóa Lỗi từ xa** | Cung cấp 3 nút: `Tưới Ngay (2.5s)`, `Dừng Bơm`, và `Mở Khóa Bơm` (để reset trạng thái `khoaBom` từ xa sau khi châm thêm nước). Hiển thị số đợt tưới hiện tại (`0/5`). | Bấm `Tưới Ngay` trên Web -> Máy bơm trên mạch chạy 2.5s và 2 Đèn Đỏ chớp nháy. |
+| **FR-02.6** | **Cảnh báo Cháy Khẩn cấp & Test Báo động từ xa** | - Khi `fireAlert == true`: Tự động bung hộp thoại Đỏ chớp nháy toàn màn hình trên Web & Điện thoại.<br>- Có nút `Test Còi & 2 Đèn Đỏ (2s)` để kiểm tra hệ thống báo động từ xa. | Khi đốt lửa gần cảm biến -> Màn hình Web đỏ rực cảnh báo ngay. Khi bấm nút `Test Còi & 2 Đèn Đỏ` -> Mạch kêu bíp và chớp đèn đỏ 2 giây. |
 
 ---
 
-#### 🔹 Luồng 3: Luồng Đồng bộ 2 Chiều khi Tác động Vật lý tại Mạch (`Physical-to-Web Sync`)
-* **Tình huống:** Người dùng không cầm điện thoại mà dùng tay **bấm trực tiếp vào Nút bấm vật lý 4 chân (`IO25`)** trên Breadboard (bấm nhả ngắn để Bật/Tắt đèn, hoặc đè giữ 1.2 giây để Khóa/Mở PIR), hoặc **đi ngang qua cảm biến PIR (`IO27`)** làm đèn tự sáng.
-* **Luồng xử lý:**
-  1. ESP32 xử lý bật/tắt đèn và phát tiếng còi Bíp ngay tại mạch (độ trễ `0ms`).
-  2. Gói tin `telemetry` tiếp theo gửi trạng thái mới (`"lightOn": false` hoặc `"pirLocked": true`) lên Backend C#.
-  3. Giao diện React trên Điện thoại và Laptop **tự động gạt nút công tắc trên màn hình theo đúng trạng thái ngoài đời thật** và hiển thị thông báo Toast: *"Nút vật lý tại mạch vừa tắt Đèn Trắng"*.
+### FR-03 — Nhóm FR-03: Yêu cầu Chức năng Dashboard Quản lý & Thống kê (`Analytics Dashboard`)
+
+| Mã YC | Tên Chức năng | Mô tả Chi tiết Yêu cầu Kỹ thuật | Tiêu chí Nghiệm thu (Pass/Fail) |
+| :-: | :--- | :--- | :--- |
+| **FR-03.1** | **Thẻ Thống kê Tổng hợp (`KPI Summary Cards`)** | Tính toán và hiển thị: Nhiệt độ `Cao nhất (Max) / Thấp nhất (Min) / Trung bình (Avg)`, Độ ẩm khí & đất trung bình, Tổng số đợt máy bơm đã tưới, Lượng nước ước tính (`ml`), Số lần phát hiện người (`PIR`), Số lần mưa, Số lần báo cháy. | Các con số thống kê tự động tăng lên chính xác mỗi khi có sự kiện phát sinh. |
+| **FR-03.2** | **Biểu đồ Biến thiên Môi trường Thời gian thực** | Vẽ biểu đồ trực quan so sánh sự biến thiên của Nhiệt độ (`°C`), Độ ẩm không khí (`%`) và Độ ẩm đất (`%`) qua các mốc thời gian gần nhất. | Biểu đồ tự động cập nhật thêm cột/điểm mới khi dữ liệu từ mạch gửi về mà không cần tải lại trang. |
+| **FR-03.3** | **Bảng Nhật ký Hoạt động (`System Audit Logs`) & Bộ lọc** | Tự động ghi lại thời gian, phân loại (`[BAO_CHAY]`, `[TUOI_CAY]`, `[GIAN_PHOI]`, `[PIR]`, `[DIEU_KHIEN]`), nguồn kích hoạt và nội dung chi tiết. Có thanh nút lọc nhanh theo từng loại sự kiện. | Mọi thao tác bấm nút trên Web hoặc cảm biến kích hoạt trên mạch đều xuất hiện thành dòng lịch sử mới trên đầu bảng. |
+| **FR-03.4** | **Xuất Báo cáo Thống kê ra File Excel (`.CSV`)** | Cung cấp nút `Xuất Báo Cáo Excel (.CSV)` tải về file tổng hợp toàn bộ Nhật ký sự kiện và Lịch sử đo đạc cảm biến (định dạng `UTF-8 with BOM`). | Tải file `.csv` về mở bằng Microsoft Excel hiển thị rõ ràng, không bị lỗi font chữ tiếng Việt có dấu. |
 
 ---
 
-#### 🔹 Luồng 4: Luồng Cảnh báo Cháy Khẩn cấp Đa kênh (`Emergency Fire Alert Flow`)
-* **Tình huống:** Cảm biến lửa `MKE-S04` (`IO34`) phát hiện ngọn lửa (`giaTriLua < 15` liên tục trong `1 giây`).
-* **Luồng xử lý đồng thời tại Mạch & trên Web/Mobile:**
-  1. **Tại Mạch:** Còi `IO19` hú liên hồi, Cụm 2 Đèn Đỏ `IO14` chớp nháy theo nhịp còi, Màn hình `LCD1602` hiện `"!! CANH BAO !! / PHAT HIEN LUA!"`, Máy bơm (nếu đang chạy) tự động ngắt để dồn nguồn.
-  2. **Trên Web & Điện thoại:** Ngay khi nhận `"fireAlert": true`:
-     * Toàn bộ giao diện bật **Hộp thoại Cảnh Báo Khẩn Cấp Màu Đỏ Nhấp Nháy (`Emergency Modal`)** đè lên màn hình.
-     * Phát âm thanh còi báo động trực tiếp trên loa Điện thoại / Laptop.
-     * Ghi sự kiện mức **`[KHẨN CẤP - CRITICAL]`** màu đỏ vào đầu bảng Nhật ký.
 
----
+## 4. Yêu cầu vận hành và kiểm chứng
 
-## 3. ĐẶC TẢ CHI TIẾT PHÂN HỆ 1: GIAO DIỆN ĐIỀU KHIỂN & GIÁM SÁT (`WEB / MOBILE CONTROL`)
+- Mục tiêu độ trễ điều khiển dưới200ms khi môi trường mạng/broker ổn định được giữ từ yêu cầu cũ; chưa đo, cần ghi điều kiện và số liệu thực. Không tuyên bố0ms hay realtime tuyệt đối.
+- ESP32 tiếp tục tự động khi mất Wi-Fi/MQTT; không chặn vòng xử lý khi chờ reconnect.
+- Web hiển thị được trên màn hình laptop/điện thoại; Mobile cần đo trên thiết bị. Unit test/bundle không chứng minh UX hoặc FPS.
+- Cài đặt theo README, phiên bản project và lockfile. Bản PostgreSQL cần DB, migration và biến môi trường; dotnet không tự đọc .env. Tài liệu zero-config JSON cũ không áp dụng cho PostgreSQL.
+- Chỉ nghiệm thu dữ liệu bền vững khi đã kiểm tra restart, sao lưu/khôi phục và nhất quán ID/counters.
+- HTTPS/WebSocket, bảo vệ API/MQTT, cấu hình URL, bản cài và hướng dẫn bàn giao nằm trong backlog tracker; chưa mở thêm UI/OTA/push notification ngoài phạm vi đã giao.
 
-Giao diện được chia thành các khối rõ ràng, khi mở trên **Laptop** sẽ xếp dạng lưới 2–3 cột; khi mở trên **Điện thoại** sẽ tự động xếp dọc 1 cột như ứng dụng di động thực thụ:
-
-### 3.1. Thanh Trạng Thái Đầu Trang (`Top Navigation & Connection Bar`)
-* **Logo & Tên hệ thống:** `SMART HOME & GARDEN - VIETDUINO ESP32`.
-* **Chuyển đổi 2 Tab chính:** `[🎛️ Điều Khiển & Giám Sát]` và `[📊 Dashboard Thống Kê & Nhật Ký]`.
-* **Huy hiệu Trạng thái Kết nối Mạch (`Connection Badge`):**
-  * 🟢 **`ESP32 TRỰC TUYẾN (ONLINE)`**: Khi nhận được gói tin từ mạch đều đặn (kèm đồng hồ đếm: *"Cập nhật 1 giây trước"*).
-  * 🔴 **`MẤT KẾT NỐI MẠCH (OFFLINE)`**: Nếu quá 5 giây không thấy ESP32 gửi tin lên.
-* **Nút `[📱 Mã QR Mobile]`:** Khi bấm vào sẽ hiện Popup chứa **Mã QR Code** địa chỉ IP nội bộ của trang Web để các thành viên hoặc giảng viên lấy điện thoại quét là mở được App điều khiển ngay trên điện thoại.
-
----
-
-### 3.2. Cụm 4 Thẻ Thông Số Môi Trường Trực Tiếp (`Live Sensor Cards`)
-
-| Thẻ hiển thị | Dữ liệu từ ESP32 | Chi tiết hiển thị trực quan trên Giao diện |
-| :--- | :--- | :--- |
-| **1. Nhiệt độ Phòng**<br>*(DHT20 - `0x38`)* | `temp` (`°C`) | - Con số lớn rõ nét (ví dụ: **`32.4 °C`**).<br>- Nhãn đánh giá tự động: `< 26°C` (*Mát mẻ* - Xanh dương), `26–33°C` (*Bình thường* - Xanh lá), `> 33°C` (*Nóng bức* - Cam/Đỏ). |
-| **2. Độ ẩm Không khí**<br>*(DHT20 - `0x38`)* | `hum` (`%`) | - Con số lớn (ví dụ: **`67 %`**) kèm thanh tiến trình (`Progress Bar`).<br>- Nhãn đánh giá: `< 45%` (*Khô*), `45–75%` (*Lý tưởng*), `> 75%` (*Ẩm ướt*). |
-| **3. Độ ẩm Đất Vườn**<br>*(LM393 - `IO35`)* | `soil` (`%`) | - Con số phần trăm (ví dụ: **`38 %`**) kèm biểu tượng mực nước.<br>- Hiển thị vạch ngưỡng: **`< 30%` (Đất khô - Cần tưới)** màu Cam; **`>= 40%` (Đất đủ ẩm)** màu Xanh lá. |
-| **4. An ninh & Thời tiết**<br>*(Lửa `IO34` + Mưa `IO23` + PIR `IO27`)* | `flame`, `fireAlert`, `rain`, `pir` | - **Trạng thái Lửa:** `An toàn (Chỉ số: 45)` 🟢 hoặc `CẢNH BÁO CHÁY! (Chỉ số: 3)` 🔴.<br>- **Trạng thái Thời tiết:** `Trời Khô Ráo` ☀️ hoặc `Đang Có Mưa` 🌧️.<br>- **Trạng thái Chuyển động:** `Có người (PIR: CO)` 🚶 hoặc `Không có người` ⚪. |
-
----
-
-### 3.3. Cụm 4 Bảng Điều Khiển Thiết Bị 2 Chiều (`Interactive Device Control Panels`)
-
-#### 💡 Khối 1: Điều khiển Đèn Phòng Khách (`IO32`) & Cảm biến Chuyển động (`PIR IO27`)
-* **Trạng thái hiển thị:** Icon bóng đèn phát sáng màu vàng rực khi `lightOn == true`, màu xám khi `lightOn == false`.
-* **Các nút điều khiển:**
-  1. **Công tắc `BẬT / TẮT ĐÈN TRẮNG`:** Bấm để bật hoặc tắt đèn phòng khách ngay lập tức từ xa. *(Khi tắt đèn, hệ thống tự động khóa tạm PIR 5 giây giống hệt nút bấm vật lý).*
-  2. **Công tắc Chế độ Cảm biến PIR (`TỰ ĐỘNG BẬT ĐÈN` $\leftrightarrow$ `KHÓA PIR - CHẾ ĐỘ ĐI NGỦ`):**
-     * Khi ở **`TỰ ĐỘNG (AUTO)`**: Hiển thị dòng chữ xanh *"Cảm biến PIR đang hoạt động: Tự động bật đèn khi có người bước vào"*.
-     * Khi gạt sang **`KHÓA PIR (CHẾ ĐỘ ĐI NGỦ)`**: Gửi lệnh xuống mạch làm **Còi trên mạch kêu 1 tiếng BÍP DÀI**, màn hình LCD hiện `PIR:OFF`, vô hiệu hóa việc tự bật đèn khi có người đi qua. Khi gạt mở lại, còi trên mạch kêu **2 tiếng BÍP-BÍP**.
-
-#### 👕 Khối 2: Điều khiển Giàn Phơi Quần Áo Thông Minh (`Servo SG90 IO33` & `Mưa IO23`)
-* **Trạng thái hiển thị:**
-  * Hình minh họa thanh giàn phơi đang **Đưa ra ngoài trời (`Góc 15°`)** ☀️ hoặc **Thu vào dưới mái hiên (`Góc 165°`)** 🏠.
-  * Trạng thái cảm biến mưa: `Khô ráo` hoặc `Đang mưa`.
-* **3 Nút chọn chế độ hoạt động:**
-  1. **`[🤖 Tự Động Theo Mưa]` *(Mặc định)*:** Trời nắng tự đưa ra `15°`, có mưa (`0.6s`) tự thu vào `165°`, hết mưa (`2s`) tự đưa ra lại.
-  2. **`[☀️ Cưỡng Bức Đưa Đồ Ra (15°)]`:** Chủ động đưa giàn phơi ra ngoài từ điện thoại.
-  3. **`[🏠 Cưỡng Bức Thu Đồ Vào (165°)]`:** Chủ động thu quần áo vào nhà từ xa ngay trên điện thoại (ví dụ: thấy trời sắp chuyển mưa khi đang đi làm).
-
-#### 💦 Khối 3: Điều khiển Hệ thống Tưới Cây & Bảo vệ Máy Bơm (`Relay IO26` & `Đất IO35`)
-* **Trạng thái hiển thị:**
-  * Trạng thái Máy bơm: `ĐANG NGHỈ`, `ĐANG BƠM TƯỚI (2.5s)` *(kèm hiệu ứng 2 Đèn Đỏ chớp nháy)*, `ĐANG CHỜ NƯỚC NGẤM (12s)`, hoặc `⚠️ ĐÃ KHÓA BƠM AN TOÀN (Lỗi hết nước / Tuột đầu dò)`.
-  * Bộ đếm số đợt tưới liên tiếp: **`Số lần tưới: 1 / 5 đợt`**.
-* **Các nút điều khiển:**
-  1. **`[🚿 Tưới Nước Ngay (1 Đợt 2.5s)]`:** Bấm để kích hoạt máy bơm tưới cây ngay lập tức từ xa (kể cả khi đất đang trên 30%).
-  2. **`[🛑 Dừng Bơm Khẩn Cấp]`:** Ngắt máy bơm ngay lập tức nếu bơm đang chạy.
-  3. **`[🔓 Mở Khóa Máy Bơm (Reset Lỗi)]`:** Khi máy bơm đã tưới 5 lần mà đất chưa ướt và bị khóa (`pumpLocked == true`), sau khi châm thêm nước vào bình, người dùng có thể bấm nút này trên Web/Mobile để mở khóa máy bơm từ xa.
-
-#### 🚨 Khối 4: Hệ thống Báo Cháy & Đèn Cảnh Báo Đỏ (`Lửa IO34` + `Còi IO19` + `2 Đèn Đỏ IO14`)
-* **Trạng thái hiển thị:**
-  * Trạng thái Cụm 2 Đèn Đỏ (`IO14`): `TẮT` hoặc `ĐANG CHỚP CẢNH BÁO`.
-  * Trạng thái Còi báo động (`IO19`): `IM LẶNG` hoặc `ĐANG HÚ BÁO CHÁY`.
-* **Các nút điều khiển:**
-  1. **`[🔔 Kiểm Tra Còi & Đèn Đỏ (Test Alarm)]`:** Khi bấm nút này trên Web/Điện thoại, mạch ESP32 sẽ cho Còi kêu Bíp và chớp Cụm 2 Đèn Đỏ trong 2 giây để kiểm tra hệ thống cảnh báo còn hoạt động tốt không.
-  2. **Màn hình Khẩn cấp (`Fire Alert Overlay`):** Tự động bung toàn màn hình khi `fireAlert == true`, có nút **`[Đã Xác Nhận & Tắt Chuông Báo Trên Web]`**.
-
----
-
-## 4. ĐẶC TẢ CHI TIẾT PHÂN HỆ 2: DASHBOARD QUẢN LÝ & THỐNG KÊ (`ANALYTICS DASHBOARD`)
-
-Khi chuyển sang Tab **`[📊 Dashboard Thống Kê & Nhật Ký]`**, người dùng sẽ có cái nhìn toàn cảnh về dữ liệu vận hành của ngôi nhà:
-
-### 4.1. Dải 4 Thẻ Chỉ Số Thống Kê Tổng Hợp (`KPI Summary Cards`)
-1. **Thống kê Nhiệt độ (`°C`):** Hiển thị `Cao nhất (Max)` | `Thấp nhất (Min)` | `Trung bình (Avg)` trong phiên/ngày.
-2. **Thống kê Độ ẩm Không khí & Đất (`%`):** Hiển thị `Độ ẩm khí TB` và `Độ ẩm đất TB`.
-3. **Thống kê Tưới tiêu (`Smart Garden`):** `Tổng số lần máy bơm đã chạy` + `Tổng thời gian bơm (giây)` + `Lượng nước ước tính đã tưới (ml)` *(dựa trên lưu lượng bơm ~25ml/giây)*.
-4. **Thống kê Sự kiện An ninh & Tự động hóa:** `Số lần phát hiện người (PIR)` | `Số lần mưa thu đồ` | `Số lần cảnh báo cháy`.
-
----
-
-### 4.2. Hệ thống Biểu đồ Trực quan (`Charts Section`)
-1. **Biểu đồ 1 — Biến thiên Nhiệt độ & Độ ẩm Không khí theo Thời gian (`Dual-Axis Line Chart`):**
-   * Trục ngang (`X`): Mốc thời gian (`HH:mm:ss`).
-   * Đường 1 (Màu Đỏ/Cam): Nhiệt độ (`°C`).
-   * Đường 2 (Màu Xanh dương): Độ ẩm không khí (`%`).
-2. **Biểu đồ 2 — Biến thiên Độ ẩm Đất & Ngưỡng Tưới Tự Động (`Area Chart`):**
-   * Đường biểu diễn độ ẩm đất (`0% -> 100%`).
-   * Có 2 đường kẻ ngang cố định để dễ quan sát khi thuyết trình:
-     * Đường đứt nét màu Đỏ tại mốc **`30%` (Ngưỡng kích hoạt tưới)**.
-     * Đường đứt nét màu Xanh lá tại mốc **`40%` (Ngưỡng đất đủ ẩm)**.
-
----
-
-### 4.3. Bảng Nhật Ký Hoạt Động Hệ Thống & Xuất Báo Cáo (`System Audit Logs & CSV Export`)
-* **Cấu trúc bảng Nhật ký:**
-
-| Thời gian (`Timestamp`) | Phân loại (`Category`) | Nguồn kích hoạt (`Source`) | Nội dung sự kiện chi tiết (`Message`) |
-| :---: | :---: | :---: | :--- |
-| `20:55:12 24/11/2026` | 🚶 **`[CHUYỂN ĐỘNG PIR]`** | Tự động tại mạch | Phát hiện có người bước vào -> Tự động BẬT Đèn Trắng (`IO32`). |
-| `20:55:40 24/11/2026` | 🎛️ **`[ĐIỀU KHIỂN]`** | Nút bấm vật lý (`IO25`) | Người dùng đè giữ nút 1.2s -> KHÓA cảm biến PIR (Chế độ Đi ngủ). |
-| `20:56:05 24/11/2026` | 🌧️ **`[GIÀN PHƠI]`** | Cảm biến mưa (`IO23`) | Phát hiện trời mưa (0.6s) -> Servo quay THU ĐỒ vào mái hiên (`165°`). |
-| `20:57:10 24/11/2026` | 💦 **`[TƯỚI CÂY]`** | Tự động / Web | Đất khô (`24% < 30%`) -> Bật Máy bơm tưới đợt `1/5` trong `2.5 giây`. |
-| `20:58:00 24/11/2026` | 🚨 **`[BÁO CHÁY]`** | Cảm biến lửa (`IO34`) | **KHẨN CẤP:** Phát hiện lửa (`Chỉ số: 4 < 15`) -> Kích hoạt Còi & 2 Đèn Đỏ! |
-
-* **Công cụ Quản lý trên Bảng Nhật ký:**
-  * **Bộ lọc nhanh (`Filter Tabs`):** `[Tất cả]`, `[🚨 Báo cháy]`, `[💦 Tưới cây]`, `[🌧️ Giàn phơi]`, `[💡 Đèn & PIR]`, `[📱 Điều khiển từ xa]`.
-  * **Nút `[📥 Xuất Báo Cáo Excel (.CSV)]`:** Tải toàn bộ bảng nhật ký và lịch sử thông số cảm biến về máy tính dưới dạng file `.CSV` (mở trực tiếp bằng Microsoft Excel có đầy đủ tiếng Việt có dấu `UTF-8 with BOM`).
-
----
-
-## 5. BẢNG PHÂN CHIA CÔNG VIỆC TRONG NHÓM (4 THÀNH VIÊN — 4 THƯ MỤC)
-
-| Mảng công việc | Thành viên | Thư mục trong Git | Nhiệm vụ cụ thể |
-| :--- | :---: | :---: | :--- |
-| **1. Quản lý Git & Backend C#**<br>*(ASP.NET Core 3-Layer)* | **Nhóm trưởng (Bạn)** | `2-backend-csharp/` | - Quản lý GitHub, nhánh & duyệt Merge PR.<br>- Xây dựng `MqttWorkerService` kết nối MQTT Broker.<br>- Xây dựng `SignalR Hub` (`/hubs/smarthome`) và REST API (`DeviceController`, `AnalyticsController`, xuất Excel `.CSV`). |
-| **2. Mảng Nhúng & IoT**<br>*(ESP32 Firmware & MQTTX)* | **Thành viên 2** | `1-firmware-esp32/` | - Giữ nguyên logic phần cứng ổn định của 13 thiết bị.<br>- Tích hợp Wi-Fi + MQTT 3.1.1 gửi JSON `telemetry` mỗi 1 giây và xử lý 5 lệnh JSON tại `command`.<br>- Kiểm thử giả lập gói tin bằng `MQTTX`. |
-| **3. Mảng Giao diện Web**<br>*(React + Tailwind CSS)* | **Thành viên 3** | `3-frontend-react/` | - Dựng giao diện Web trên máy tính: Tab `Điều khiển & Giám sát` thời gian thực.<br>- Kết nối `SignalR` nhận dữ liệu live, Modal Báo cháy khẩn cấp.<br>- Phát triển Tab `Dashboard Thống kê` (Thẻ KPI, Biểu đồ biến thiên, Bảng nhật ký & Xuất Excel `.CSV`). |
-| **4. Mảng Ứng dụng Di động**<br>*(React Native + Expo)* | **Thành viên 4** | `4-mobile-react-native/` | - Xây dựng App Mobile chạy trên iOS/Android qua Expo Go.<br>- Cho phép nhập IP LAN Server C# (`192.168.1.31:5000`), xem 4 cảm biến thời gian thực.<br>- Điều khiển cảm ứng 2 chiều 4 cụm thiết bị và kích hoạt Rung điện thoại (`Vibration`) khi báo cháy. |
+Checklist phần cứng thực thi theo [bản chụp kiểm thử](progress/evidence/firmware-checklist-snapshot.md); chi tiết chân dây theo [HARDWARE_PINOUT](HARDWARE_PINOUT.md). Khi đặc tả và hành vi đang có khác nhau, ghi issue/tiêu chí còn thiếu, không tự coi cả hai đã đạt.

@@ -1,0 +1,197 @@
+﻿RAW COMMAND LOG - Machine A - local PostgreSQL 127.0.0.1:5433 - 2026-12-04
+STARTED_UTC=2026-12-04T10:35:40.6296985Z
+WORKDIR=C:\Users\khoaA\orca\workspaces\SmartHomeIoT\plan-deployment
+POSTGRES_PASSWORD_SOURCE=process env (dev-only sample from .env.example)
+
+===== STEP 1 : compose version =====
+CMD: docker compose version
+Docker Compose version v5.6.0
+EXIT_CODE=0
+
+===== STEP 2 : compose config validation =====
+CMD: docker compose -f compose.postgres.yml config --quiet
+EXIT_CODE=0
+
+===== STEP 3 : compose config resolved (raw) =====
+CMD: docker compose -f compose.postgres.yml config
+name: plan-deployment
+services:
+  postgres:
+    restart: unless-stopped
+    container_name: smarthome-plan-postgres-5433
+    environment:
+      POSTGRES_DB: smarthome
+      POSTGRES_PASSWORD: SmartHomeDevOnly2026
+      POSTGRES_USER: smarthome
+    image: postgres:16-alpine
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: smarthome-plan-pg-5433-data
+        target: /var/lib/postgresql/data
+        volume: {}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - PGPASSWORD="$$POSTGRES_PASSWORD" psql -U smarthome -d smarthome -tAc "SELECT
+          1" | grep -qx 1
+      timeout: 5s
+      interval: 10s
+      retries: 5
+      start_period: 10s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 5432
+        published: "5433"
+        protocol: tcp
+networks:
+  default:
+    name: plan-deployment_default
+volumes:
+  smarthome-plan-pg-5433-data:
+    name: plan-deployment_smarthome-plan-pg-5433-data
+EXIT_CODE=0
+
+===== STEP 4 : compose up -d =====
+CMD: docker compose -f compose.postgres.yml up -d
+ Network plan-deployment_default Creating 
+ Volume plan-deployment_smarthome-plan-pg-5433-data Creating 
+ Volume plan-deployment_smarthome-plan-pg-5433-data Creating 
+ Network plan-deployment_default Creating 
+ Volume plan-deployment_smarthome-plan-pg-5433-data Created 
+ Volume plan-deployment_smarthome-plan-pg-5433-data Created 
+ Network plan-deployment_default Created 
+ Network plan-deployment_default Created 
+ Container smarthome-plan-postgres-5433 Creating 
+ Container smarthome-plan-postgres-5433 Created 
+ Container smarthome-plan-postgres-5433 Starting 
+ Container smarthome-plan-postgres-5433 Started 
+EXIT_CODE=0
+
+===== STEP 5 : compose ps after up =====
+CMD: docker compose -f compose.postgres.yml ps
+NAME                           IMAGE                COMMAND                  SERVICE    CREATED         STATUS                           PORTS
+smarthome-plan-postgres-5433   postgres:16-alpine   "docker-entrypoint.sΓÇª"   postgres   3 seconds ago   Up 1 second (health: starting)   127.0.0.1:5433->5432/tcp
+EXIT_CODE=0
+HEALTH_POLL=1 STATUS=starting
+HEALTH_POLL=2 STATUS=healthy
+
+===== STEP 6 : healthcheck detail via docker inspect =====
+CMD: docker inspect smarthome-plan-postgres-5433 --format {{json .State.Health}}
+{"Status":"healthy","FailingStreak":0,"Log":[{"Start":"2026-12-04T10:35:49.452013673Z","End":"2026-12-04T10:35:49.512281991Z","ExitCode":0,"Output":""}]}
+EXIT_CODE=0
+
+===== STEP 7 : healthcheck psql SELECT 1 inside container =====
+CMD: docker compose -f compose.postgres.yml exec -T -e PGPASSWORD=SmartHomeDevOnly2026 postgres psql -U smarthome -d smarthome -tAc SELECT 1
+1
+EXIT_CODE=0
+
+===== STEP 8 : server version and current database =====
+CMD: docker compose -f compose.postgres.yml exec -T -e PGPASSWORD=SmartHomeDevOnly2026 postgres psql -U smarthome -d smarthome -tAc SELECT current_database(), current_user, version()
+smarthome|smarthome|PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+EXIT_CODE=0
+
+===== STEP 9 : create private testtable and insert marker =====
+CMD: docker compose -f compose.postgres.yml exec -T -e PGPASSWORD=SmartHomeDevOnly2026 postgres psql -U smarthome -d smarthome -c CREATE TABLE IF NOT EXISTS testtable (id serial PRIMARY KEY, marker text NOT NULL); INSERT INTO testtable (marker) VALUES (current_timestamp::text);
+CREATE TABLE
+INSERT 0 1
+EXIT_CODE=0
+
+===== STEP 10 : restart postgres =====
+CMD: docker compose -f compose.postgres.yml restart postgres
+ Container smarthome-plan-postgres-5433 Restarting 
+ Container smarthome-plan-postgres-5433 Started 
+EXIT_CODE=0
+HEALTH_POLL_AFTER_RESTART=1 STATUS=starting
+HEALTH_POLL_AFTER_RESTART=2 STATUS=starting
+HEALTH_POLL_AFTER_RESTART=3 STATUS=healthy
+
+===== STEP 11 : psql SELECT 1 after restart =====
+CMD: docker compose -f compose.postgres.yml exec -T -e PGPASSWORD=SmartHomeDevOnly2026 postgres psql -U smarthome -d smarthome -tAc SELECT 1
+1
+EXIT_CODE=0
+
+===== STEP 12 : persistence check count(*) from testtable after restart =====
+CMD: docker compose -f compose.postgres.yml exec -T -e PGPASSWORD=SmartHomeDevOnly2026 postgres psql -U smarthome -d smarthome -c SELECT count(*) AS rows_after_restart FROM testtable;
+ rows_after_restart 
+--------------------
+                  1
+(1 row)
+
+EXIT_CODE=0
+
+===== STEP 13 : drop private testtable =====
+CMD: docker compose -f compose.postgres.yml exec -T -e PGPASSWORD=SmartHomeDevOnly2026 postgres psql -U smarthome -d smarthome -c DROP TABLE IF EXISTS testtable;
+DROP TABLE
+EXIT_CODE=0
+
+===== STEP 14 : compose down WITHOUT -v =====
+CMD: docker compose -f compose.postgres.yml down
+ Container smarthome-plan-postgres-5433 Stopping 
+ Container smarthome-plan-postgres-5433 Stopped 
+ Container smarthome-plan-postgres-5433 Removing 
+ Container smarthome-plan-postgres-5433 Removed 
+ Network plan-deployment_default Removing 
+ Network plan-deployment_default Removed 
+EXIT_CODE=0
+
+===== STEP 15 : verify volume still exists after down =====
+CMD: docker volume inspect plan-deployment_smarthome-plan-pg-5433-data --format {{.Name}} | {{.Mountpoint}}
+plan-deployment_smarthome-plan-pg-5433-data | /var/lib/docker/volumes/plan-deployment_smarthome-plan-pg-5433-data/_data
+EXIT_CODE=0
+
+===== STEP 16 : verify legacy volume untouched =====
+CMD: docker volume inspect plan-deployment_smart-home-postgres-data --format {{.Name}} | {{.CreatedAt}}
+plan-deployment_smart-home-postgres-data | 2026-12-02T16:07:44Z
+EXIT_CODE=0
+
+===== STEP 17 : verify test DB18 container untouched =====
+CMD: docker inspect smarthome-plan-pg-test-20261202 --format {{.Name}} | {{.State.Status}} | {{json .HostConfig.PortBindings}}
+/smarthome-plan-pg-test-20261202 | exited | {"5432/tcp":[{"HostIp":"127.0.0.1","HostPort":"55439"}]}
+EXIT_CODE=0
+
+===== STEP 18 : verify no container on 5433 remains =====
+CMD: docker ps -a --filter name=smarthome-plan-postgres-5433 --format {{.Names}} | {{.Status}}
+EXIT_CODE=0
+
+===== STEP 19 : verify native 5432 still listening =====
+CMD: powershell -NoProfile -Command (Get-NetTCPConnection -LocalPort 5432 -State Listen -ErrorAction SilentlyContinue | Measure-Object).Count
+2
+EXIT_CODE=0
+
+SHA256 FINGERPRINTS:
+NOTE: Get-FileHash cmdlet unavailable in this shell (3 x CommandNotFoundException above, non-fatal). Recomputed with .NET System.Security.Cryptography.SHA256 on the same unchanged files; exit code 0.
+CMD: [System.Security.Cryptography.SHA256]::Create().ComputeHash(File.OpenRead(<file>)) for each file below
+SHA256 compose.postgres.yml = 7B1013BA7932D5F87E801995D7A87F2D39AB4A1ABA93F7C2B6DEF167A13B3F33
+SHA256 .env.example = 345BEFED9F0CDACBF84447D8D86870CF89B124406A371E9070BBBFF5B6216D52
+SHA256 docs\LOCAL_POSTGRESQL.md = D7919A8A642ACDEDEDB2BCC974B9C240F5347D4C1B330FA497187D6AED5B8B94
+HASH_EXIT_CODE=0
+FINISHED_UTC=2026-12-04T10:36:06.5362653Z
+
+===== STEP 20 : SHA256 fingerprints (recomputed raw output, Get-FileHash unavailable) =====
+CMD: foreach file: [System.IO.File]::OpenRead(file) | [System.Security.Cryptography.SHA256]::Create().ComputeHash() | [BitConverter]::ToString(...).Replace("-","")
+RAW: SHA256 compose.postgres.yml = 7B1013BA7932D5F87E801995D7A87F2D39AB4A1ABA93F7C2B6DEF167A13B3F33
+MATCH_SHA256SUMS=True
+EXIT_CODE=0
+RAW: SHA256 .env.example = 345BEFED9F0CDACBF84447D8D86870CF89B124406A371E9070BBBFF5B6216D52
+MATCH_SHA256SUMS=True
+EXIT_CODE=0
+RAW: SHA256 docs\LOCAL_POSTGRESQL.md = D7919A8A642ACDEDEDB2BCC974B9C240F5347D4C1B330FA497187D6AED5B8B94
+MATCH_SHA256SUMS=True
+EXIT_CODE=0
+SCOPE_NOTE: psql SELECT 1 checks above verify the PostgreSQL container/DB layer only; they are NOT a backend API connection test. No REST API, SignalR or app code was called or changed.
+APPENDED_UTC=2026-12-04T10:37:16.1351795Z
+
+===== STEP 21 : post-review rehash (APPEND ONLY; STEP 20 runtime hashes above are kept unchanged) =====
+NOTE: post-review docs revision only; no container was rerun. Historical runtime used generic testtable (see STEP 9/12/13), not smarthome_ops_probe_20261204.
+CMD: foreach file: [System.Security.Cryptography.SHA256]::Create().ComputeHash([System.IO.File]::OpenRead(path))
+RAW: SHA256 compose.postgres.yml = 7B1013BA7932D5F87E801995D7A87F2D39AB4A1ABA93F7C2B6DEF167A13B3F33
+EXIT_CODE=0
+RAW: SHA256 .env.example = 345BEFED9F0CDACBF84447D8D86870CF89B124406A371E9070BBBFF5B6216D52
+EXIT_CODE=0
+RAW: SHA256 docs\LOCAL_POSTGRESQL.md = A15B1208FE216CFF8BD8591F98256C89A3BD96CCB2C02EB8A3F3EA66A05C2414
+EXIT_CODE=0
+CURRENT_REVISION: compose.postgres.yml and .env.example unchanged from STEP 20; docs/LOCAL_POSTGRESQL.md is the new post-review docs revision.
+APPENDED_UTC=2026-12-04T10:43:51.2031327Z

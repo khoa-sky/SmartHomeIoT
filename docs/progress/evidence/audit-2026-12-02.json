@@ -1,0 +1,130 @@
+{
+  "capturedAt": "2026-12-02T23:41:19.1983525+07:00",
+  "checkout": "C:\\Users\\khoaA\\orca\\workspaces\\SmartHomeIoT\\gorgonian",
+  "branch": "khoa-sky/gorgonian",
+  "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+  "master": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+  "remoteMaster": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d\trefs/heads/master",
+  "initialStatus": [
+    " M 4-mobile-react-native/src/components/AnalyticsCard.js",
+    "?? docs/CURRENT_PROJECT_STATUS.md",
+    "?? docs/IMPLEMENTATION_TODO_AND_ASSIGNMENTS.md",
+    "?? docs/PROJECT_STATUS_2026-12-02.md"
+  ],
+  "limits": "Read-only source and Git audit. No application build, API request, hardware test, merge, new agent or new worktree in this task.",
+  "worktrees": [
+    {
+      "name": "plan-postgresql",
+      "path": "C:/Users/khoaA/orca/workspaces/SmartHomeIoT/plan-postgresql",
+      "branch": "khoa-sky/plan-postgresql",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "status": [
+        " M 2-backend-csharp/SmartHome.Api/Data/Entities/EventLog.cs",
+        " M 2-backend-csharp/SmartHome.Api/Data/Entities/SensorReading.cs",
+        " M 2-backend-csharp/SmartHome.Api/Data/SmartHomeRepository.cs",
+        " M 2-backend-csharp/SmartHome.Api/Program.cs",
+        " M 2-backend-csharp/SmartHome.Api/SmartHome.Api.csproj",
+        " M 2-backend-csharp/SmartHome.Api/appsettings.json",
+        "?? 2-backend-csharp/SmartHome.Api/Data/Entities/RepositoryState.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Data/JsonSmartHomeStore.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Data/PostgresSmartHomeStore.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Data/SmartHomeDbContext.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Data/StorageRegistration.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Migrations/",
+        "?? 2-backend-csharp/SmartHome.Postgres.Tests/"
+      ],
+      "diffStat": [
+        " .../SmartHome.Api/Data/Entities/EventLog.cs        |   2 +-",
+        " .../SmartHome.Api/Data/Entities/SensorReading.cs   |   2 +-",
+        " .../SmartHome.Api/Data/SmartHomeRepository.cs      | 228 +++------------------",
+        " 2-backend-csharp/SmartHome.Api/Program.cs          |   3 +-",
+        " .../SmartHome.Api/SmartHome.Api.csproj             |   9 +",
+        " 2-backend-csharp/SmartHome.Api/appsettings.json    |   2 +",
+        " 6 files changed, 45 insertions(+), 201 deletions(-)"
+      ]
+    },
+    {
+      "name": "plan-server",
+      "path": "C:/Users/khoaA/orca/workspaces/SmartHomeIoT/plan-server",
+      "branch": "khoa-sky/plan-server",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "status": [
+        "?? 2-backend-csharp/SmartHome.Api.Tests/"
+      ],
+      "diffStat": []
+    },
+    {
+      "name": "plan-deployment",
+      "path": "C:/Users/khoaA/orca/workspaces/SmartHomeIoT/plan-deployment",
+      "branch": "khoa-sky/plan-deployment",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "status": [
+        "?? .env.example",
+        "?? compose.postgres.yml",
+        "?? docs/LOCAL_POSTGRESQL.md"
+      ],
+      "diffStat": []
+    },
+    {
+      "name": "plan-web",
+      "path": "C:/Users/khoaA/orca/workspaces/SmartHomeIoT/plan-web",
+      "branch": "khoa-sky/plan-web",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "status": [
+        " M 3-frontend-react/package.json",
+        " M 3-frontend-react/src/App.jsx",
+        " M 3-frontend-react/src/components/AnalyticsView.jsx",
+        " M 3-frontend-react/src/components/Header.jsx",
+        " M 3-frontend-react/src/services/apiClient.js",
+        " M 3-frontend-react/vite.config.js",
+        "?? 3-frontend-react/src/utils/",
+        "?? 3-frontend-react/tests/"
+      ],
+      "diffStat": [
+        " 3-frontend-react/package.json                     |   3 +-",
+        " 3-frontend-react/src/App.jsx                      |  57 ++++--",
+        " 3-frontend-react/src/components/AnalyticsView.jsx |   9 +-",
+        " 3-frontend-react/src/components/Header.jsx        |   3 +-",
+        " 3-frontend-react/src/services/apiClient.js        | 209 ++++++++++++++++++----",
+        " 3-frontend-react/vite.config.js                   |  30 ++--",
+        " 6 files changed, 241 insertions(+), 70 deletions(-)"
+      ]
+    },
+    {
+      "name": "plan-mobile",
+      "path": "C:/Users/khoaA/orca/workspaces/SmartHomeIoT/plan-mobile",
+      "branch": "khoa-sky/plan-mobile",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "status": [
+        " M 4-mobile-react-native/App.js",
+        " M 4-mobile-react-native/package.json",
+        " M 4-mobile-react-native/src/components/AnalyticsTab.js",
+        " M 4-mobile-react-native/src/components/HeaderBar.js",
+        " M 4-mobile-react-native/src/components/SettingsTab.js",
+        " M 4-mobile-react-native/src/services/mobileApi.js",
+        "?? 4-mobile-react-native/__tests__/",
+        "?? 4-mobile-react-native/src/services/eventDedup.js",
+        "?? 4-mobile-react-native/src/services/serverUrl.js"
+      ],
+      "diffStat": [
+        " 4-mobile-react-native/App.js                       | 71 +++++++++++++---------",
+        " 4-mobile-react-native/package.json                 |  1 +",
+        " .../src/components/AnalyticsTab.js                 | 18 ++++--",
+        " 4-mobile-react-native/src/components/HeaderBar.js  |  8 +--",
+        " .../src/components/SettingsTab.js                  | 10 +--",
+        " 4-mobile-react-native/src/services/mobileApi.js    | 66 ++++++++++++--------",
+        " 6 files changed, 104 insertions(+), 70 deletions(-)"
+      ]
+    },
+    {
+      "name": "plan-firmware",
+      "path": "C:/Users/khoaA/orca/workspaces/SmartHomeIoT/plan-firmware",
+      "branch": "khoa-sky/plan-firmware",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "status": [
+        "?? docs/FIRMWARE_ACCEPTANCE_CHECKLIST.md"
+      ],
+      "diffStat": []
+    }
+  ]
+}

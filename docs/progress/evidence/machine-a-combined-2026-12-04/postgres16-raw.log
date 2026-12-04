@@ -1,0 +1,35 @@
+COMMAND: docker compose -f plan-deployment/compose.postgres.yml up -d --wait
+ Network plan-deployment_default Creating 
+ Network plan-deployment_default Creating 
+ Network plan-deployment_default Created 
+ Network plan-deployment_default Created 
+ Container smarthome-plan-postgres-5433 Creating 
+ Container smarthome-plan-postgres-5433 Created 
+ Container smarthome-plan-postgres-5433 Starting 
+ Container smarthome-plan-postgres-5433 Started 
+ Container smarthome-plan-postgres-5433 Waiting 
+ Container smarthome-plan-postgres-5433 Healthy 
+UP_EXIT=0
+COMMAND: create dedicated guarded smarthome_repository_tests in new Compose16 container
+CREATE DATABASE
+CREATE_DB_EXIT=0
+COMMAND: dotnet test snapshot/SmartHome.Postgres.Tests --logger trx --results-directory evidence; env guarded DB on127.0.0.1:5433
+  Determining projects to restore...
+  Restored C:\Users\khoaA\AppData\Local\Temp\smarthome-machine-a-validation-QCaqf4\2-backend-csharp\SmartHome.Postgres.Tests\SmartHome.Postgres.Tests.csproj (in 485 ms).
+  1 of 2 projects are up-to-date for restore.
+  SmartHome.Api -> C:\Users\khoaA\AppData\Local\Temp\smarthome-machine-a-validation-QCaqf4\2-backend-csharp\SmartHome.Api\bin\Debug\net10.0\SmartHome.Api.dll
+  SmartHome.Postgres.Tests -> C:\Users\khoaA\AppData\Local\Temp\smarthome-machine-a-validation-QCaqf4\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll
+Test run for C:\Users\khoaA\AppData\Local\Temp\smarthome-machine-a-validation-QCaqf4\2-backend-csharp\SmartHome.Postgres.Tests\bin\Debug\net10.0\SmartHome.Postgres.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: C:\Users\khoaA\orca\workspaces\SmartHomeIoT\gorgonian\docs\progress\evidence\machine-a-combined-2026-12-04\postgres16.trx
+
+Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 44 s - SmartHome.Postgres.Tests.dll (net10.0)
+POSTGRES16_EXIT=0
+COMMAND: docker compose down WITHOUT -v; guarded test database retained in named development volume
+ Container smarthome-plan-postgres-5433 Stopping 
+ Container smarthome-plan-postgres-5433 Stopped 
+ Container smarthome-plan-postgres-5433 Removing 
+ Container smarthome-plan-postgres-5433 Removed 
+ Network plan-deployment_default Removing 
+ Network plan-deployment_default Removed 
+DOWN_EXIT=0

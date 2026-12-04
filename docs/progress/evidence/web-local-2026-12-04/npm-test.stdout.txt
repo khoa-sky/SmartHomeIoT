@@ -1,0 +1,27 @@
+
+> smarthome-frontend-react@1.0.0 test
+> node --test "tests/*.test.js"
+
+✔ resolveApiBaseUrl preserves Vite dev proxy (same-origin relative paths) when VITE_API_BASE_URL is unset (3.0725ms)
+✔ resolveApiBaseUrl uses same-origin on HTTPS deployments without VITE_API_BASE_URL instead of http://<host>:5000 (0.7422ms)
+✔ resolveApiBaseUrl normalizes explicit HTTPS VITE_API_BASE_URL, subpath, and same-origin tokens (0.8621ms)
+✔ normalizeApiBaseUrl prevents Mixed Content when page is HTTPS and VITE_API_BASE_URL uses http:// (0.3322ms)
+✔ normalizeApiBaseUrl rejects scheme-only bases and strips query/hash from the base (0.2942ms)
+✔ buildApiUrl never appends an endpoint after a base query string and keeps path queries intact (0.1688ms)
+✔ REST endpoints, SignalR hub, root info, and CSV export all share the exact configured base URL (146.3592ms)
+✔ same-origin base URL routes REST, SignalR hub, root info, and CSV export without port 5000 leak (0.6809ms)
+✔ fetchServerRootInfo returns null gracefully when same-origin / serves SPA HTML instead of JSON (0.3965ms)
+✔ getEventLogId normalizes numeric, zero, string, and PascalCase IDs (2.7168ms)
+✔ upsertEventLog ignores duplicate realtime event when snapshot already contains same ID (2.0081ms)
+✔ mergeEventLogs deduplicates when realtime event arrives BEFORE snapshot resolves (0.894ms)
+✔ mergeEventLogs places newer missed events from reconnect snapshot ahead of older existing logs (0.573ms)
+✔ mergeEventLogs keeps older tail logs below snapshot and respects maxItems limit (0.4833ms)
+✔ dedupeEventLogs orders same-millisecond Backend C# events by descending numeric ID and preserves ID-less items (0.8142ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 431.3242

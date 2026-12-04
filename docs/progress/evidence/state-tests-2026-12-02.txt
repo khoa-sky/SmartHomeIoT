@@ -1,0 +1,18 @@
+✔ source IDs, required fields, evidence and day dependencies are valid (5.6304ms)
+✔ same task in repeated lists is counted only once (2.3592ms)
+✔ days refer to the canonical task and duplicate IDs do not inflate counts (3.3966ms)
+✔ personal tick persists with same revision but never changes official completion (2.1122ms)
+✔ revision change discards old checked override and applies new unchecked source (1.9841ms)
+✔ revision change also drops unchecked override when source becomes complete (2.6799ms)
+✔ reset restores checked and unchecked source defaults (2.1061ms)
+✔ malformed, obsolete and removed overrides are ignored (2.0691ms)
+✔ duplicate official IDs and unverified test milestones are rejected (3.4164ms)
+✔ historical journal snapshots do not depend on current state or personal ticks (2.528ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 164.3192

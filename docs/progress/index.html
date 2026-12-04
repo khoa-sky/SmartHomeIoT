@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f8">
+  <title>Tiến độ dự án — Smart Home & Garden IoT</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="state.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung chính</a>
+
+  <div class="container">
+    <header class="hero" id="overview">
+      <div class="hero-top">
+        <span class="badge">Smart Home &amp; Garden IoT</span>
+        <div class="hero-links">
+          <span id="updated"></span>
+          <span>·</span>
+          <a href="STATUS.md">Bản tóm tắt (.md)</a>
+          <span>·</span>
+          <a href="README.md">Cách cập nhật</a>
+        </div>
+      </div>
+      <h1>Bảng theo dõi tiến độ dự án</h1>
+      <p id="snapshot-note" class="hero-note"></p>
+      <div id="project-summary" class="kpi-grid" aria-label="Tổng quan số liệu dự án"></div>
+    </header>
+
+    <main id="main">
+      <section class="card" aria-labelledby="components-heading">
+        <div class="card-head">
+          <h2 id="components-heading">Hiện trạng 5 mảng chính</h2>
+          <span class="hint">4 bước độc lập: Có code → Test nhánh → Gộp master → Nghiệm thu</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Mảng phụ trách</th>
+                <th scope="col">Có code</th>
+                <th scope="col">Test nhánh</th>
+                <th scope="col">Gộp master</th>
+                <th scope="col">Nghiệm thu</th>
+              </tr>
+            </thead>
+            <tbody id="system-status"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="grid-two" id="blockers" aria-label="Điểm nghẽn và việc ưu tiên tiếp theo">
+        <div class="card">
+          <h2>Đang vướng cần gỡ trước</h2>
+          <div id="blocker-list" class="stack"></div>
+        </div>
+        <div class="card">
+          <h2>Thứ tự làm tiếp</h2>
+          <ol id="next-actions" class="action-list"></ol>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Danh sách công việc và nhật ký">
+        <div class="tabs-bar">
+          <div class="tablist" role="tablist" aria-label="Chế độ xem">
+            <button type="button" role="tab" id="tab-project" aria-selected="true" aria-controls="panel-project" data-tab="project">Toàn bộ công việc</button>
+            <button type="button" role="tab" id="tab-daily" aria-selected="false" aria-controls="panel-daily" data-tab="daily" tabindex="-1">Theo ngày</button>
+            <button type="button" role="tab" id="tab-journal" aria-selected="false" aria-controls="panel-journal" data-tab="journal" tabindex="-1">Nhật ký</button>
+          </div>
+          <div class="personal-toolbar">
+            <span id="personal-counter" class="muted"></span>
+            <button id="reset" type="button" class="btn-subtle">Đặt lại ô tick</button>
+          </div>
+        </div>
+
+        <div id="panel-project" role="tabpanel" aria-labelledby="tab-project">
+          <div class="filters">
+            <input id="search" name="search" type="search" placeholder="Tìm theo mã, tên việc hoặc người phụ trách…" aria-label="Tìm công việc" autocomplete="off">
+            <select id="status-filter" name="status" aria-label="Lọc theo trạng thái">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="doing">Đang làm</option>
+              <option value="blocked">Đang vướng</option>
+              <option value="todo">Chưa làm</option>
+              <option value="done">Hoàn thành</option>
+            </select>
+          </div>
+          <div id="project-tasks" class="task-list" aria-label="Danh sách công việc toàn dự án"></div>
+        </div>
+
+        <div id="panel-daily" role="tabpanel" aria-labelledby="tab-daily" hidden>
+          <div class="daily-bar">
+            <label for="day-select">Chọn ngày:</label>
+            <select id="day-select" name="day"></select>
+          </div>
+          <p id="day-note" class="day-note"></p>
+          <div id="daily-summary" class="daily-stats"></div>
+          <div id="daily-tasks" class="task-list" aria-label="Danh sách công việc trong ngày"></div>
+        </div>
+
+        <div id="panel-journal" role="tabpanel" aria-labelledby="tab-journal" hidden>
+          <p class="muted journal-intro">Lưu lại kết quả thực tế tại thời điểm cập nhật của từng đợt.</p>
+          <div id="journal-list" class="journal-list"></div>
+        </div>
+      </section>
+
+      <details class="help-box" id="guide">
+        <summary>Lưu ý nhỏ về ô tick &amp; cách cập nhật dữ liệu chung</summary>
+        <div class="help-body">
+          <p><strong>Ô tick bên trái mỗi việc</strong> dùng để bạn tự đánh dấu ghi nhớ trên trình duyệt này, không làm thay đổi dữ liệu chung của nhóm. Khi người điều phối cập nhật phiên bản mới cho đầu việc trong <a href="data.js">data.js</a>, ô tick cũ của việc đó sẽ tự đồng bộ lại theo trạng thái mới.</p>
+          <p id="storage-status" class="muted" role="status" aria-live="polite"></p>
+          <p><a href="README.md">Hướng dẫn cập nhật 3 bước</a> · <a href="evidence/audit-2026-12-02.json">Snapshot Git JSON</a> · <a href="evidence/tracker-verification.md">Kết quả kiểm tra trang</a></p>
+        </div>
+      </details>
+    </main>
+
+    <footer>Smart Home &amp; Garden IoT · Mở trực tiếp không cần server</footer>
+  </div>
+
+  <noscript>
+    <p class="noscript">Vui lòng bật JavaScript để xem bảng tương tác, hoặc đọc trực tiếp trong <code>docs/progress/STATUS.md</code>.</p>
+  </noscript>
+</body>
+</html>

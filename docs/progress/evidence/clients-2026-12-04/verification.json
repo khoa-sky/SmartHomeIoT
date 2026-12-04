@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-04T11:05:13.036Z",
+  "node": "v24.19.0",
+  "sourceFilesMatched": 53,
+  "webWorkerFingerprintsMatched": 26,
+  "artifacts": [
+    {
+      "platform": "android",
+      "bundle": "_expo/static/js/android/AppEntry-a64525a725c3ba04ea842b46bcb2b8bb.hbc",
+      "bytes": 1745793,
+      "sha256": "cd36bbdc6a5fa7c8375bf1b07b97ed9be27f6c8d1561e9bd74a0d1561f287735",
+      "exitcode": 0
+    },
+    {
+      "platform": "ios",
+      "bundle": "_expo/static/js/ios/AppEntry-3215a92b52c92a8ddd520d833c544d7d.hbc",
+      "bytes": 1740795,
+      "sha256": "6ac67ed26ea4f854121b27a47093ed61406b3498d39e3b4691540c0131df0785",
+      "exitcode": 0
+    }
+  ],
+  "scope": "Source/branch tests and bundle export only. No HTTP/MQTT/SignalR runtime, devices, native APK/IPA, merge or deployment.",
+  "mobileWorkerFingerprintsMatched": 13,
+  "workerResultsCollected": true
+}

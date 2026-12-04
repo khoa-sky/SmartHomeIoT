@@ -1,0 +1,355 @@
+{
+  "at": "2026-12-04T11:46:14.989Z",
+  "commands": [
+    "git fetch origin",
+    "git merge-base --is-ancestor <branch> origin/master",
+    "git rev-list --left-right --count origin/master...<branch>",
+    "git diff --name-only HEAD",
+    "git ls-files --others --exclude-standard"
+  ],
+  "master": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+  "localMaster": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+  "branches": [
+    {
+      "ref": "codex/team-integration-test",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "masterOnly": 0,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true
+    },
+    {
+      "ref": "feat/backend-csharp",
+      "head": "02ff0a230a4526fd0f04544aa9d2b382c83db0ee",
+      "masterOnly": 20,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true
+    },
+    {
+      "ref": "feat/esp32-wifi-mqtt",
+      "head": "3284420ca0d744a149df3a2ebc4aefb1c6435873",
+      "masterOnly": 16,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true
+    },
+    {
+      "ref": "feat/frontend-web-react",
+      "head": "9438c353ea162368ada1a0bdc3e7143cc5361bcf",
+      "masterOnly": 14,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true
+    },
+    {
+      "ref": "feat/mobile-react-native",
+      "head": "5a994957e4bcdcda852fd5c9e1c84c625963adb2",
+      "masterOnly": 2,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true
+    },
+    {
+      "ref": "feature/opencode",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "masterOnly": 0,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true
+    },
+    {
+      "ref": "khoa-sky/gorgonian",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "masterOnly": 0,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true
+    },
+    {
+      "ref": "khoa-sky/plan-deployment",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "masterOnly": 0,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true,
+      "scopeNote": "HEAD ancestry only: new dirty files are NOT merged or committed."
+    },
+    {
+      "ref": "khoa-sky/plan-firmware",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "masterOnly": 0,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true,
+      "scopeNote": "HEAD ancestry only: new dirty files are NOT merged or committed."
+    },
+    {
+      "ref": "khoa-sky/plan-mobile",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "masterOnly": 0,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true,
+      "scopeNote": "HEAD ancestry only: new dirty files are NOT merged or committed."
+    },
+    {
+      "ref": "khoa-sky/plan-postgresql",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "masterOnly": 0,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true,
+      "scopeNote": "HEAD ancestry only: new dirty files are NOT merged or committed."
+    },
+    {
+      "ref": "khoa-sky/plan-server",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "masterOnly": 0,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true,
+      "scopeNote": "HEAD ancestry only: new dirty files are NOT merged or committed."
+    },
+    {
+      "ref": "khoa-sky/plan-web",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "masterOnly": 0,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true,
+      "scopeNote": "HEAD ancestry only: new dirty files are NOT merged or committed."
+    },
+    {
+      "ref": "master",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "masterOnly": 0,
+      "branchOnly": 0,
+      "headCommitIsInMaster": true
+    },
+    {
+      "ref": "test/full-project",
+      "head": "d51b88ebbf827765a182f1406dd898d7996dae9c",
+      "masterOnly": 10,
+      "branchOnly": 1,
+      "headCommitIsInMaster": false
+    }
+  ],
+  "worktrees": [
+    {
+      "worktree": "plan-postgresql",
+      "branch": "khoa-sky/plan-postgresql",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "uniqueCommits": 0,
+      "trackedChanges": [
+        "2-backend-csharp/SmartHome.Api/Data/Entities/EventLog.cs",
+        "2-backend-csharp/SmartHome.Api/Data/Entities/SensorReading.cs",
+        "2-backend-csharp/SmartHome.Api/Data/SmartHomeRepository.cs",
+        "2-backend-csharp/SmartHome.Api/Program.cs",
+        "2-backend-csharp/SmartHome.Api/SmartHome.Api.csproj",
+        "2-backend-csharp/SmartHome.Api/appsettings.json"
+      ],
+      "untrackedFiles": [
+        "2-backend-csharp/SmartHome.Api/Data/Entities/RepositoryState.cs",
+        "2-backend-csharp/SmartHome.Api/Data/JsonSmartHomeStore.cs",
+        "2-backend-csharp/SmartHome.Api/Data/PostgresSmartHomeStore.cs",
+        "2-backend-csharp/SmartHome.Api/Data/SmartHomeDbContext.cs",
+        "2-backend-csharp/SmartHome.Api/Data/StorageRegistration.cs",
+        "2-backend-csharp/SmartHome.Api/Migrations/20261202161059_InitialPostgres.Designer.cs",
+        "2-backend-csharp/SmartHome.Api/Migrations/20261202161059_InitialPostgres.cs",
+        "2-backend-csharp/SmartHome.Api/Migrations/SmartHomeDbContextModelSnapshot.cs",
+        "2-backend-csharp/SmartHome.Postgres.Tests/Program.cs",
+        "2-backend-csharp/SmartHome.Postgres.Tests/README.md",
+        "2-backend-csharp/SmartHome.Postgres.Tests/RepositoryTests.cs",
+        "2-backend-csharp/SmartHome.Postgres.Tests/SmartHome.Postgres.Tests.csproj",
+        "2-backend-csharp/SmartHome.Postgres.Tests/TestResults/SmartHome.Postgres.Tests.trx",
+        "docs/progress/evidence/machine-a-db-2026-12-04/2026-12-04-result.md",
+        "docs/progress/evidence/machine-a-db-2026-12-04/SmartHome.Postgres.Tests.trx",
+        "docs/progress/evidence/machine-a-db-2026-12-04/dotnet-test-2026-12-04.log",
+        "docs/progress/evidence/machine-a-db-2026-12-04/probe-restart-2026-12-04.log",
+        "docs/progress/evidence/machine-a-db-2026-12-04/source-fingerprint-combined.txt",
+        "docs/progress/evidence/machine-a-db-2026-12-04/source-fingerprint.sha256"
+      ],
+      "hasUncommitted": true,
+      "warning": "Git ancestry is for committed HEAD only; dirty files do not belong to master."
+    },
+    {
+      "worktree": "plan-deployment",
+      "branch": "khoa-sky/plan-deployment",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "uniqueCommits": 0,
+      "trackedChanges": [],
+      "untrackedFiles": [
+        ".env.example",
+        "compose.postgres.yml",
+        "docs/LOCAL_POSTGRESQL.md",
+        "docs/progress/evidence/machine-a-compose-2026-12-04/RUNBOOK.md",
+        "docs/progress/evidence/machine-a-compose-2026-12-04/SHA256SUMS.txt",
+        "docs/progress/evidence/machine-a-compose-2026-12-04/raw-commands.log"
+      ],
+      "hasUncommitted": true,
+      "warning": "Git ancestry is for committed HEAD only; dirty files do not belong to master."
+    },
+    {
+      "worktree": "plan-server",
+      "branch": "khoa-sky/plan-server",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "uniqueCommits": 0,
+      "trackedChanges": [],
+      "untrackedFiles": [
+        "2-backend-csharp/SmartHome.Api.Tests/AnalyticsControllerTests.cs",
+        "2-backend-csharp/SmartHome.Api.Tests/DeviceControllerTests.cs",
+        "2-backend-csharp/SmartHome.Api.Tests/SmartHome.Api.Tests.csproj",
+        "2-backend-csharp/SmartHome.Api.Tests/TestSupport.cs",
+        "docs/progress/evidence/machine-a-server-2026-12-04/exitcode.txt",
+        "docs/progress/evidence/machine-a-server-2026-12-04/result.md",
+        "docs/progress/evidence/machine-a-server-2026-12-04/results.trx",
+        "docs/progress/evidence/machine-a-server-2026-12-04/sha256-sources.txt",
+        "docs/progress/evidence/machine-a-server-2026-12-04/test-run-raw.txt",
+        "docs/progress/evidence/machine-a-server-2026-12-04/version.txt"
+      ],
+      "hasUncommitted": true,
+      "warning": "Git ancestry is for committed HEAD only; dirty files do not belong to master."
+    },
+    {
+      "worktree": "plan-web",
+      "branch": "khoa-sky/plan-web",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "uniqueCommits": 0,
+      "trackedChanges": [
+        "3-frontend-react/package.json",
+        "3-frontend-react/src/App.jsx",
+        "3-frontend-react/src/components/AnalyticsView.jsx",
+        "3-frontend-react/src/components/Header.jsx",
+        "3-frontend-react/src/services/apiClient.js",
+        "3-frontend-react/vite.config.js"
+      ],
+      "untrackedFiles": [
+        "3-frontend-react/src/utils/eventLogs.js",
+        "3-frontend-react/tests/apiClient.test.js",
+        "3-frontend-react/tests/eventLogs.test.js",
+        "docs/progress/evidence/web-local-2026-12-04/edge-probe.stderr.txt",
+        "docs/progress/evidence/web-local-2026-12-04/edge-probe.stdout.txt",
+        "docs/progress/evidence/web-local-2026-12-04/npm-run-build.exitcode.txt",
+        "docs/progress/evidence/web-local-2026-12-04/npm-run-build.stderr.txt",
+        "docs/progress/evidence/web-local-2026-12-04/npm-run-build.stdout.txt",
+        "docs/progress/evidence/web-local-2026-12-04/npm-test.exitcode.txt",
+        "docs/progress/evidence/web-local-2026-12-04/npm-test.stderr.txt",
+        "docs/progress/evidence/web-local-2026-12-04/npm-test.stdout.txt",
+        "docs/progress/evidence/web-local-2026-12-04/result.md",
+        "docs/progress/evidence/web-local-2026-12-04/sha256-sources.stderr.txt",
+        "docs/progress/evidence/web-local-2026-12-04/sha256-sources.txt",
+        "docs/progress/evidence/web-local-2026-12-04/versions.txt"
+      ],
+      "hasUncommitted": true,
+      "warning": "Git ancestry is for committed HEAD only; dirty files do not belong to master."
+    },
+    {
+      "worktree": "plan-mobile",
+      "branch": "khoa-sky/plan-mobile",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "uniqueCommits": 0,
+      "trackedChanges": [
+        "4-mobile-react-native/App.js",
+        "4-mobile-react-native/package.json",
+        "4-mobile-react-native/src/components/AnalyticsTab.js",
+        "4-mobile-react-native/src/components/HeaderBar.js",
+        "4-mobile-react-native/src/components/SettingsTab.js",
+        "4-mobile-react-native/src/services/mobileApi.js"
+      ],
+      "untrackedFiles": [
+        "4-mobile-react-native/__tests__/eventDedup.test.mjs",
+        "4-mobile-react-native/__tests__/loadModules.mjs",
+        "4-mobile-react-native/__tests__/mobileApi.test.mjs",
+        "4-mobile-react-native/__tests__/serverUrl.test.mjs",
+        "4-mobile-react-native/src/services/eventDedup.js",
+        "4-mobile-react-native/src/services/serverUrl.js",
+        "docs/progress/evidence/mobile-local-2026-12-04/artifact-sha256.txt",
+        "docs/progress/evidence/mobile-local-2026-12-04/expo-export-android.exitcode.txt",
+        "docs/progress/evidence/mobile-local-2026-12-04/expo-export-android.raw.log",
+        "docs/progress/evidence/mobile-local-2026-12-04/expo-export-ios.exitcode.txt",
+        "docs/progress/evidence/mobile-local-2026-12-04/expo-export-ios.raw.log",
+        "docs/progress/evidence/mobile-local-2026-12-04/npm-test.exitcode.txt",
+        "docs/progress/evidence/mobile-local-2026-12-04/npm-test.raw.log",
+        "docs/progress/evidence/mobile-local-2026-12-04/result.md",
+        "docs/progress/evidence/mobile-local-2026-12-04/source-sha256.txt"
+      ],
+      "hasUncommitted": true,
+      "warning": "Git ancestry is for committed HEAD only; dirty files do not belong to master."
+    },
+    {
+      "worktree": "plan-firmware",
+      "branch": "khoa-sky/plan-firmware",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "uniqueCommits": 0,
+      "trackedChanges": [],
+      "untrackedFiles": [
+        "docs/FIRMWARE_ACCEPTANCE_CHECKLIST.md"
+      ],
+      "hasUncommitted": true,
+      "warning": "Git ancestry is for committed HEAD only; dirty files do not belong to master."
+    }
+  ],
+  "testFingerprintChecks": [
+    {
+      "manifest": "docs/progress/evidence/clients-2026-12-04/source-snapshot.json",
+      "files": 53,
+      "mismatches": [],
+      "result": "matches-tested-source"
+    },
+    {
+      "manifest": "docs/progress/evidence/machine-a-combined-2026-12-04/snapshot.json",
+      "files": 28,
+      "mismatches": [],
+      "result": "matches-tested-source"
+    }
+  ],
+  "firstParentMergeHistory": [
+    "a921487 Merge branch 'feat/mobile-react-native' into master",
+    "0dcc4a8 Merge pull request #1 from khoa-sky/feat/frontend-web-react",
+    "b91a899 Merge branch 'feat/mobile-react-native' into master",
+    "888d821 Merge branch 'feat/frontend-web-react' into master",
+    "b644506 Merge branch 'feat/esp32-wifi-mqtt' into master",
+    "310f215 Merge branch 'feat/backend-csharp'"
+  ],
+  "limits": "No commit/push/merge or checkout creation performed.81 source fingerprints match prior passed tests; tests were not rerun. Source-file overlap checked; old test branch merge simulated only. No combined runtime or device acceptance.",
+  "remoteFeatures": [
+    {
+      "ref": "origin/feat/backend-csharp",
+      "head": "02ff0a230a4526fd0f04544aa9d2b382c83db0ee",
+      "committedInMaster": true
+    },
+    {
+      "ref": "origin/feat/esp32-wifi-mqtt",
+      "head": "3284420ca0d744a149df3a2ebc4aefb1c6435873",
+      "committedInMaster": true
+    },
+    {
+      "ref": "origin/feat/frontend-web-react",
+      "head": "6960190f773454600bb65238d56b12dfb25e146f",
+      "committedInMaster": true
+    },
+    {
+      "ref": "origin/feat/mobile-react-native",
+      "head": "5a994957e4bcdcda852fd5c9e1c84c625963adb2",
+      "committedInMaster": true
+    }
+  ],
+  "oldTestBranchSimulation": {
+    "command": "git merge-tree --write-tree --name-only origin/master test/full-project",
+    "exitCode": 1,
+    "output": "50d550f3408a9efc9007c6816bf5890d0dccd50f\n3-frontend-react/index.html\n3-frontend-react/src/App.jsx\n3-frontend-react/src/components/AnalyticsView.jsx\n3-frontend-react/src/components/DeviceControlPanels.jsx\n3-frontend-react/src/components/Header.jsx\n3-frontend-react/src/components/SensorOverviewGrid.jsx\n3-frontend-react/src/components/SettingsView.jsx\n3-frontend-react/src/components/Sidebar.jsx\n3-frontend-react/src/index.css\n3-frontend-react/src/services/apiClient.js\n3-frontend-react/tailwind.config.js\n\nAuto-merging 3-frontend-react/index.html\nCONFLICT (content): Merge conflict in 3-frontend-react/index.html\nAuto-merging 3-frontend-react/src/App.jsx\nCONFLICT (content): Merge conflict in 3-frontend-react/src/App.jsx\nAuto-merging 3-frontend-react/src/components/AnalyticsView.jsx\nCONFLICT (add/add): Merge conflict in 3-frontend-react/src/components/AnalyticsView.jsx\nAuto-merging 3-frontend-react/src/components/DeviceControlPanels.jsx\nCONFLICT (add/add): Merge conflict in 3-frontend-react/src/components/DeviceControlPanels.jsx\nAuto-merging 3-frontend-react/src/components/Header.jsx\nCONFLICT (add/add): Merge conflict in 3-frontend-react/src/components/Header.jsx\nAuto-merging 3-frontend-react/src/components/SensorOverviewGrid.jsx\nCONFLICT (add/add): Merge conflict in 3-frontend-react/src/components/SensorOverviewGrid.jsx\nAuto-merging 3-frontend-react/src/components/SettingsView.jsx\nCONFLICT (add/add): Merge conflict in 3-frontend-react/src/components/SettingsView.jsx\nAuto-merging 3-frontend-react/src/components/Sidebar.jsx\nCONFLICT (add/add): Merge conflict in 3-frontend-react/src/components/Sidebar.jsx\nAuto-merging 3-frontend-react/src/index.css\nCONFLICT (content): Merge conflict in 3-frontend-react/src/index.css\nAuto-merging 3-frontend-react/src/services/apiClient.js\nCONFLICT (content): Merge conflict in 3-frontend-react/src/services/apiClient.js\nAuto-merging 3-frontend-react/tailwind.config.js\nCONFLICT (content): Merge conflict in 3-frontend-react/tailwind.config.js",
+    "stderr": "",
+    "limits": "Simulation only, creates unreachable Git tree objects; no branch/index/worktree changed.",
+    "conflictFileCount": 11
+  },
+  "appChangeOverlap": [],
+  "appChangeFiles": 46,
+  "finalGuards": {
+    "masterUnchanged": true,
+    "noMergeInProgress": true,
+    "trackerTests": "10/10 passed",
+    "evidenceLinks": "valid",
+    "counts": {
+      "done": 13,
+      "total": 32,
+      "dayTaskIds": [
+        "INT-000",
+        "DB-002",
+        "OPS-001",
+        "API-005",
+        "WEB-001",
+        "MOB-001",
+        "DOC-004",
+        "INT-001"
+      ]
+    }
+  }
+}

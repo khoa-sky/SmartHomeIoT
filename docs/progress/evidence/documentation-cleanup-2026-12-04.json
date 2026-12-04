@@ -1,0 +1,176 @@
+{
+  "at": "2026-12-04T11:31:17.748Z",
+  "removedDocuments": [
+    {
+      "path": "docs/CURRENT_PROJECT_STATUS.md",
+      "sha256": "02ad3a7a30f3060b5be61e2dd28e931e0c25e131b56322ba5625a2addffcf84b",
+      "bytes": 13510
+    },
+    {
+      "path": "docs/PROJECT_STATUS_2026-12-02.md",
+      "sha256": "e2b908978fe26b8c519ec667057e4077209969fd6632a6471b3585048559187e",
+      "bytes": 16686
+    },
+    {
+      "path": "docs/IMPLEMENTATION_TODO_AND_ASSIGNMENTS.md",
+      "sha256": "ac9b525b4ebaf2f2c5f76515f6e92522f48355c8baa35e514530b46a341cca7d",
+      "bytes": 17591
+    },
+    {
+      "path": "docs/PROJECT_PROGRESS_AND_REQUIREMENTS.md",
+      "sha256": "2cc81fa3900cc1e9a4bc9bfec66c700f3e6b529c12e122739c2b3b4f14eeb6d1",
+      "bytes": 17677
+    },
+    {
+      "path": "docs/progress/LOCAL_WORK_PLAN_2026-12-04.md",
+      "sha256": "4b6e41f2bde3c83f1aa660447cfeb288e07e00c66e2c874b0844c1a9e9e1f38c",
+      "bytes": 1941
+    },
+    {
+      "path": "docs/progress/MACHINE_A_RESULT_2026-12-04.md",
+      "sha256": "1123ba8d64cd32f6e5276f3cda57a30938c81b17f5079357b4d975f8a68e8d8d",
+      "bytes": 6707
+    }
+  ],
+  "replacements": {
+    "requirements": "docs/SYSTEM_SPECIFICATION.md",
+    "status": "docs/progress/STATUS.md and data.js",
+    "assignments": "docs/TEAM_WORKFLOW_AND_GIT_RULES.md",
+    "machineReport": "docs/progress/DAY_RESULT_2026-12-04.md"
+  },
+  "requirementsIdsPreserved": [
+    "FR-01.1",
+    "FR-01.2",
+    "FR-01.3",
+    "FR-01.4",
+    "FR-01.5",
+    "FR-01.6",
+    "FR-02.1",
+    "FR-02.2",
+    "FR-02.3",
+    "FR-02.4",
+    "FR-02.5",
+    "FR-02.6",
+    "FR-03.1",
+    "FR-03.2",
+    "FR-03.3",
+    "FR-03.4"
+  ],
+  "unverifiedHistory": "Old percentages and done claims were static/unverified; historical journal retained, no product milestone promoted.",
+  "worktrees": [
+    {
+      "worktree": "plan-postgresql",
+      "branch": "khoa-sky/plan-postgresql",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "status": [
+        "M 2-backend-csharp/SmartHome.Api/Data/Entities/EventLog.cs",
+        " M 2-backend-csharp/SmartHome.Api/Data/Entities/SensorReading.cs",
+        " M 2-backend-csharp/SmartHome.Api/Data/SmartHomeRepository.cs",
+        " M 2-backend-csharp/SmartHome.Api/Program.cs",
+        " M 2-backend-csharp/SmartHome.Api/SmartHome.Api.csproj",
+        " M 2-backend-csharp/SmartHome.Api/appsettings.json",
+        "?? 2-backend-csharp/SmartHome.Api/Data/Entities/RepositoryState.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Data/JsonSmartHomeStore.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Data/PostgresSmartHomeStore.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Data/SmartHomeDbContext.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Data/StorageRegistration.cs",
+        "?? 2-backend-csharp/SmartHome.Api/Migrations/",
+        "?? 2-backend-csharp/SmartHome.Postgres.Tests/",
+        "?? docs/progress/"
+      ]
+    },
+    {
+      "worktree": "plan-deployment",
+      "branch": "khoa-sky/plan-deployment",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "status": [
+        "?? .env.example",
+        "?? compose.postgres.yml",
+        "?? docs/LOCAL_POSTGRESQL.md",
+        "?? docs/progress/"
+      ]
+    },
+    {
+      "worktree": "plan-server",
+      "branch": "khoa-sky/plan-server",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "status": [
+        "?? 2-backend-csharp/SmartHome.Api.Tests/",
+        "?? docs/progress/"
+      ]
+    },
+    {
+      "worktree": "plan-web",
+      "branch": "khoa-sky/plan-web",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "status": [
+        "M 3-frontend-react/package.json",
+        " M 3-frontend-react/src/App.jsx",
+        " M 3-frontend-react/src/components/AnalyticsView.jsx",
+        " M 3-frontend-react/src/components/Header.jsx",
+        " M 3-frontend-react/src/services/apiClient.js",
+        " M 3-frontend-react/vite.config.js",
+        "?? 3-frontend-react/src/utils/",
+        "?? 3-frontend-react/tests/",
+        "?? docs/progress/"
+      ]
+    },
+    {
+      "worktree": "plan-mobile",
+      "branch": "khoa-sky/plan-mobile",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "status": [
+        "M 4-mobile-react-native/App.js",
+        " M 4-mobile-react-native/package.json",
+        " M 4-mobile-react-native/src/components/AnalyticsTab.js",
+        " M 4-mobile-react-native/src/components/HeaderBar.js",
+        " M 4-mobile-react-native/src/components/SettingsTab.js",
+        " M 4-mobile-react-native/src/services/mobileApi.js",
+        "?? 4-mobile-react-native/__tests__/",
+        "?? 4-mobile-react-native/src/services/eventDedup.js",
+        "?? 4-mobile-react-native/src/services/serverUrl.js",
+        "?? docs/progress/"
+      ]
+    },
+    {
+      "worktree": "plan-firmware",
+      "branch": "khoa-sky/plan-firmware",
+      "head": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+      "status": [
+        "?? docs/FIRMWARE_ACCEPTANCE_CHECKLIST.md"
+      ]
+    }
+  ],
+  "gitMutations": "No commit/push, branch/worktree creation/deletion, reset, merge or application source changes",
+  "checks": {
+    "requirementsPreserved": 16,
+    "activeMarkdownLinks": 65,
+    "taskAndJournalEvidenceLinks": "all exist",
+    "trackerTests": "10/10 passed",
+    "applicationSourceModified": false,
+    "productAcceptanceAdded": false,
+    "browser": "Tracker reload verified:13/32 source tasks;7/7 day tasks; DOC-004 done;0 acceptance"
+  },
+  "progress": {
+    "total": 32,
+    "done": 13,
+    "todayTaskIds": [
+      "INT-000",
+      "DB-002",
+      "OPS-001",
+      "API-005",
+      "WEB-001",
+      "MOB-001",
+      "DOC-004"
+    ],
+    "accepted": 0
+  },
+  "remoteHeadsObserved": {
+    "master": "5bd120905cdc02f26e2e0bb7c06807762e1bd08d",
+    "feat/backend-csharp": "02ff0a230a4526fd0f04544aa9d2b382c83db0ee",
+    "feat/esp32-wifi-mqtt": "3284420ca0d744a149df3a2ebc4aefb1c6435873",
+    "feat/frontend-web-react": "6960190f773454600bb65238d56b12dfb25e146f",
+    "feat/mobile-react-native": "5a994957e4bcdcda852fd5c9e1c84c625963adb2"
+  },
+  "remotePlanSeedsObserved": "No refs returned for requested khoa-sky/plan-postgresql,plan-web,plan-mobile in git ls-remote --heads origin"
+}

@@ -1,0 +1,31 @@
+[
+  {
+    "cwd": "C:\\Users\\khoaA\\AppData\\Local\\Temp\\smarthome-client-validation-YhP3k1\\3-frontend-react",
+    "command": [
+      "node",
+      "--test",
+      "tests/*.test.js"
+    ],
+    "exit": 0,
+    "passed": 15
+  },
+  {
+    "cwd": "C:\\Users\\khoaA\\AppData\\Local\\Temp\\smarthome-client-validation-YhP3k1\\4-mobile-react-native",
+    "command": [
+      "node",
+      "--test",
+      "__tests__/*.test.mjs"
+    ],
+    "exit": 0,
+    "passed": 18
+  },
+  {
+    "cwd": "C:\\Users\\khoaA\\AppData\\Local\\Temp\\smarthome-client-validation-YhP3k1\\3-frontend-react",
+    "command": [
+      "node",
+      "node_modules/vite/bin/vite.js",
+      "build"
+    ],
+    "exit": 0
+  }
+]

@@ -1,0 +1,30 @@
+﻿
+> smarthome-mobile-rn@1.0.0 test
+> node --test "__tests__/*.test.mjs"
+
+Γ£ö event log keys use ids from both casing styles (1.6875ms)
+Γ£ö mergeEventLogs dedups repeats and keeps newest first within limit (2.0982ms)
+Γ£ö mergeEventLogs dedups id-less logs with identical content (0.5779ms)
+Γ£ö history keys collapse REST and SignalR samples from the same second (0.6291ms)
+Γ£ö mergeHistorySamples sorts ascending and keeps 50 samples (2.2711ms)
+Γ£ö chart switches between 30 and 50 last samples (0.6443ms)
+Γ£ö mobile API default follows detected Expo LAN host (4.093ms)
+Γ£ö REST, SignalR hub and CSV export share one base URL (0.872ms)
+Γ£ö fetch helpers call endpoints under the configured base path (3.8877ms)
+Γ£ö command POST keeps the contract payload and shared base (0.9ms)
+Γ£ö LAN IPv4 without scheme keeps http and adds default port (3.9811ms)
+Γ£ö public host without scheme defaults to https (0.4989ms)
+Γ£ö full https URL preserves scheme, port and path (0.5726ms)
+Γ£ö unsupported scheme and invalid port are normalized away (0.4618ms)
+Γ£ö IPv6 loopback is bracketed and keeps default port for legacy host (0.699ms)
+Γ£ö empty input falls back to a LAN default (0.5384ms)
+Γ£ö extractServerHost returns bare host for LAN and public URLs (0.5916ms)
+Γ£ö joinServerPath appends endpoints to the same base path (0.817ms)
+Γä╣ tests 18
+Γä╣ suites 0
+Γä╣ pass 18
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 180.1278
