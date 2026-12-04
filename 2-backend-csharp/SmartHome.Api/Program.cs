@@ -23,11 +23,12 @@ builder.Services.AddCors(options =>
 });
 
 // 3. Đăng ký Kiến trúc 3 Lớp (Data Access Layer & Business Service Layer)
-builder.Services.AddSingleton<SmartHomeRepository>();
+builder.Services.AddSmartHomeStorage(builder.Configuration);
 builder.Services.AddSingleton<MqttWorkerService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<MqttWorkerService>());
 
 var app = builder.Build();
+app.Services.InitializeSmartHomeStorage();
 
 app.UseCors("AllowAllLan");
 app.UseRouting();
