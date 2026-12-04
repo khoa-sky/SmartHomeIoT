@@ -17,6 +17,7 @@ import {
   mergeEventLogs,
   upsertEventLog
 } from './utils/eventLogs';
+import { nextFireDismissed, shouldShowFireAlert } from './utils/fireAlert';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import SensorOverviewGrid from './components/SensorOverviewGrid';
@@ -223,10 +224,6 @@ export default function App() {
         lastPacketReceived: data.lastUpdated || new Date().toISOString()
       }));
 
-      if (!data.fireAlert) {
-        setFireDismissed(false);
-      }
-
       setHistory((prevHist) => {
         const next = [
           ...prevHist,
@@ -349,9 +346,15 @@ export default function App() {
     };
   }, []);
 
-  // Phát chuông báo cháy trên trình duyệt khi fireAlert === true
+  // Một lần xác nhận chỉ áp dụng cho đợt cháy hiện tại. Đặt lại ngay khi cảm biến
+  // trở lại an toàn, bất kể gói tin đến từ SignalR hay REST polling dự phòng.
   useEffect(() => {
-    if (!telemetry.fireAlert || fireDismissed || !soundEnabled) return;
+    setFireDismissed((dismissed) => nextFireDismissed(telemetry.fireAlert, dismissed));
+  }, [telemetry.fireAlert]);
+
+  // Phát chuông báo cháy trên trình duyệt khi có đợt cháy chưa được xác nhận
+  useEffect(() => {
+    if (!shouldShowFireAlert(telemetry.fireAlert, fireDismissed) || !soundEnabled) return;
     playBrowserAlarmBeep();
     const timer = setInterval(() => {
       playBrowserAlarmBeep();
@@ -942,7 +945,7 @@ export default function App() {
       </div>
 
       {/* EMERGENCY FIRE ALERT MODAL */}
-      {telemetry.fireAlert && !fireDismissed ? (
+      {shouldShowFireAlert(telemetry.fireAlert, fireDismissed) ? (
         <div
           role="alertdialog"
           aria-modal="true"
