@@ -21,11 +21,15 @@ internal static class Cli
               --expected-database <db> Fail if the connection points at another database.
               --dry-run                Parse, filter and back up only; never write to PostgreSQL.
               --allow-remote-host      Permit a non-loopback database host (off by default).
+              --allow-non-empty-target Permit importing into a database that already contains
+                                       readings, logs, counters, or telemetry (off by default;
+                                       adds legacy counters instead of overwriting them).
           -h, --help                   Show this help.
 
         Safety:
           * The source file is copied to <name>.pre-migration-<utc>.bak and hash-verified before parsing.
-          * Postgres/template0/template1 targets and non-loopback hosts are refused by default.
+          * Postgres/template0/template1 targets, non-loopback hosts, and non-empty targets are refused by default.
+          * Any failed integrity check rolls back the transaction before returning exit code 1.
           * Re-running the same file is idempotent: a ledger table tracks imported legacy IDs and counters.
 
         Exit codes: 0 = pass, 1 = integrity failure, 2 = usage, 3 = invalid legacy JSON, 4 = runtime/DB error.
@@ -64,6 +68,7 @@ internal static class Cli
         string? expectedDatabase = null;
         var dryRun = false;
         var allowRemote = false;
+        var allowNonEmpty = false;
 
         for (var i = 0; i < args.Length; i++)
         {
@@ -100,6 +105,9 @@ internal static class Cli
                 case "--allow-remote-host":
                     allowRemote = true;
                     break;
+                case "--allow-non-empty-target":
+                    allowNonEmpty = true;
+                    break;
                 default:
                     throw new CliException($"Unknown argument '{arg}'.");
             }
@@ -121,6 +129,7 @@ internal static class Cli
             ReportJsonPath = reportJson,
             DryRun = dryRun,
             AllowRemoteHost = allowRemote,
+            AllowNonEmptyTarget = allowNonEmpty,
             ExpectedDatabase = expectedDatabase
         };
     }

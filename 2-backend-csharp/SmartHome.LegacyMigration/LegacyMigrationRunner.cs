@@ -17,8 +17,15 @@ public sealed class MigrationOptions
     public string? ReportJsonPath { get; init; }
     public bool DryRun { get; init; }
     public bool AllowRemoteHost { get; init; }
+    public bool AllowNonEmptyTarget { get; init; }
     public string? ExpectedDatabase { get; init; }
     public DateTime? UtcNow { get; init; }
+
+    /// <summary>
+    /// Optional test hook invoked inside the open migration transaction immediately before
+    /// integrity verification runs. Production callers should leave this null.
+    /// </summary>
+    public Action<NpgsqlConnection, NpgsqlTransaction>? BeforeVerificationHook { get; init; }
 }
 
 public sealed class MigrationReport
@@ -213,6 +220,42 @@ public static class LegacyMigrationRunner
         using var transaction = connection.BeginTransaction();
 
         var ledger = ReadLedger(connection, transaction);
+        var preExistingCounts = ReadCounts(connection, transaction);
+        var preExistingCounters = ReadCounters(connection, transaction);
+        var preExistingTelemetryJson = ReadLatestTelemetryJson(connection, transaction);
+        var stateAlreadyInLedger = ledger.ContainsKey(LedgerKey("state", "counters"));
+        var targetHasPreExistingData =
+            preExistingCounts.Readings > 0 ||
+            preExistingCounts.Logs > 0 ||
+            preExistingCounters != new LegacyCounters(0, 0, 0, 0) ||
+            HasMeaningfulTelemetry(preExistingTelemetryJson);
+
+        if (!stateAlreadyInLedger && targetHasPreExistingData && !options.AllowNonEmptyTarget)
+        {
+            report.Target.ReadingCount = preExistingCounts.Readings;
+            report.Target.LogCount = preExistingCounts.Logs;
+            report.Target.DuplicateReadingIds = preExistingCounts.DuplicateReadingIds;
+            report.Target.DuplicateLogIds = preExistingCounts.DuplicateLogIds;
+            report.Counters.Target = preExistingCounters;
+            report.Checks["target-empty-or-opted-in"] = false;
+            report.Checks["transaction-committed"] = false;
+            report.Errors.Add(
+                $"Refusing to import into non-empty target database without --allow-non-empty-target " +
+                $"(existing readings={preExistingCounts.Readings}, logs={preExistingCounts.Logs}, " +
+                $"counters={Format(preExistingCounters)}, hasTelemetry={HasMeaningfulTelemetry(preExistingTelemetryJson)}).");
+            transaction.Rollback();
+            return;
+        }
+
+        report.Checks["target-empty-or-opted-in"] = true;
+        if (!stateAlreadyInLedger && targetHasPreExistingData && options.AllowNonEmptyTarget)
+        {
+            report.Warnings.Add(
+                $"Explicit --allow-non-empty-target enabled on non-empty target " +
+                $"(pre-existing readings={preExistingCounts.Readings}, logs={preExistingCounts.Logs}, counters={Format(preExistingCounters)}). " +
+                "Legacy counters will be added to existing counters and existing telemetry will be preserved when present.");
+        }
+
         var telemetry = BuildTelemetrySnapshot(parsed, report);
         report.Import.LatestTelemetrySource = telemetry.Source;
 
@@ -265,16 +308,33 @@ public static class LegacyMigrationRunner
             report.Import.NewLogs++;
         }
 
-        if (ledger.ContainsKey(LedgerKey("state", "counters")))
+        LegacyCounters expectedCountersAfterApply = parsed.Counters;
+        if (stateAlreadyInLedger)
         {
             report.Import.StateAlreadyApplied = true;
         }
         else
         {
-            ApplyState(connection, transaction, parsed.Counters, telemetry.Json);
+            expectedCountersAfterApply = targetHasPreExistingData
+                ? new LegacyCounters(
+                    preExistingCounters.TotalPumpRuns + parsed.Counters.TotalPumpRuns,
+                    preExistingCounters.TotalPirDetections + parsed.Counters.TotalPirDetections,
+                    preExistingCounters.TotalRainEvents + parsed.Counters.TotalRainEvents,
+                    preExistingCounters.TotalFireAlerts + parsed.Counters.TotalFireAlerts)
+                : parsed.Counters;
+
+            var telemetryToPersist = targetHasPreExistingData && HasMeaningfulTelemetry(preExistingTelemetryJson)
+                ? preExistingTelemetryJson
+                : telemetry.Json;
+            if (targetHasPreExistingData && HasMeaningfulTelemetry(preExistingTelemetryJson))
+                report.Import.LatestTelemetrySource = "preserved-existing-target-telemetry";
+
+            ApplyState(connection, transaction, expectedCountersAfterApply, telemetryToPersist);
             InsertLedger(connection, transaction, "state", "counters", report.SourceSha256, null);
             report.Import.StateApplied = true;
         }
+
+        options.BeforeVerificationHook?.Invoke(connection, transaction);
 
         // 3. Verify every source record against its target row before committing.
         var readingResult = VerifyReadings(connection, transaction, parsed.Readings, importedReadings);
@@ -290,7 +350,9 @@ public static class LegacyMigrationRunner
         report.Target.DuplicateReadingIds = targetCounts.DuplicateReadingIds;
         report.Target.DuplicateLogIds = targetCounts.DuplicateLogIds;
         report.Counters.Target = ReadCounters(connection, transaction);
-        report.Counters.Match = report.Counters.Source == report.Counters.Target;
+        report.Counters.Match = report.Import.StateApplied
+            ? expectedCountersAfterApply == report.Counters.Target
+            : report.Counters.Source == report.Counters.Target;
         report.Target.RowCountsMatchLedger =
             targetCounts.Readings == parsed.Readings.Count && targetCounts.Logs == parsed.Logs.Count;
 
@@ -313,6 +375,15 @@ public static class LegacyMigrationRunner
             report.Warnings.Add(
                 $"Target tables contain rows outside this migration (target readings={targetCounts.Readings}, valid={parsed.Readings.Count}; " +
                 $"target logs={targetCounts.Logs}, valid={parsed.Logs.Count}). Imported rows themselves were verified field by field.");
+
+        var failedChecks = report.Checks.Where(kv => !kv.Value).Select(kv => kv.Key).ToList();
+        if (failedChecks.Count > 0 || report.Errors.Count > 0)
+        {
+            transaction.Rollback();
+            report.Checks["transaction-committed"] = false;
+            report.Errors.Add($"Integrity verification failed ({string.Join(", ", failedChecks)}); transaction rolled back.");
+            return;
+        }
 
         transaction.Commit();
         report.Checks["transaction-committed"] = true;
@@ -628,6 +699,29 @@ public static class LegacyMigrationRunner
         if (!reader.Read())
             throw new InvalidOperationException("Repository State row is missing.");
         return new LegacyCounters(reader.GetInt32(0), reader.GetInt32(1), reader.GetInt32(2), reader.GetInt32(3));
+    }
+
+    private static string ReadLatestTelemetryJson(NpgsqlConnection connection, NpgsqlTransaction transaction)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "SELECT \"LatestTelemetryJson\"::text FROM \"State\" WHERE \"Id\" = 1;";
+        var value = command.ExecuteScalar();
+        return value is null or DBNull ? "{}" : Convert.ToString(value, CultureInfo.InvariantCulture) ?? "{}";
+    }
+
+    private static bool HasMeaningfulTelemetry(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return false;
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.EnumerateObject().Any();
+        }
+        catch (JsonException)
+        {
+            return true;
+        }
     }
 
     private static T? ExecuteScalar<T>(NpgsqlConnection connection, string sql)

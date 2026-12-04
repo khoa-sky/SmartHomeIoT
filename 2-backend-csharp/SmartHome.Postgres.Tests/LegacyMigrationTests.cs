@@ -173,6 +173,195 @@ public sealed class LegacyMigrationTests
         }
     }
 
+    [Fact]
+    public void IntegrityCheckFailureRollsBackTransactionAndCommitsNothing()
+    {
+        using var connection = new NpgsqlConnection(TestDatabase.Connection);
+        connection.Open();
+
+        var backupDirectory = Path.Combine(Path.GetTempPath(), "smarthome-db003-rb-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(backupDirectory);
+
+        try
+        {
+            ResetLegacyState(connection);
+
+            var options = new MigrationOptions
+            {
+                SourcePath = Fixture("legacy-smarthome-store.synthetic.json"),
+                ConnectionString = TestDatabase.Connection,
+                BackupDirectory = backupDirectory,
+                BeforeVerificationHook = (conn, tx) =>
+                {
+                    using var cmd = conn.CreateCommand();
+                    cmd.Transaction = tx;
+                    cmd.CommandText = "UPDATE \"Readings\" SET \"Temp\" = 99.9 WHERE \"Id\" = (SELECT min(\"Id\") FROM \"Readings\");";
+                    cmd.ExecuteNonQuery();
+                }
+            };
+
+            var result = LegacyMigrationRunner.Run(options);
+
+            Assert.False(result.Passed);
+            Assert.Equal(1, result.ExitCode);
+            Assert.False(result.Checks["no-missing-or-mismatched-readings"]);
+            Assert.False(result.Checks["transaction-committed"]);
+            Assert.Contains(result.Errors, e => e.Contains("transaction rolled back", StringComparison.OrdinalIgnoreCase));
+
+            // Transaction must have rolled back completely: zero rows and zero counters committed.
+            Assert.Equal(0L, Scalar(connection, "SELECT count(*) FROM \"Readings\""));
+            Assert.Equal(0L, Scalar(connection, "SELECT count(*) FROM \"Logs\""));
+            Assert.Equal(0L, Scalar(connection, "SELECT count(*) FROM \"LegacyMigrationLedger\""));
+            Assert.Equal("0,0,0,0", ScalarText(connection,
+                "SELECT \"TotalPumpRuns\" || ',' || \"TotalPirDetections\" || ',' || \"TotalRainEvents\" || ',' || \"TotalFireAlerts\" FROM \"State\" WHERE \"Id\" = 1"));
+            Assert.Equal("{}", ScalarText(connection, "SELECT \"LatestTelemetryJson\"::text FROM \"State\" WHERE \"Id\" = 1"));
+        }
+        finally
+        {
+            try
+            {
+                Execute(connection, "DROP TABLE IF EXISTS \"LegacyMigrationLedger\";");
+                ResetLegacyState(connection);
+            }
+            finally
+            {
+                connection.Close();
+                if (Directory.Exists(backupDirectory)) Directory.Delete(backupDirectory, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void NonEmptyTargetDatabaseIsRefusedByDefaultWithoutOverwritingExistingState()
+    {
+        using var connection = new NpgsqlConnection(TestDatabase.Connection);
+        connection.Open();
+
+        var backupDirectory = Path.Combine(Path.GetTempPath(), "smarthome-db003-ne-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(backupDirectory);
+
+        try
+        {
+            ResetLegacyState(connection);
+            SeedPreExistingTargetData(connection);
+
+            var options = new MigrationOptions
+            {
+                SourcePath = Fixture("legacy-smarthome-store.synthetic.json"),
+                ConnectionString = TestDatabase.Connection,
+                BackupDirectory = backupDirectory
+            };
+
+            var result = LegacyMigrationRunner.Run(options);
+
+            Assert.False(result.Passed);
+            Assert.Equal(1, result.ExitCode);
+            Assert.False(result.Checks["target-empty-or-opted-in"]);
+            Assert.False(result.Checks["transaction-committed"]);
+            Assert.Contains(result.Errors, e => e.Contains("--allow-non-empty-target", StringComparison.Ordinal));
+
+            // Existing rows, counters, and telemetry must remain untouched.
+            Assert.Equal(1L, Scalar(connection, "SELECT count(*) FROM \"Readings\""));
+            Assert.Equal(1L, Scalar(connection, "SELECT count(*) FROM \"Logs\""));
+            Assert.Equal(0L, Scalar(connection, "SELECT count(*) FROM \"LegacyMigrationLedger\""));
+            Assert.Equal("10,20,30,40", ScalarText(connection,
+                "SELECT \"TotalPumpRuns\" || ',' || \"TotalPirDetections\" || ',' || \"TotalRainEvents\" || ',' || \"TotalFireAlerts\" FROM \"State\" WHERE \"Id\" = 1"));
+            var telemetryJson = ScalarText(connection, "SELECT \"LatestTelemetryJson\"::text FROM \"State\" WHERE \"Id\" = 1");
+            using var doc = JsonDocument.Parse(telemetryJson);
+            Assert.Equal(25.5, doc.RootElement.GetProperty("temp").GetDouble());
+        }
+        finally
+        {
+            try
+            {
+                Execute(connection, "DROP TABLE IF EXISTS \"LegacyMigrationLedger\";");
+                ResetLegacyState(connection);
+            }
+            finally
+            {
+                connection.Close();
+                if (Directory.Exists(backupDirectory)) Directory.Delete(backupDirectory, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void NonEmptyTargetWithExplicitOptInPreservesExistingDataAndReRunsIdempotently()
+    {
+        using var connection = new NpgsqlConnection(TestDatabase.Connection);
+        connection.Open();
+
+        var backupDirectory = Path.Combine(Path.GetTempPath(), "smarthome-db003-optin-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(backupDirectory);
+
+        try
+        {
+            ResetLegacyState(connection);
+            SeedPreExistingTargetData(connection);
+
+            var options = new MigrationOptions
+            {
+                SourcePath = Fixture("legacy-smarthome-store.synthetic.json"),
+                ConnectionString = TestDatabase.Connection,
+                BackupDirectory = backupDirectory,
+                AllowNonEmptyTarget = true
+            };
+
+            var first = LegacyMigrationRunner.Run(options);
+            Assert.True(first.Passed, LegacyMigrationRunner.ToText(first));
+            Assert.Equal(0, first.ExitCode);
+            Assert.True(first.Checks["target-empty-or-opted-in"]);
+            Assert.True(first.Checks["counters-preserved-exactly"]);
+            Assert.True(first.Checks["transaction-committed"]);
+            Assert.Equal("preserved-existing-target-telemetry", first.Import.LatestTelemetrySource);
+
+            // Existing rows + legacy rows, existing counters + legacy counters, existing telemetry preserved.
+            Assert.Equal(8L, Scalar(connection, "SELECT count(*) FROM \"Readings\""));
+            Assert.Equal(7L, Scalar(connection, "SELECT count(*) FROM \"Logs\""));
+            Assert.Equal("17,32,33,42", ScalarText(connection,
+                "SELECT \"TotalPumpRuns\" || ',' || \"TotalPirDetections\" || ',' || \"TotalRainEvents\" || ',' || \"TotalFireAlerts\" FROM \"State\" WHERE \"Id\" = 1"));
+            var telemetryJson = ScalarText(connection, "SELECT \"LatestTelemetryJson\"::text FROM \"State\" WHERE \"Id\" = 1");
+            using (var doc = JsonDocument.Parse(telemetryJson))
+                Assert.Equal(25.5, doc.RootElement.GetProperty("temp").GetDouble());
+
+            // Re-running the same source must remain idempotent with zero duplicates and zero double-counting.
+            var second = LegacyMigrationRunner.Run(options);
+            Assert.True(second.Passed, LegacyMigrationRunner.ToText(second));
+            Assert.Equal(0, second.Import.NewReadings);
+            Assert.Equal(0, second.Import.NewLogs);
+            Assert.True(second.Import.StateAlreadyApplied);
+            Assert.False(second.Import.StateApplied);
+            Assert.Equal(8L, Scalar(connection, "SELECT count(*) FROM \"Readings\""));
+            Assert.Equal(7L, Scalar(connection, "SELECT count(*) FROM \"Logs\""));
+            Assert.Equal("17,32,33,42", ScalarText(connection,
+                "SELECT \"TotalPumpRuns\" || ',' || \"TotalPirDetections\" || ',' || \"TotalRainEvents\" || ',' || \"TotalFireAlerts\" FROM \"State\" WHERE \"Id\" = 1"));
+        }
+        finally
+        {
+            try
+            {
+                Execute(connection, "DROP TABLE IF EXISTS \"LegacyMigrationLedger\";");
+                ResetLegacyState(connection);
+            }
+            finally
+            {
+                connection.Close();
+                if (Directory.Exists(backupDirectory)) Directory.Delete(backupDirectory, recursive: true);
+            }
+        }
+    }
+
+    private static void SeedPreExistingTargetData(NpgsqlConnection connection) => Execute(connection, """
+        INSERT INTO "Readings" ("Timestamp", "Temp", "Hum", "Soil", "Flame", "FireAlert", "Rain", "PumpOn")
+        VALUES ('2026-12-04T00:00:00Z', 25.5, 60.0, 50, 4095, false, false, false);
+        INSERT INTO "Logs" ("Timestamp", "Category", "Source", "Message")
+        VALUES ('2026-12-04T00:00:00Z', 'HE_THONG', 'EXISTING', 'Pre-existing live log');
+        UPDATE "State"
+        SET "TotalPumpRuns" = 10, "TotalPirDetections" = 20, "TotalRainEvents" = 30,
+            "TotalFireAlerts" = 40, "LatestTelemetryJson" = '{"temp":25.5,"online":false}'::jsonb
+        WHERE "Id" = 1;
+        """);
+
     private static void ResetLegacyState(NpgsqlConnection connection) => Execute(connection, """
         TRUNCATE TABLE "Readings", "Logs" RESTART IDENTITY;
         UPDATE "State"
