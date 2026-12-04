@@ -159,15 +159,15 @@
 
     task('FW-002', 'Test thực tế các kịch bản tự động & mất Wi-Fi trên mạch thật', 'TV2 — Firmware', 'P0', 'doing',
       'Cắm mạch test đủ: báo cháy ngắt bơm, đất khô tự tưới/khóa bơm sau 5 lần, mưa thu giàn phơi, nút bấm khi rớt Wi-Fi.', {
-        revision: 4, updated: today,
-        scope: 'Đã kiểm tra Serial sơ bộ và telemetry MQTT; cảm biến lửa đang báo cháy liên tục, chưa đạt nghiệm thu',
+        revision: 5, updated: '2026-12-05',
+        scope: 'Đã kiểm tra Serial/MQTT và khoanh vùng tín hiệu lửa dao động; chưa đạt nghiệm thu',
         branch: 'khoa-sky/graphify-integration (theo dõi bằng chứng mạch thật)',
         dependencies: ['DOC-001'],
-        evidence: [{ label: 'Checklist kiểm thử mạch', href: 'evidence/firmware-checklist-snapshot.md' }, { label: 'Kiểm tra COM7 04/12', href: 'evidence/com7-serial-2026-12-04.md' }, { label: 'Quan sát MQTT khi báo cháy', href: 'evidence/iot-hardware-observation-2026-12-04.md' }],
+        evidence: [{ label: 'Checklist kiểm thử mạch', href: 'evidence/firmware-checklist-snapshot.md' }, { label: 'Kiểm tra COM7 04/12', href: 'evidence/com7-serial-2026-12-04.md' }, { label: 'Quan sát MQTT khi báo cháy', href: 'evidence/iot-hardware-observation-2026-12-04.md' }, { label: 'Chẩn đoán tín hiệu lửa 05/12', href: 'evidence/flame-diagnosis-2026-12-05.md' }],
         milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
         testLevel: 'verified',
-        testResult: 'COM7 Serial lượt trước đạt; MQTT broker lượt này nhận 13 gói/14 giây. fireAlert=true liên tục, flame chủ yếu 0, rain=true; chưa đạt kiểm thử phần cứng toàn bộ.',
-        limits: 'Arduino IDE giữ COM7 ở lượt này. Chưa xác định lỗi cảm biến lửa/mưa; MQTT topic công khai không có deviceId. Chưa thử ngõ ra vật lý, 5 lệnh, mất Wi-Fi hoặc Backend/Web/Mobile.'
+        testResult: 'COM7 Serial lượt trước đạt; MQTT 04/12 nhận 13 gói báo cháy, lượt 05/12 nhận 11 gói với flame 865→0 và fireAlert=true 1/11. Chân ADC/cách đọc khớp tài liệu MKE-S04/ESP32.',
+        limits: 'Chưa đo điện áp SIG, che mắt cảm biến hoặc xác minh dây/firmware nạp; Arduino IDE giữ COM7. Topic công khai không có deviceId; chưa thử ngõ ra vật lý, 5 lệnh, mất Wi-Fi hoặc E2E.'
       }),
 
     task('OPS-001', 'Chạy ổn định PostgreSQL bằng Docker Compose ở máy local', 'Vận hành (plan-deployment) — máy A', 'P0', 'done',
@@ -344,12 +344,12 @@
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-04.13',
-    updatedAt: "2026-12-04T23:55:00+07:00",
-    today,
-    note: 'MQTT đang nhận telemetry nhưng báo cháy liên tục (flame chủ yếu 0) và báo mưa. FW-002 đang làm, cần xử lý cảm biến/đấu dây trước kiểm thử ngõ ra. 17/34 task đạt,11/12 mốc ngày04/12; chưa nghiệm thu toàn luồng.',
+    revision: '2026-12-05.1',
+    updatedAt: "2026-12-05T00:01:00+07:00",
+    today: '2026-12-05',
+    note: 'MQTT cho thấy flame dao động 865→0; firmware/IO34 khớp tài liệu cảm biến, nguyên nhân vật lý chưa xác định. FW-002 đang làm; 17/34 task đạt,0/1 mốc ngày05/12. Chưa nghiệm thu toàn luồng.',
     components: [
-      { name: '1. Firmware ESP32', code: 'Đã có 2 sketch', tests: 'COM7 boot; MQTT 13 gói; flame=0/fireAlert=true, rain=true', integrated: 'Đã có bản nền', accepted: 'Chưa đạt; cần xử lý cảm biến và thử ngõ ra thật' },
+      { name: '1. Firmware ESP32', code: 'Đã có 2 sketch', tests: 'COM7 boot; MQTT flame dao động 865→0; chưa đo SIG', integrated: 'Đã có bản nền', accepted: 'Chưa đạt; cần xử lý cảm biến và thử ngõ ra thật' },
       { name: '2. Backend & DB', code: 'JSON (master) · PostgreSQL (nhánh)', tests: '12/12 DB và38/38 server đạt; có log/TRX', integrated: 'Bản PostgreSQL chưa gộp', accepted: 'Chờ chạy toàn luồng' },
       { name: '3. Web React', code: 'Đang nâng cấp HTTPS & dedup', tests: '15/15 tests và production build đạt', integrated: 'Bản nâng cấp chưa gộp', accepted: 'Chờ test chung với mạch' },
       { name: '4. Mobile Expo', code: 'Đang nâng cấp URL & dedup', tests: '18/18 helpers; export Android/iOS đạt', integrated: 'Bản nâng cấp chưa gộp', accepted: 'Chờ cài thử trên điện thoại' },
@@ -380,16 +380,22 @@
         title: 'Chốt các đầu ra riêng trước khi tích hợp',
         note: 'Giữ kết quả10/10 mốc tích hợp cũ; Graphify và thử ESP32 qua COM7/MQTT. Cảnh báo lửa liên tục; chưa nghiệm thu.',
         taskIds: ['INT-000', 'DB-002', 'OPS-001', 'API-005', 'WEB-001', 'MOB-001', 'DOC-004', 'INT-001', 'INT-002', 'DOC-002', 'TRACK-004', 'FW-002']
+      },
+      {
+        date: '2026-12-05',
+        title: 'Chẩn đoán cảm biến lửa trên mạch thật',
+        note: 'Đối chiếu mã với nhà sản xuất, đo luồng MQTT chỉ đọc; chờ thử che mắt và kiểm tra dây/điện áp SIG.',
+        taskIds: ['FW-002']
       }
     ],
     blockers: [
       { id: 'B-04', priority: 'P0', title: 'Nhánh tích hợp chờ review master; bảo mật/backup và nghiệm thu còn thiếu', owner: 'Nhóm trưởng / Cả nhóm', tasks: ['INT-003','API-003','FW-001','OPS-003'], detail: 'Bản integration đủ checks để nhận việc; chưa phải production. Chưa merge master, chuyển dữ liệu cũ, auth/MQTT TLS, backup/restore hoặc E2E thiết bị.' },
-      { id: 'B-03', priority: 'P0', title: 'Cảnh báo lửa liên tục; chưa nghiệm thu ESP32 và điện thoại thật', owner: 'Firmware + Cả nhóm', tasks: ['FW-002','E2E-001','E2E-002'], detail: 'MQTT nhận fireAlert=true với flame chủ yếu 0 và rain=true; cần xác nhận tình trạng thực, dây/nguồn/ngõ cảm biến. Chưa thử ngõ ra và broker → Backend → Web/Mobile toàn luồng.' }
+      { id: 'B-03', priority: 'P0', title: 'Tín hiệu lửa tụt về 0; chưa nghiệm thu ESP32 và điện thoại thật', owner: 'Firmware + Cả nhóm', tasks: ['FW-002','E2E-001','E2E-002'], detail: 'MQTT 05/12 cho thấy flame dao động 865→0. Chưa có phép che mắt, đo SIG/GND hay xác nhận dây, nên chưa phân biệt cảm biến/nguồn/tiếp xúc/môi trường. Chưa thử ngõ ra và E2E.' }
     ],
     nextActions: [
       'Thành viên fetch nhánh integration và tạo worktree/nhánh riêng theo TEAM_WORKFLOW_AND_GIT_RULES.',
       'Reviewer xử lý INT-003; Backend tiếp tục DB-003/OPS-003 và bảo mật theo dependency.',
-      'Firmware kiểm tra nguyên nhân flame=0/rain=true, sau đó phối hợp thử ngõ ra vật lý và runtime với Web/Mobile; lưu bằng chứng E2E.',
+      'Firmware che mắt cảm biến lửa, kiểm tra dây/nguồn/SIG→IO34 và đo điện áp khi có đồng hồ; sau đó thử ngõ ra vật lý và E2E.',
       'Hoàn tất auth/MQTT TLS, backup/restore trước khi triển khai HTTPS/WebSocket lên Internet.'
     ],
     journal: [
@@ -536,6 +542,14 @@
         taskIds: ['FW-002'],
         snapshot: 'FW-002 vẫn đang làm. Chưa chứng minh thiết bị vật lý hoặc nghiệm thu E2E; ưu tiên xử lý cảm biến lửa và xác nhận mưa trước khi thử cơ cấu chấp hành.',
         evidence: [{ label: 'Ma trận quan sát và giới hạn', href: 'evidence/iot-hardware-observation-2026-12-04.md' }]
+      },
+      {
+        at: '2026-12-05T00:01:00+07:00',
+        title: 'Khoanh vùng tín hiệu lửa về 0',
+        result: '11 gói MQTT: flame 865→0, fireAlert=true 1/11; không cố định 0 mọi phiên. MKE-S04 là analog 0–3.3V và ví dụ nhà sản xuất dùng GPIO34; firmware checkout cũng analogRead(34).',
+        taskIds: ['FW-002'],
+        snapshot: 'FW-002 đang làm; nguyên nhân cuối cùng chưa xác định, chưa tick nghiệm thu. Chờ phép thử che mắt cảm biến và đo SIG/GND/đấu dây.',
+        evidence: [{ label: 'Chẩn đoán và phép phân biệt', href: 'evidence/flame-diagnosis-2026-12-05.md' }]
       }
     ]
   };
