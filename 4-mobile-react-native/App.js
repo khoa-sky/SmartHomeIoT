@@ -28,6 +28,10 @@ import {
   sendMobileCommand
 } from './src/services/mobileApi';
 import {
+  mergeEventLogs,
+  mergeHistorySamples
+} from './src/services/eventDedup';
+import {
   CARD_SHADOW,
   DARK_THEME,
   LIGHT_THEME,
@@ -158,7 +162,7 @@ export default function App() {
         fetchMobileDeviceStatus(targetIp),
         fetchMobileConnectionInfo(targetIp),
         fetchMobileAnalyticsSummary(targetIp),
-        fetchMobileSensorHistory(targetIp, 30),
+        fetchMobileSensorHistory(targetIp, 50),
         fetchMobileEventLogs(targetIp, 'ALL', 100)
       ]);
 
@@ -188,11 +192,13 @@ export default function App() {
     }
 
     if (historyRes.status === 'fulfilled' && Array.isArray(historyRes.value)) {
-      setHistory(historyRes.value);
+      setHistory((prevHistory) =>
+        mergeHistorySamples(prevHistory, historyRes.value, 50)
+      );
     }
 
     if (logsRes.status === 'fulfilled' && Array.isArray(logsRes.value)) {
-      setLogs(logsRes.value);
+      setLogs((prevLogs) => mergeEventLogs(prevLogs, logsRes.value, 120));
     }
 
     return anySuccess;
@@ -269,19 +275,21 @@ export default function App() {
             setFireDismissed(false);
           }
 
-          setHistory((prevHist) => {
-            const next = [
-              ...prevHist,
-              {
-                id: Date.now(),
-                timestamp: data.lastUpdated || new Date().toISOString(),
-                temp: data.temp,
-                hum: data.hum,
-                soil: data.soil
-              }
-            ];
-            return next.slice(-30);
-          });
+          setHistory((prevHist) =>
+            mergeHistorySamples(
+              prevHist,
+              [
+                {
+                  id: Date.now(),
+                  timestamp: data.lastUpdated || new Date().toISOString(),
+                  temp: data.temp,
+                  hum: data.hum,
+                  soil: data.soil
+                }
+              ],
+              50
+            )
+          );
         });
 
         connection.on('ReceiveSummary', (sum) => {
@@ -290,7 +298,7 @@ export default function App() {
 
         connection.on('NewEventLog', (logItem) => {
           if (cancelled || !logItem) return;
-          setLogs((prevLogs) => [logItem, ...prevLogs.slice(0, 119)]);
+          setLogs((prevLogs) => mergeEventLogs(prevLogs, [logItem], 120));
           fetchMobileAnalyticsSummary(ip)
             .then((sum) => {
               if (!cancelled && sum) setSummary(sum);
@@ -394,16 +402,20 @@ export default function App() {
           }
           if (hasValueDiff) {
             setHistory((prevHist) =>
-              [
-                ...prevHist,
-                {
-                  id: Date.now(),
-                  timestamp: latest.lastUpdated || new Date().toISOString(),
-                  temp: latest.temp,
-                  hum: latest.hum,
-                  soil: latest.soil
-                }
-              ].slice(-30)
+              mergeHistorySamples(
+                prevHist,
+                [
+                  {
+                    id: Date.now(),
+                    timestamp:
+                      latest.lastUpdated || new Date().toISOString(),
+                    temp: latest.temp,
+                    hum: latest.hum,
+                    soil: latest.soil
+                  }
+                ],
+                50
+              )
             );
           }
         }
@@ -470,8 +482,9 @@ export default function App() {
   }, [serverIp, activeIp]);
 
   const handleSelectPresetIp = useCallback((ip) => {
-    setServerIp(ip);
-    setActiveIp(ip);
+    const normalized = normalizeServerInput(ip);
+    setServerIp(normalized);
+    setActiveIp(normalized);
   }, []);
 
   // Đồng bộ commit 6960190: Kiểm tra brokerDelivered === false

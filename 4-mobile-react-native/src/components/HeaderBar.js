@@ -363,14 +363,14 @@ function HeaderBar({
               ]}
               value={serverIp}
               onChangeText={onChangeServerIp}
-              placeholder="IP Wi-Fi máy chạy C# (VD: 192.168.1.31)…"
+              placeholder="URL Server C# hoặc IP LAN (VD: https://host:8443/smarthome)…"
               placeholderTextColor={theme.textMuted}
               autoCapitalize="none"
               autoCorrect={false}
-              keyboardType="numbers-and-punctuation"
+              keyboardType="url"
               returnKeyType="done"
               onSubmitEditing={onSubmitIp}
-              accessibilityLabel="Địa chỉ IP LAN của máy tính chạy Backend C#"
+              accessibilityLabel="Địa chỉ URL hoặc IP LAN của máy tính chạy Backend C#"
             />
             <TouchableOpacity
               onPress={onSubmitIp}
@@ -399,7 +399,7 @@ function HeaderBar({
             </TouchableOpacity>
           </View>
           <Text style={[styles.helperText, { color: theme.textSecondary }]}>
-            Điện thoại &amp; Laptop chung Wi-Fi (cổng 5000). Máy ảo Android dùng 10.0.2.2.
+            LAN: IP + cổng 5000. 4G: URL HTTPS public đầy đủ scheme/port/path. Máy ảo Android: 10.0.2.2.
           </Text>
         </View>
       ) : null}

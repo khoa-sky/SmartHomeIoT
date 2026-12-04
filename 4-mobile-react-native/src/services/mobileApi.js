@@ -4,6 +4,11 @@
 // =========================================================================
 
 import { NativeModules } from 'react-native';
+import {
+  extractServerHost,
+  joinServerPath,
+  normalizeServerUrl
+} from './serverUrl';
 
 // Tự động phát hiện địa chỉ IP Wi-Fi LAN của máy tính đang chạy Expo Metro Bundler
 function detectExpoHostIp() {
@@ -26,31 +31,23 @@ export const DEFAULT_SERVER_PORT = '5000';
 const REQUEST_TIMEOUT_MS = 5000;
 
 export function normalizeServerInput(rawInput = DEFAULT_SERVER_IP) {
-  let clean = String(rawInput || DEFAULT_SERVER_IP).trim();
-  clean = clean.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-  if (!clean) {
-    return `${DEFAULT_SERVER_IP}:${DEFAULT_SERVER_PORT}`;
-  }
-  if (/:\d+$/.test(clean)) {
-    return clean;
-  }
-  return `${clean}:${DEFAULT_SERVER_PORT}`;
+  return normalizeServerUrl(rawInput, DEFAULT_SERVER_IP);
 }
 
 export function extractHostOnly(rawInput = DEFAULT_SERVER_IP) {
-  return normalizeServerInput(rawInput).replace(/:\d+$/, '');
+  return extractServerHost(rawInput, DEFAULT_SERVER_IP);
 }
 
 export function buildBaseUrl(serverIp = DEFAULT_SERVER_IP) {
-  return `http://${normalizeServerInput(serverIp)}`;
+  return normalizeServerUrl(serverIp, DEFAULT_SERVER_IP);
 }
 
 export function buildSignalRUrl(serverIp = DEFAULT_SERVER_IP) {
-  return `${buildBaseUrl(serverIp)}/hubs/smarthome`;
+  return joinServerPath(buildBaseUrl(serverIp), '/hubs/smarthome');
 }
 
 export function getMobileExportCsvUrl(serverIp = DEFAULT_SERVER_IP) {
-  return `${buildBaseUrl(serverIp)}/api/analytics/export-csv`;
+  return joinServerPath(buildBaseUrl(serverIp), '/api/analytics/export-csv');
 }
 
 async function fetchJsonWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
@@ -93,26 +90,33 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEO
 
 export async function fetchServerRootInfo(serverIp) {
   try {
-    return await fetchJsonWithTimeout(`${buildBaseUrl(serverIp)}/`);
+    return await fetchJsonWithTimeout(buildBaseUrl(serverIp));
   } catch {
     return null;
   }
 }
 
 export async function fetchMobileDeviceStatus(serverIp) {
-  return fetchJsonWithTimeout(`${buildBaseUrl(serverIp)}/api/device/status`);
+  return fetchJsonWithTimeout(
+    joinServerPath(buildBaseUrl(serverIp), '/api/device/status')
+  );
 }
 
 export async function fetchMobileConnectionInfo(serverIp) {
-  return fetchJsonWithTimeout(`${buildBaseUrl(serverIp)}/api/device/connection`);
+  return fetchJsonWithTimeout(
+    joinServerPath(buildBaseUrl(serverIp), '/api/device/connection')
+  );
 }
 
 export async function sendMobileCommand(serverIp, cmd, value) {
-  const data = await fetchJsonWithTimeout(`${buildBaseUrl(serverIp)}/api/device/command`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ cmd, value })
-  });
+  const data = await fetchJsonWithTimeout(
+    joinServerPath(buildBaseUrl(serverIp), '/api/device/command'),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cmd, value })
+    }
+  );
 
   if (data && data.success === false) {
     throw new Error(data.error || 'Lệnh điều khiển không hợp lệ');
@@ -121,11 +125,18 @@ export async function sendMobileCommand(serverIp, cmd, value) {
 }
 
 export async function fetchMobileAnalyticsSummary(serverIp) {
-  return fetchJsonWithTimeout(`${buildBaseUrl(serverIp)}/api/analytics/summary`);
+  return fetchJsonWithTimeout(
+    joinServerPath(buildBaseUrl(serverIp), '/api/analytics/summary')
+  );
 }
 
-export async function fetchMobileSensorHistory(serverIp, limit = 30) {
-  return fetchJsonWithTimeout(`${buildBaseUrl(serverIp)}/api/analytics/history?limit=${limit}`);
+export async function fetchMobileSensorHistory(serverIp, limit = 50) {
+  return fetchJsonWithTimeout(
+    joinServerPath(
+      buildBaseUrl(serverIp),
+      `/api/analytics/history?limit=${limit}`
+    )
+  );
 }
 
 export async function fetchMobileEventLogs(
@@ -142,7 +153,10 @@ export async function fetchMobileEventLogs(
     params.set('keyword', keyword.trim());
   }
   return fetchJsonWithTimeout(
-    `${buildBaseUrl(serverIp)}/api/analytics/logs?${params.toString()}`
+    joinServerPath(
+      buildBaseUrl(serverIp),
+      `/api/analytics/logs?${params.toString()}`
+    )
   );
 }
 
@@ -154,7 +168,7 @@ export async function fetchMobileEventLogs(
 export async function clearMobileEventLogs(serverIp) {
   try {
     const data = await fetchJsonWithTimeout(
-      `${buildBaseUrl(serverIp)}/api/analytics/logs`,
+      joinServerPath(buildBaseUrl(serverIp), '/api/analytics/logs'),
       { method: 'DELETE' }
     );
     return { supported: true, ...(data || {}) };

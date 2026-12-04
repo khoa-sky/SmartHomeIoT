@@ -191,10 +191,10 @@ function SettingsTab({
           ]}
         >
           <Text style={[styles.cardTitle, { color: theme.textPrimary }]}>
-            Địa chỉ IPv4 Server C# (Cổng 5000)
+            Địa chỉ Server C# (URL đầy đủ hoặc IP LAN)
           </Text>
           <Text style={[styles.cardSub, { color: theme.textSecondary }]}>
-            Nhập địa chỉ IP Wi-Fi của máy tính đang chạy SmartHome.Api để đồng bộ thời gian thực qua SignalR.
+            Nhập URL đầy đủ scheme/port/path (VD: https://host:8443/smarthome) hoặc IP LAN cũ (VD: 192.168.1.31) để đồng bộ thời gian thực qua SignalR.
           </Text>
 
           <View style={styles.inputRow}>
@@ -210,12 +210,12 @@ function SettingsTab({
               ]}
               value={serverIp}
               onChangeText={onChangeServerIp}
-              placeholder="VD: 192.168.1.31…"
+              placeholder="VD: https://host:8443/smarthome…"
               placeholderTextColor={theme.textMuted}
               autoCapitalize="none"
               autoCorrect={false}
-              keyboardType="numbers-and-punctuation"
-              accessibilityLabel="Địa chỉ IP Server Backend C#"
+              keyboardType="url"
+              accessibilityLabel="Địa chỉ URL hoặc IP Server Backend C#"
             />
             <TouchableOpacity
               onPress={onSubmitIp}
