@@ -1,0 +1,32 @@
+﻿# FW-002 Environment Check (raw)
+Timestamp: 2026-12-04 21:31:09 +07:00
+Machine: TKIENNN0512
+User: Admin
+OS: Microsoft Windows NT 10.0.26300.0
+PowerShell: 5.1.26100.9818
+WorkingDir: C:\Users\Admin\orca\workspaces\SmartHomeIoT\firmware-acceptance
+Branch: team/firmware-acceptance
+HEAD: 15d50d5f4274fcd0497fb644e0e6f0cdea297438
+
+## COM/Serial ports
+(none detected)
+
+## Toolchain
+arduino-cli : NOT FOUND
+pio : NOT FOUND
+platformio : NOT FOUND
+esptool.py : NOT FOUND
+python : FOUND (C:\Users\Admin\AppData\Local\Programs\Python\Python314\python.exe) :: Python 3.14.5
+pip : FOUND (C:\Users\Admin\AppData\Local\Programs\Python\Python314\Scripts\pip.exe) :: pip 26.1.1 from C:\Users\Admin\AppData\Local\Programs\Python\Python314\Lib\site-packages\pip (python 3.14)
+git : FOUND (C:\Program Files\Git\cmd\git.exe) :: git version 2.55.0.windows.5
+
+## Python packages (esptool/platformio/pyserial)
+(none matching)
+
+## BLOCKERS
+- No COM/serial port detected (no physical ESP32 board connected/visible).
+- arduino-cli: NOT FOUND (cannot compile/flash).
+- PlatformIO (pio): NOT FOUND (cannot compile/flash).
+- esptool: NOT FOUND (cannot flash/read chip).
+- No Wi-Fi credentials in firmware (placeholders remain) - cannot test MQTT runtime without editing secrets (out of scope / not requested).
+- Physical hardware (Vietduino ESP32 + sensors/actuators) not available in this environment; runtime acceptance cannot be executed.
