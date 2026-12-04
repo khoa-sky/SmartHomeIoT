@@ -12,6 +12,7 @@ import {
   Activity
 } from 'lucide-react';
 import { getExportCsvUrl } from '../services/apiClient';
+import { getEventLogId } from '../utils/eventLogs';
 
 const timeShortFormatter = new Intl.DateTimeFormat('vi-VN', {
   hour: '2-digit',
@@ -564,7 +565,7 @@ const AnalyticsView = memo(function AnalyticsView({
               </p>
             ) : (
               deviceSwitchingLogs.map((item, idx) => (
-                <div key={item.id || idx} className="aura-subcard p-3 text-[12px]">
+                <div key={getEventLogId(item) ?? idx} className="aura-subcard p-3 text-[12px]">
                   <p style={{ color: 'var(--text-primary)' }} className="font-medium">
                     {item.message}
                   </p>
@@ -600,7 +601,7 @@ const AnalyticsView = memo(function AnalyticsView({
               </p>
             ) : (
               pumpActivityLogs.map((item, idx) => (
-                <div key={item.id || idx} className="aura-subcard p-3 text-[12px]">
+                <div key={getEventLogId(item) ?? idx} className="aura-subcard p-3 text-[12px]">
                   <p style={{ color: 'var(--text-primary)' }} className="font-medium">
                     {item.message}
                   </p>
@@ -636,7 +637,7 @@ const AnalyticsView = memo(function AnalyticsView({
               </p>
             ) : (
               securityAlertLogs.map((item, idx) => (
-                <div key={item.id || idx} className="aura-subcard p-3 text-[12px]">
+                <div key={getEventLogId(item) ?? idx} className="aura-subcard p-3 text-[12px]">
                   <p style={{ color: 'var(--text-primary)' }} className="font-medium">
                     {item.message}
                   </p>
@@ -784,7 +785,7 @@ const AnalyticsView = memo(function AnalyticsView({
               ) : (
                 filteredLogs.map((item, idx) => (
                   <tr
-                    key={item.id || idx}
+                    key={getEventLogId(item) ?? idx}
                     style={{ borderColor: 'var(--border-color)' }}
                     className="hover:bg-black/[0.015] dark:hover:bg-white/[0.015] transition-colors"
                   >
@@ -839,4 +840,3 @@ const AnalyticsView = memo(function AnalyticsView({
 });
 
 export default AnalyticsView;
-

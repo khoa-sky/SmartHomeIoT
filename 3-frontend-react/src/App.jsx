@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
-import * as signalR from '@microsoft/signalr';
 import {
-  SIGNALR_HUB_URL,
+  HUB_EVENTS,
+  createHubConnection,
   fetchServerRootInfo,
   fetchDeviceStatus,
   fetchConnectionInfo,
@@ -11,6 +11,12 @@ import {
   fetchEventLogs,
   clearEventLogs
 } from './services/apiClient';
+import {
+  dedupeEventLogs,
+  getEventLogId,
+  mergeEventLogs,
+  upsertEventLog
+} from './utils/eventLogs';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import SensorOverviewGrid from './components/SensorOverviewGrid';
@@ -163,6 +169,8 @@ export default function App() {
 
   const prevTelemetryRef = useRef(null);
   const toastTimerRef = useRef(null);
+  const inFlightLogFetchCountRef = useRef(0);
+  const inFlightRealtimeLogsRef = useRef([]);
 
   function showToast(message, tone = 'default') {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -177,14 +185,9 @@ export default function App() {
     let retryTimer = null;
     loadInitialData();
 
-    const connection = new signalR.HubConnectionBuilder()
-      .withUrl(SIGNALR_HUB_URL, {
-        withCredentials: false
-      })
-      .withAutomaticReconnect([0, 1500, 3000, 5000])
-      .build();
+    const connection = createHubConnection();
 
-    connection.on('ReceiveTelemetry', (data) => {
+    connection.on(HUB_EVENTS.TELEMETRY, (data) => {
       if (disposed || !data) return;
       const prev = prevTelemetryRef.current;
       if (prev) {
@@ -239,13 +242,16 @@ export default function App() {
       });
     });
 
-    connection.on('ReceiveSummary', (sum) => {
+    connection.on(HUB_EVENTS.SUMMARY, (sum) => {
       if (!disposed && sum) setSummary(sum);
     });
 
-    connection.on('NewEventLog', (logItem) => {
+    connection.on(HUB_EVENTS.EVENT_LOG, (logItem) => {
       if (disposed || !logItem) return;
-      setLogs((prevLogs) => [logItem, ...prevLogs.slice(0, 149)]);
+      if (inFlightLogFetchCountRef.current > 0) {
+        inFlightRealtimeLogsRef.current.push(logItem);
+      }
+      setLogs((prevLogs) => upsertEventLog(prevLogs, logItem));
       fetchAnalyticsSummary().then(setSummary).catch(() => {});
     });
 
@@ -354,14 +360,15 @@ export default function App() {
   }, [telemetry.fireAlert, fireDismissed, soundEnabled]);
 
   async function loadInitialData() {
+    inFlightLogFetchCountRef.current += 1;
     try {
       const [rootInfo, st, conn, sum, hist, evLogs] = await Promise.all([
         fetchServerRootInfo(),
         fetchDeviceStatus().catch(() => null),
         fetchConnectionInfo().catch(() => null),
         fetchAnalyticsSummary().catch(() => null),
-        fetchSensorHistory(30).catch(() => []),
-        fetchEventLogs('ALL', 120).catch(() => [])
+        fetchSensorHistory(30).catch(() => null),
+        fetchEventLogs('ALL', 120).catch(() => null)
       ]);
 
       if (rootInfo?.lanIpAddress && rootInfo.lanIpAddress !== '127.0.0.1') {
@@ -381,9 +388,21 @@ export default function App() {
       if (conn) setConnMeta((prev) => ({ ...prev, ...conn }));
       if (sum) setSummary(sum);
       if (Array.isArray(hist)) setHistory(hist);
-      if (Array.isArray(evLogs)) setLogs(evLogs);
+      if (Array.isArray(evLogs)) {
+        const bufferedRealtime = inFlightRealtimeLogsRef.current.slice();
+        if (evLogs.length === 0) {
+          setLogs(dedupeEventLogs(bufferedRealtime));
+        } else {
+          setLogs((prevLogs) => mergeEventLogs(evLogs, [...bufferedRealtime, ...prevLogs]));
+        }
+      }
     } catch {
       // Đợi Backend C# khởi động
+    } finally {
+      inFlightLogFetchCountRef.current = Math.max(0, inFlightLogFetchCountRef.current - 1);
+      if (inFlightLogFetchCountRef.current === 0) {
+        inFlightRealtimeLogsRef.current = [];
+      }
     }
   }
 
@@ -419,12 +438,14 @@ export default function App() {
     try {
       const res = await clearEventLogs();
       if (res?.supported) {
-        if (Array.isArray(res?.logs)) setLogs(res.logs);
+        inFlightRealtimeLogsRef.current = [];
+        if (Array.isArray(res?.logs)) setLogs(dedupeEventLogs(res.logs));
         else setLogs([]);
         if (res?.summary) setSummary(res.summary);
         setConfirmClearModal(false);
         showToast('Đã đặt lại nhật ký sự kiện và bộ đếm thống kê.', 'success');
       } else {
+        inFlightRealtimeLogsRef.current = [];
         setLogs([]);
         setConfirmClearModal(false);
         showToast(
@@ -720,7 +741,7 @@ export default function App() {
                       ) : (
                         gardenLogs.slice(0, 3).map((item, idx) => (
                           <div
-                            key={item.id || idx}
+                            key={getEventLogId(item) ?? idx}
                             className="aura-subcard px-3 py-2 flex items-center justify-between gap-2 text-[12px]"
                           >
                             <span
@@ -818,7 +839,7 @@ export default function App() {
                   ) : (
                     securityLogs.map((item, idx) => (
                       <div
-                        key={item.id || idx}
+                        key={getEventLogId(item) ?? idx}
                         className="aura-subcard p-3 flex items-start justify-between gap-3 text-[12px]"
                       >
                         <div className="space-y-0.5 min-w-0">

@@ -11,6 +11,7 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import { NAV_ITEMS } from './Sidebar';
+import { getEventLogId } from '../utils/eventLogs';
 
 const dateFormatter = new Intl.DateTimeFormat('vi-VN', {
   weekday: 'long',
@@ -362,7 +363,7 @@ const Header = memo(function DashboardHeader({
                 <div className="space-y-2 max-h-60 overflow-y-auto">
                   {recentLogs.slice(0, 4).map((item, idx) => (
                     <div
-                      key={item.id || idx}
+                      key={getEventLogId(item) ?? idx}
                       className="aura-subcard p-2.5 text-[12px]"
                     >
                       <p

@@ -1,47 +1,191 @@
-// Kết nối đồng bộ với Backend C# qua Vite Reverse Proxy (cổng 5173/5174..., không lo lỗi CORS)
-// Nếu chạy bản build độc lập ngoài Vite dev server thì tự động fallback sang cổng 5000 của Server C#
-const getBackendBaseUrl = () => {
-  if (typeof window === 'undefined') return 'http://localhost:5000';
-  if (import.meta.env.DEV || window.location.port === '5173' || window.location.port === '5174') {
-    return ''; // Dùng đường dẫn tương đối đi qua Vite Proxy (/api & /hubs)
-  }
-  const host = window.location.hostname || 'localhost';
-  return `http://${host}:5000`;
-};
+import * as signalR from '@microsoft/signalr';
 
-export const API_BASE_URL = getBackendBaseUrl();
-export const SIGNALR_HUB_URL = `${API_BASE_URL}/hubs/smarthome`;
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
-export function getLanDirectBackendUrl() {
-  const host = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
-  return `http://${host}:5000`;
+function isLoopbackHost(hostname = '') {
+  return LOOPBACK_HOSTS.has(String(hostname).toLowerCase());
 }
 
-export async function fetchServerRootInfo() {
+function stripBaseSuffix(value) {
+  return value.replace(/[?#].*$/, '').replace(/\/+$/, '');
+}
+
+function isSchemeOnly(value) {
+  return /^[a-z][a-z0-9+.-]*:$/i.test(value);
+}
+
+function getDefaultEnv() {
+  const metaEnv = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : undefined;
+  return {
+    VITE_API_BASE_URL: metaEnv
+      ? import.meta.env.VITE_API_BASE_URL
+      : typeof process !== 'undefined'
+      ? process.env?.VITE_API_BASE_URL
+      : undefined,
+    DEV: metaEnv ? Boolean(import.meta.env.DEV) : false
+  };
+}
+
+function getDefaultLocation() {
+  return typeof window !== 'undefined' && window.location ? window.location : undefined;
+}
+
+/**
+ * Chuẩn hóa giá trị VITE_API_BASE_URL:
+ * - Rỗng / '/' / 'same-origin' => '' (dùng đường dẫn tương đối same-origin / Vite dev proxy)
+ * - Đường dẫn tương đối '/prefix/' => '/prefix'
+ * - URL đầy đủ 'https://api.example.com/' => 'https://api.example.com'
+ * - Nếu trang đang mở qua HTTPS mà cấu hình nhầm 'http://...', tự động bảo vệ khỏi lỗi Mixed Content:
+ *   + Nếu trỏ về loopback hoặc cùng hostname hiện tại => dùng '' (same-origin HTTPS)
+ *   + Nếu trỏ tới domain khác => nâng cấp giao thức lên 'https://'
+ */
+export function normalizeApiBaseUrl(rawBaseUrl, location = getDefaultLocation()) {
+  if (typeof rawBaseUrl !== 'string') return '';
+  const trimmed = rawBaseUrl.trim();
+  if (!trimmed || trimmed === '/' || trimmed.toLowerCase() === 'same-origin') {
+    return '';
+  }
+
+  if (trimmed.startsWith('/')) {
+    if (trimmed.startsWith('//')) {
+      const proto = location?.protocol === 'http:' ? 'http:' : 'https:';
+      const candidate = stripBaseSuffix(`${proto}${trimmed}`);
+      return isSchemeOnly(candidate) ? '' : candidate;
+    }
+    return stripBaseSuffix(trimmed);
+  }
+
+  const stripped = stripBaseSuffix(trimmed);
+  if (isSchemeOnly(stripped)) return '';
+
+  if (location?.protocol === 'https:' && /^http:\/\//i.test(stripped)) {
+    try {
+      const parsed = new URL(stripped);
+      const pageHost = location.hostname || '';
+      if (
+        (isLoopbackHost(parsed.hostname) && pageHost && !isLoopbackHost(pageHost)) ||
+        (pageHost && parsed.hostname.toLowerCase() === pageHost.toLowerCase())
+      ) {
+        return '';
+      }
+      parsed.protocol = 'https:';
+      return parsed.toString().replace(/\/+$/, '');
+    } catch {
+      return stripped.replace(/^http:\/\//i, 'https://');
+    }
+  }
+
+  return stripped;
+}
+
+/**
+ * Xác định base URL thống nhất cho toàn bộ REST API, SignalR Hub, Root Info và CSV Export:
+ * 1. Ưu tiên VITE_API_BASE_URL nếu được cấu hình.
+ * 2. Khi không cấu hình VITE_API_BASE_URL: mặc định dùng '' (same-origin) để:
+ *    - Đi qua Vite Reverse Proxy (/api & /hubs) khi chạy dev/preview (cổng 5173/5174/4173)
+ *    - Hoạt động an toàn trên HTTPS / Reverse Proxy cùng origin mà không bị lỗi Mixed Content hay lệch cổng :5000.
+ */
+export function resolveApiBaseUrl({ env = getDefaultEnv(), location = getDefaultLocation() } = {}) {
+  const configured = env?.VITE_API_BASE_URL;
+  if (typeof configured === 'string' && configured.trim() !== '') {
+    return normalizeApiBaseUrl(configured, location);
+  }
+  return '';
+}
+
+/**
+ * Ghép đường dẫn endpoint với base URL đã chuẩn hóa.
+ */
+export function buildApiUrl(path = '/', baseUrl = API_BASE_URL, location = getDefaultLocation()) {
+  const normalizedBase =
+    baseUrl === API_BASE_URL && location === getDefaultLocation()
+      ? API_BASE_URL
+      : normalizeApiBaseUrl(String(baseUrl ?? ''), location);
+  const rawPath = String(path || '/').trim() || '/';
+  const normalizedPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+  return normalizedBase ? `${normalizedBase}${normalizedPath}` : normalizedPath;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
+
+export function getSignalRHubUrl(baseUrl = API_BASE_URL, location = getDefaultLocation()) {
+  return buildApiUrl('/hubs/smarthome', baseUrl, location);
+}
+
+export function getServerRootUrl(baseUrl = API_BASE_URL, location = getDefaultLocation()) {
+  return buildApiUrl('/', baseUrl, location);
+}
+
+export function getExportCsvUrl(baseUrl = API_BASE_URL, location = getDefaultLocation()) {
+  return buildApiUrl('/api/analytics/export-csv', baseUrl, location);
+}
+
+export const SIGNALR_HUB_URL = getSignalRHubUrl(API_BASE_URL);
+
+export const HUB_EVENTS = {
+  TELEMETRY: 'ReceiveTelemetry',
+  SUMMARY: 'ReceiveSummary',
+  EVENT_LOG: 'NewEventLog'
+};
+
+export function createHubConnection({ baseUrl = API_BASE_URL, location = getDefaultLocation() } = {}) {
+  let hubUrl = getSignalRHubUrl(baseUrl, location);
+  // Trong môi trường không có DOM (Node test / Worker), SignalR cần URL tuyệt đối để phân giải đường dẫn tương đối
+  if (hubUrl.startsWith('/') && typeof document === 'undefined') {
+    const fallbackOrigin = location?.origin || 'http://localhost:5000';
+    hubUrl = `${fallbackOrigin.replace(/\/+$/, '')}${hubUrl}`;
+  }
+
+  return new signalR.HubConnectionBuilder()
+    .withUrl(hubUrl, {
+      withCredentials: false
+    })
+    .withAutomaticReconnect([0, 1500, 3000, 5000])
+    .build();
+}
+
+export function getLanDirectBackendUrl(baseUrl = API_BASE_URL, location = getDefaultLocation()) {
+  const normalized =
+    baseUrl === API_BASE_URL ? API_BASE_URL : normalizeApiBaseUrl(String(baseUrl ?? ''), location);
+  if (normalized) return normalized;
+  return location?.origin || '';
+}
+
+export async function fetchServerRootInfo({ baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
   try {
-    const host = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
-    const res = await fetch(`http://${host}:5000/`);
+    const res = await fetchImpl(getServerRootUrl(baseUrl), {
+      headers: { Accept: 'application/json' }
+    });
     if (!res.ok) return null;
-    return res.json();
+    const contentType = res.headers?.get?.('content-type') || '';
+    if (contentType && !contentType.toLowerCase().includes('application/json')) {
+      return null;
+    }
+    const data = await res.json();
+    return data && typeof data === 'object' ? data : null;
   } catch {
     return null;
   }
 }
 
-export async function fetchDeviceStatus() {
-  const res = await fetch(`${API_BASE_URL}/api/device/status`);
+export async function fetchDeviceStatus({ baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
+  const res = await fetchImpl(buildApiUrl('/api/device/status', baseUrl));
   if (!res.ok) throw new Error('Không thể tải trạng thái thiết bị');
   return res.json();
 }
 
-export async function fetchConnectionInfo() {
-  const res = await fetch(`${API_BASE_URL}/api/device/connection`);
+export async function fetchConnectionInfo({ baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
+  const res = await fetchImpl(buildApiUrl('/api/device/connection', baseUrl));
   if (!res.ok) throw new Error('Không thể tải trạng thái kết nối MQTT');
   return res.json();
 }
 
-export async function sendDeviceCommand(cmd, value) {
-  const res = await fetch(`${API_BASE_URL}/api/device/command`, {
+export async function sendDeviceCommand(
+  cmd,
+  value,
+  { baseUrl = API_BASE_URL, fetchImpl = fetch } = {}
+) {
+  const res = await fetchImpl(buildApiUrl('/api/device/command', baseUrl), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ cmd, value })
@@ -53,19 +197,28 @@ export async function sendDeviceCommand(cmd, value) {
   return data;
 }
 
-export async function fetchAnalyticsSummary() {
-  const res = await fetch(`${API_BASE_URL}/api/analytics/summary`);
+export async function fetchAnalyticsSummary({ baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
+  const res = await fetchImpl(buildApiUrl('/api/analytics/summary', baseUrl));
   if (!res.ok) throw new Error('Không thể tải thống kê KPI');
   return res.json();
 }
 
-export async function fetchSensorHistory(limit = 30) {
-  const res = await fetch(`${API_BASE_URL}/api/analytics/history?limit=${limit}`);
+export async function fetchSensorHistory(
+  limit = 30,
+  { baseUrl = API_BASE_URL, fetchImpl = fetch } = {}
+) {
+  const params = new URLSearchParams({ limit: String(limit) });
+  const res = await fetchImpl(buildApiUrl(`/api/analytics/history?${params.toString()}`, baseUrl));
   if (!res.ok) throw new Error('Không thể tải lịch sử cảm biến');
   return res.json();
 }
 
-export async function fetchEventLogs(category = 'ALL', limit = 100, keyword = '') {
+export async function fetchEventLogs(
+  category = 'ALL',
+  limit = 100,
+  keyword = '',
+  { baseUrl = API_BASE_URL, fetchImpl = fetch } = {}
+) {
   const params = new URLSearchParams({
     category,
     limit: String(limit)
@@ -73,7 +226,7 @@ export async function fetchEventLogs(category = 'ALL', limit = 100, keyword = ''
   if (keyword && keyword.trim()) {
     params.set('keyword', keyword.trim());
   }
-  const res = await fetch(`${API_BASE_URL}/api/analytics/logs?${params.toString()}`);
+  const res = await fetchImpl(buildApiUrl(`/api/analytics/logs?${params.toString()}`, baseUrl));
   if (!res.ok) throw new Error('Không thể tải nhật ký sự kiện');
   return res.json();
 }
@@ -83,9 +236,9 @@ export async function fetchEventLogs(category = 'ALL', limit = 100, keyword = ''
  * nếu Backend trên nhánh master chưa mở endpoint DELETE (trả 404/405),
  * trả về { supported: false } để giao diện đặt lại danh sách hiển thị trên phiên Web mà không báo lỗi.
  */
-export async function clearEventLogs() {
+export async function clearEventLogs({ baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/analytics/logs`, {
+    const res = await fetchImpl(buildApiUrl('/api/analytics/logs', baseUrl), {
       method: 'DELETE'
     });
     if (res.status === 404 || res.status === 405) {
@@ -99,8 +252,4 @@ export async function clearEventLogs() {
   } catch {
     return { supported: false };
   }
-}
-
-export function getExportCsvUrl() {
-  return `${API_BASE_URL}/api/analytics/export-csv`;
 }
