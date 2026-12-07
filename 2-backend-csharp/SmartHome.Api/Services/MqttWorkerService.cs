@@ -149,28 +149,24 @@ public class MqttWorkerService : BackgroundService
     private async Task ReadMqttLoopAsync(CancellationToken ct)
     {
         var lastPing = DateTime.UtcNow;
+        byte[] first = new byte[1];
+        Task<int>? pendingRead = null;
 
         while (!ct.IsCancellationRequested && _tcpClient?.Connected == true && _stream != null)
         {
-            int type;
-            using (var poll = CancellationTokenSource.CreateLinkedTokenSource(ct))
-            {
-                poll.CancelAfter(250);
-                try
-                {
-                    byte[] first = new byte[1];
-                    int count = await _stream.ReadAsync(first, poll.Token);
-                    if (count == 0) throw new EndOfStreamException("MQTT broker closed the connection.");
-                    type = first[0];
-                }
-                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-                {
-                    type = -1;
-                }
-            }
+            // Keep a single ReadAsync bound only to the shutdown token.
+            // Cancelling SslStream.ReadAsync with a short poll token aborts the TLS stream in .NET.
+            pendingRead ??= _stream.ReadAsync(first, 0, 1, ct);
 
-            if (type >= 0)
+            var delayTask = Task.Delay(250, ct);
+            var completed = await Task.WhenAny(pendingRead, delayTask);
+
+            if (completed == pendingRead)
             {
+                int count = await pendingRead;
+                pendingRead = null;
+                if (count == 0) throw new EndOfStreamException("MQTT broker closed the connection.");
+                int type = first[0];
 
                 int mult = 1, remLen = 0;
                 byte enc;
@@ -186,7 +182,10 @@ public class MqttWorkerService : BackgroundService
                 if (remLen > 65536) throw new InvalidDataException("MQTT packet exceeds 64 KiB.");
 
                 byte[] payloadBuf = new byte[remLen];
-                await _stream.ReadExactlyAsync(payloadBuf, ct);
+                if (remLen > 0)
+                {
+                    await _stream.ReadExactlyAsync(payloadBuf, ct);
+                }
                 int totalRead = remLen;
 
                 // Kiem tra goi PUBLISH (0x30..0x3F)
@@ -221,14 +220,13 @@ public class MqttWorkerService : BackgroundService
                     try
                     {
                         await _stream.WriteAsync(new byte[] { 0xC0, 0x00 }, ct);
+                        await _stream.FlushAsync(ct);
                     }
                     finally
                     {
                         _writeLock.Release();
                     }
                 }
-
-                await Task.Delay(40, ct);
             }
         }
     }
@@ -273,7 +271,7 @@ public class MqttWorkerService : BackgroundService
         }
         catch (Exception ex)
         {
-            _logger.LogDebug("Loi parse JSON telemetry: {Message}", ex.Message);
+            _logger.LogWarning(ex, "[MQTT Service] Loi xu ly goi tin telemetry: {Message}", ex.Message);
         }
     }
 

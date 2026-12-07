@@ -65,7 +65,19 @@ function Assert-Checksum([string]$Path) {
         return
     }
     $expected = ((Get-Content -LiteralPath $checksumPath -TotalCount 1) -split '\s+')[0].ToLowerInvariant()
-    $actual = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+    $sha256 = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $fs = [System.IO.File]::OpenRead($Path)
+        try {
+            $actual = ([System.BitConverter]::ToString($sha256.ComputeHash($fs)) -replace '-', '').ToLowerInvariant()
+        }
+        finally {
+            $fs.Dispose()
+        }
+    }
+    finally {
+        $sha256.Dispose()
+    }
     if ($expected -ne $actual) {
         throw "SHA256 mismatch: expected $expected, actual $actual."
     }
