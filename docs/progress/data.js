@@ -201,20 +201,23 @@
         limits: 'Master vẫn5bd1209; MQTT test cô lập, chưa mạch/điện thoại/4G. Các source worktree gốc giữ nguyên; dùng nhánh tích hợp làm base bàn giao.'
       }),
 
-    task('OPS-002', 'Đưa Backend lên server công khai có HTTPS & WebSocket', 'Nhóm trưởng / Vận hành', 'P0', 'blocked',
+    task('OPS-002', 'Đưa Backend lên server công khai có HTTPS & WebSocket', 'Nhóm trưởng / Vận hành', 'P0', 'doing',
       'Triển khai server có tên miền HTTPS, chạy ổn định SignalR thời gian thực để điện thoại dùng 4G điều khiển được.', {
-        revision: 3, updated: stage6Day, branch: 'khoa-sky/stage6',
-        scope: 'Đã chuẩn bị Compose/Caddy/README trên nhánh; chưa triển khai công khai',
+        revision: 4, updated: '2026-12-07', branch: 'khoa-sky/stage6-integration-20261207',
+        scope: 'VPS/DuckDNS được người dùng báo đã chuẩn bị; đang chuẩn bị broker và review mã, chưa triển khai',
         milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
         evidence: [{ label: 'Cấu hình và bước triển khai', href: '../../deploy/README.md' }, { label: 'Kết quả config Compose', href: 'evidence/stage6-preparation-2026-12-05.md' }],
         testLevel: 'verified', testResult: 'docker compose config --quiet và build --pull API/Web image đạt; chưa chạy stack Production.',
         dependencies: ['API-003', 'FW-001', 'INT-002'],
-        limits: 'Chưa có VPS, tên miền, broker MQTT riêng và secret thật; HTTPS/WSS/4G chưa thể thử.'
+        limits: 'Chưa xác minh SSH/DNS/cổng, chưa có broker TLS hoặc secret Production; HTTPS/WSS/4G chưa thử.'
       }),
 
-    task('OPS-003', 'Thiết lập sao lưu & thử khôi phục dữ liệu Database', 'Vận hành / Data', 'P0', 'todo',
+    task('OPS-003', 'Thiết lập sao lưu & thử khôi phục dữ liệu Database', 'Vận hành / Data', 'P0', 'doing',
       'Có script sao lưu DB định kỳ và thử khôi phục thành công sang một DB trống để đảm bảo không mất dữ liệu.', {
-        dependencies: ['DB-002']
+        revision: 3, updated: '2026-12-07', dependencies: ['DB-002'],
+        branch: 'khoa-sky/stage6-db', scope: 'OpenCode Flint 40B Free đang thực hiện trong worktree riêng',
+        evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
+        limits: 'Chưa có kết quả restore hay commit; không tick nghiệm thu dữ liệu.'
       }),
 
     task('INT-000', 'Rà soát hiện trạng các nhánh trước khi gộp code', 'Nhóm trưởng / Điều phối', 'P0', 'done',
@@ -370,15 +373,36 @@
         testLevel: 'verified',
         testResult: 'Graphify 0.9.126 quét 151 file mã, 1223 node và 2473 cạnh; explain MqttWorkerService trả về vị trí và quan hệ mã.',
         limits: 'Graph code-only bỏ qua Markdown; cần tạo lại sau khi đổi nhánh hoặc sửa mã. Không thay thế kiểm thử ứng dụng.'
+      }),
+    task('OPS-004', 'Chuẩn bị broker MQTT TLS trên cùng VPS', 'DevOps / OpenCode free', 'P0', 'doing',
+      'Broker có TLS 8883, tài khoản và ACL riêng cho ESP32/backend; Compose và probe cho phép/từ chối đạt.', {
+        revision: 1, updated: '2026-12-07', branch: 'khoa-sky/stage6-broker',
+        scope: 'OpenCode DeepSeek V4.1 Flash Free đang làm trên nhánh riêng',
+        dependencies: ['FW-001'], evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
+        limits: 'Chưa có commit hay test broker; không có mạch để thử TLS thật.'
+      }),
+    task('WEB-002', 'Kiểm tra Web qua HTTPS/WSS và xác thực', 'TV3 / OpenCode free', 'P1', 'doing',
+      'Test/build Web đạt và có kiểm tra URL, login, realtime/reconnect với API hoặc mô phỏng; ghi giới hạn chưa có mạch.', {
+        revision: 1, updated: '2026-12-07', branch: 'khoa-sky/stage6-web',
+        scope: 'OpenCode MiMo V2.6 Flash Free đang làm trên nhánh riêng',
+        dependencies: ['WEB-001'], evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
+        limits: 'Chưa có commit hoặc kết quả test mới; chưa nghiệm thu giao diện Production.'
+      }),
+    task('MOB-004', 'Kiểm tra Mobile với backend HTTPS và checklist 4G', 'TV4 / OpenCode free', 'P1', 'doing',
+      'Test/export Expo đạt, URL/login/reconnect được rà soát và có checklist thử điện thoại trên 4G.', {
+        revision: 1, updated: '2026-12-07', branch: 'khoa-sky/stage6-mobile',
+        scope: 'OpenCode HY4 Flash Free đang làm trên nhánh riêng',
+        dependencies: ['MOB-001'], evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
+        limits: 'Chưa có commit/test mới; chưa có điện thoại hoặc ESP32 thật tại đây.'
       })
   ];
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-05.5',
-    updatedAt: "2026-12-05T01:20:00+07:00",
-    today: '2026-12-05',
-    note: 'Đã chuẩn bị auth, MQTT TLS và Compose/Caddy trên nhánh stage6; thử LAN từng phần, auth local và build đạt. Chưa có VPS/domain/broker riêng nên HTTPS/4G chưa nghiệm thu; người dùng báo mạch đã ổn, chưa có log mới đủ toàn luồng.',
+    revision: '2026-12-07.1',
+    updatedAt: "2026-12-07T23:05:00+07:00",
+    today: '2026-12-07',
+    note: 'Đã tạo nhánh tích hợp từ Stage6 và giao bốn worktree OpenCode free. Người dùng báo VPS/DuckDNS sẵn sàng; chờ SSH key, broker, review và kiểm thử. Chưa deploy/4G hoặc nghiệm thu mạch thật.',
     components: [
       { name: '1. Firmware ESP32', code: 'Đã thêm tùy chọn TLS/CA/tài khoản trên stage6', tests: 'Arduino compile đạt; người dùng báo mạch thường hoạt động', integrated: 'Chưa gộp stage6 vào master', accepted: 'Chưa nạp bản TLS hoặc thử broker riêng' },
       { name: '2. Backend & DB', code: 'PostgreSQL, JWT và MQTT TLS trên stage6', tests: '38/38 API; auth local 401/403/200; TLS8883 kết nối', integrated: 'Chưa gộp stage6 vào master', accepted: 'Chưa chạy Production/4G' },
@@ -417,15 +441,21 @@
         title: 'Chuẩn bị triển khai và nghiệm thu giai đoạn 6',
         note: 'Auth, MQTT TLS, cấu hình HTTPS và kiểm tra LAN từng phần. Không tick mốc chưa có VPS/broker/4G và log toàn luồng.',
         taskIds: ['FW-002', 'API-002', 'API-003', 'FW-001', 'OPS-002', 'E2E-001', 'E2E-002']
+      },
+      {
+        date: '2026-12-07',
+        title: 'Chuẩn bị bản tích hợp Internet khi chưa có mạch thật',
+        note: 'Bốn worktree OpenCode free đang làm; chưa tick kết quả trước review/test. VPS/DuckDNS do người dùng chuẩn bị, SSH key đang chờ thêm.',
+        taskIds: ['OPS-004', 'OPS-003', 'WEB-002', 'MOB-004', 'OPS-002', 'E2E-002']
       }
     ],
     blockers: [
-      { id: 'B-04', priority: 'P0', title: 'Chưa có VPS, domain và broker MQTT riêng', owner: 'Nhóm trưởng / Vận hành', tasks: ['OPS-002','FW-001','E2E-002'], detail: 'Compose/Caddy và mã TLS/auth có trên stage6, nhưng không thể chạy HTTPS/WSS hoặc kiểm thử 4G nếu chưa có hạ tầng, CA và tài khoản/ACL thật.' },
+      { id: 'B-04', priority: 'P0', title: 'Chưa có SSH key và broker MQTT TLS đã kiểm chứng', owner: 'Nhóm trưởng / Vận hành', tasks: ['OPS-002','OPS-004','FW-001','E2E-002'], detail: 'Người dùng đã có VPS/DuckDNS; chờ thêm SSH key, kiểm tra cổng và broker cùng CA/tài khoản/ACL thật. Chưa có lần deploy công khai.' },
       { id: 'B-03', priority: 'P0', title: 'Chưa nghiệm thu toàn luồng và chưa gộp stage6 vào master', owner: 'Cả nhóm / Reviewer', tasks: ['FW-002','E2E-001','INT-003','OPS-003'], detail: 'Người dùng báo thiết bị bình thường; log LAN xác nhận một phần telemetry/LIGHT. Chưa có Web/Mobile thật, đủ 5 lệnh, video, backup/restore hay review merge master.' }
     ],
     nextActions: [
       'Review diff và kiểm thử stage6; chốt API-002 ACK/quá hạn, API-003 hết hạn token, FW-001 nạp TLS với broker riêng.',
-      'Chuẩn bị VPS/domain/broker riêng theo deploy/README.md; cấu hình secret, ACL, DNS và chứng chỉ.',
+      'Kiểm tra SSH/DuckDNS, broker trên cùng VPS và cấu hình secret, ACL, DNS, chứng chỉ sau review.',
       'Chạy Production, sao lưu/khôi phục PostgreSQL, thử Web/Mobile trên 4G, đủ 5 lệnh và khôi phục sau mất Wi-Fi.',
       'Lưu log/video/fingerprint, cập nhật tracker rồi review merge nhánh tích hợp/master theo quyền nhóm.'
     ],
@@ -613,6 +643,14 @@
         taskIds: ['API-002','API-003','FW-001','FW-002','OPS-002','E2E-001','E2E-002'],
         snapshot: '17/34 task nguồn đạt, 0/7 mốc ngày05/12 đạt đủ tiêu chí. Không có VPS/domain/broker riêng; chưa merge master, chưa HTTPS/WSS/4G hoặc nghiệm thu toàn luồng. Người dùng báo phần cứng đã ổn nhưng thiếu log mới.',
         evidence: [{ label: 'Báo cáo và giới hạn kiểm chứng', href: 'evidence/stage6-preparation-2026-12-05.md' }, { label: 'Hướng dẫn triển khai', href: '../../deploy/README.md' }]
+      },
+      {
+        at: '2026-12-07T23:05:00+07:00',
+        title: 'Tạo nhánh tích hợp và giao bốn việc OpenCode miễn phí',
+        result: 'Nhánh tích hợp bắt đầu từ Stage6 99722d8; broker, DB, Web và Mobile ở bốn worktree độc lập. Người dùng cho phép deploy thử sau review và chọn broker cùng VPS; chờ SSH key.',
+        taskIds: ['OPS-004','OPS-003','WEB-002','MOB-004','OPS-002','E2E-002'],
+        snapshot: 'Chỉ có phân công và khởi động agent. Chưa có commit mới, kết quả test mới, deploy, điện thoại 4G hoặc phần cứng ở đây; không tick mốc kỹ thuật.',
+        evidence: [{ label: 'Phân công và cổng kiểm tra', href: 'WORK_SESSION_2026-12-07.md' }]
       }
     ]
   };
