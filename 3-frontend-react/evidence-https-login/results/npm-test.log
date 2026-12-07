@@ -1,0 +1,36 @@
+
+> smarthome-frontend-react@1.0.0 test
+> node --test "tests/*.test.js"
+
+✔ login token is sent on protected REST calls and never added to the login payload (5.5825ms)
+✔ resolveApiBaseUrl preserves Vite dev proxy (same-origin relative paths) when VITE_API_BASE_URL is unset (0.6915ms)
+✔ resolveApiBaseUrl uses same-origin on HTTPS deployments without VITE_API_BASE_URL instead of http://<host>:5000 (0.823ms)
+✔ resolveApiBaseUrl normalizes explicit HTTPS VITE_API_BASE_URL, subpath, and same-origin tokens (0.7526ms)
+✔ normalizeApiBaseUrl prevents Mixed Content when page is HTTPS and VITE_API_BASE_URL uses http:// (19.2304ms)
+✔ normalizeApiBaseUrl rejects scheme-only bases and strips query/hash from the base (0.764ms)
+✔ buildApiUrl never appends an endpoint after a base query string and keeps path queries intact (1.1294ms)
+✔ REST endpoints, SignalR hub, root info, and CSV export all share the exact configured base URL (354.6329ms)
+✔ same-origin base URL routes REST, SignalR hub, root info, and CSV export without port 5000 leak (1.7426ms)
+✔ fetchServerRootInfo returns null gracefully when info endpoint serves HTML instead of JSON (1.1635ms)
+✔ protected REST 401 dispatches smarthome:unauthorized even when no token was stored (2.1853ms)
+✔ protected REST 401 clears a stale stored token before dispatching smarthome:unauthorized (0.8738ms)
+✔ failed login does not dispatch smarthome:unauthorized so the inline form error stays authoritative (1.2692ms)
+✔ fetchServerRootInfo returns null on 401 and dispatches smarthome:unauthorized for login fallback (0.5924ms)
+✔ getWebAccessUrl keeps the current origin on public hosts and builds the LAN dev URL on loopback (0.7521ms)
+✔ getEventLogId normalizes numeric, zero, string, and PascalCase IDs (2.1503ms)
+✔ upsertEventLog ignores duplicate realtime event when snapshot already contains same ID (2.2239ms)
+✔ mergeEventLogs deduplicates when realtime event arrives BEFORE snapshot resolves (1.4571ms)
+✔ mergeEventLogs places newer missed events from reconnect snapshot ahead of older existing logs (0.816ms)
+✔ mergeEventLogs keeps older tail logs below snapshot and respects maxItems limit (0.8014ms)
+✔ dedupeEventLogs orders same-millisecond Backend C# events by descending numeric ID and preserves ID-less items (0.8145ms)
+✔ acknowledgement persists inside the same fire episode (1.9654ms)
+✔ safe telemetry resets acknowledgement for both SignalR and polling updates (1.271ms)
+✔ a second fire episode reopens the alert after the first was acknowledged (2.2752ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1006.9056

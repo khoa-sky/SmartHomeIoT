@@ -1,0 +1,480 @@
+{
+  "runAt": "2026-12-07T16:39:45.972Z",
+  "appUrl": "https://localhost:8443/",
+  "browser": "Microsoft Edge headless (CDP)",
+  "build": "pre-fix baseline dist @ 99722d8",
+  "checks": [
+    {
+      "name": "Local HTTPS mock API is serving Stage6 endpoints",
+      "pass": true,
+      "detail": "https://localhost:8443/"
+    },
+    {
+      "name": "HTTPS page with auth required shows the login screen",
+      "pass": true,
+      "detail": "login form visible"
+    },
+    {
+      "name": "Wrong password shows an inline login error",
+      "pass": false,
+      "detail": "no error element"
+    },
+    {
+      "name": "Valid credentials reach the dashboard over HTTPS",
+      "pass": true,
+      "detail": "dashboard visible"
+    },
+    {
+      "name": "Login POST targets the same-origin HTTPS endpoint",
+      "pass": true,
+      "detail": "POST https://localhost:8443/api/auth/login"
+    },
+    {
+      "name": "Protected REST call carries the Bearer token from login",
+      "pass": true,
+      "detail": "https://localhost:8443/api/device/status"
+    },
+    {
+      "name": "SignalR negotiate targets the same-origin HTTPS hub path",
+      "pass": true,
+      "detail": "https://localhost:8443/hubs/smarthome/negotiate?negotiateVersion=1"
+    },
+    {
+      "name": "SignalR opens a secure WSS socket to the hub",
+      "pass": true,
+      "detail": "wss://localhost:8443/hubs/smarthome?id=d866bc30-0338-416b-9f1c-f6ccdd4812c4&access_token=mock-access-token-stage6"
+    },
+    {
+      "name": "Mock hub completed the SignalR handshake over WSS",
+      "pass": true,
+      "detail": "WS|handshake ok"
+    },
+    {
+      "name": "Mock hub pushed ReceiveTelemetry over the WSS socket",
+      "pass": true,
+      "detail": "WS|sent ReceiveTelemetry temp=31.7"
+    },
+    {
+      "name": "Dashboard rendered the WSS-delivered telemetry value",
+      "pass": true,
+      "detail": "31.7 visible on dashboard"
+    },
+    {
+      "name": "Analytics view is reachable from the sidebar",
+      "pass": true,
+      "detail": "clicked=true"
+    },
+    {
+      "name": "CSV export downloads through an authorized HTTPS request",
+      "pass": true,
+      "detail": "https://localhost:8443/api/analytics/export-csv"
+    },
+    {
+      "name": "Expired/revoked token returns the app to the login screen",
+      "pass": true,
+      "detail": "login screen after 401"
+    },
+    {
+      "name": "Auth probe returning SPA HTML still reaches login after API 401s",
+      "pass": false,
+      "detail": "stuck without a login screen (defect)"
+    },
+    {
+      "name": "No insecure http:// calls to the app origin from the HTTPS page",
+      "pass": true,
+      "detail": "all same-origin calls used https/wss"
+    }
+  ],
+  "consoleErrors": [],
+  "network": {
+    "requests": [
+      {
+        "url": "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/assets/index-BVl0hGo4.js",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/assets/index-Ca15DMGF.css",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVPSTAyLFyeg_IDWvOJmVES_Hw5BXoKZA.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVPSTAyLFyeg_IDWvOJmVES_Hw3BXo.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVPSTAyLFyeg_IDWvOJmVES_Hw4BXoKZA.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/system/info",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HToIW87Rb0bcw.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HToIW81Rb0.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HToIW86Rb0bcw.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/favicon.ico",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/auth/login",
+        "method": "POST",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/auth/login",
+        "method": "POST",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/assets/scandinavian-living-room-Wpg8KbBM.jpg",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/system/info",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/device/connection",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/summary",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/history?limit=30",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/logs?category=ALL&limit=120",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/hubs/smarthome/negotiate?negotiateVersion=1",
+        "method": "POST",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/system/info",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/device/connection",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/summary",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/history?limit=30",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/logs?category=ALL&limit=120",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HTEJm81Rb0.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HSMIG81Rb0.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HTEJm86Rb0bcw.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HTEJm87Rb0bcw.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/system/info",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/device/connection",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/summary",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/history?limit=30",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/logs?category=ALL&limit=120",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/export-csv",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": "Bearer mock-access-token-stage6"
+      },
+      {
+        "url": "https://localhost:8443/",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/assets/index-BVl0hGo4.js",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/assets/index-Ca15DMGF.css",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/system/info",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVPSTAyLFyeg_IDWvOJmVES_Hw5BXoKZA.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVPSTAyLFyeg_IDWvOJmVES_Hw3BXo.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVPSTAyLFyeg_IDWvOJmVES_Hw4BXoKZA.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/favicon.ico",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/assets/scandinavian-living-room-Wpg8KbBM.jpg",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/system/info",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/connection",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/summary",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/history?limit=30",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/analytics/logs?category=ALL&limit=120",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/hubs/smarthome/negotiate?negotiateVersion=1",
+        "method": "POST",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HTEJm81Rb0.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HToIW81Rb0.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HSMIG81Rb0.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HTEJm86Rb0bcw.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HTEJm87Rb0bcw.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HToIW87Rb0bcw.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HToIW86Rb0bcw.woff2",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/hubs/smarthome/negotiate?negotiateVersion=1",
+        "method": "POST",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/hubs/smarthome/negotiate?negotiateVersion=1",
+        "method": "POST",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/hubs/smarthome/negotiate?negotiateVersion=1",
+        "method": "POST",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": null
+      },
+      {
+        "url": "https://localhost:8443/api/device/status",
+        "method": "GET",
+        "authorization": null
+      }
+    ],
+    "webSockets": [
+      "wss://localhost:8443/hubs/smarthome?id=d866bc30-0338-416b-9f1c-f6ccdd4812c4&access_token=mock-access-token-stage6"
+    ]
+  },
+  "mockLog": [
+    "MOCK|listening https://localhost:8443 probeMode=json",
+    "DevTools listening on ws://127.0.0.1:9225/devtools/browser/599c393d-b2f8-4cfd-be9e-90e81765e8a3",
+    "[22732:8468:1207/233950.591:ERROR:chrome\\browser\\task_manager\\providers\\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a \"Renderer\" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.",
+    "WS|upgrade /hubs/smarthome?...",
+    "WS|handshake ok",
+    "WS|sent ReceiveTelemetry temp=31.7",
+    "WS|sent ReceiveTelemetry temp=31.7"
+  ],
+  "summary": {
+    "total": 16,
+    "passed": 14,
+    "failed": 2
+  }
+}
