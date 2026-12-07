@@ -1,0 +1,3 @@
+# Generated certificates, password hashes and rendered ACL are machine secrets.
+# Never commit them. Run deploy/scripts/setup-mosquitto.* to create this tree.
+generated/
