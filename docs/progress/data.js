@@ -212,12 +212,12 @@
         limits: 'Chưa xác minh SSH/DNS/cổng, chưa có broker TLS hoặc secret Production; HTTPS/WSS/4G chưa thử.'
       }),
 
-    task('OPS-003', 'Thiết lập sao lưu & thử khôi phục dữ liệu Database', 'Vận hành / Data', 'P0', 'doing',
+    task('OPS-003', 'Thiết lập sao lưu & thử khôi phục dữ liệu Database', 'Antigravity / Data', 'P0', 'doing',
       'Có script sao lưu DB định kỳ và thử khôi phục thành công sang một DB trống để đảm bảo không mất dữ liệu.', {
-        revision: 3, updated: '2026-12-07', dependencies: ['DB-002'],
-        branch: 'khoa-sky/stage6-db', scope: 'OpenCode Flint 40B Free đang thực hiện trong worktree riêng',
+        revision: 4, updated: '2026-12-08', dependencies: ['DB-002'],
+        branch: 'khoa-sky/stage6-db', scope: 'Antigravity đã tiếp quản worktree riêng; OpenCode bàn giao khi chưa sửa mã',
         evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
-        limits: 'Chưa có kết quả restore hay commit; không tick nghiệm thu dữ liệu.'
+        limits: 'Chưa có kết quả restore hay commit; Antigravity đang kiểm tra cả lỗi telemetry không lưu PG. Không tick nghiệm thu dữ liệu.'
       }),
 
     task('INT-000', 'Rà soát hiện trạng các nhánh trước khi gộp code', 'Nhóm trưởng / Điều phối', 'P0', 'done',
@@ -381,12 +381,12 @@
         dependencies: ['FW-001'], evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
         limits: 'Chưa có commit hay test broker; không có mạch để thử TLS thật.'
       }),
-    task('WEB-002', 'Kiểm tra Web qua HTTPS/WSS và xác thực', 'TV3 / OpenCode free', 'P1', 'doing',
+    task('WEB-002', 'Kiểm tra Web qua HTTPS/WSS và xác thực', 'TV3 / Antigravity', 'P1', 'doing',
       'Test/build Web đạt và có kiểm tra URL, login, realtime/reconnect với API hoặc mô phỏng; ghi giới hạn chưa có mạch.', {
-        revision: 1, updated: '2026-12-07', branch: 'khoa-sky/stage6-web',
-        scope: 'OpenCode MiMo V2.6 Flash Free đang làm trên nhánh riêng',
+        revision: 2, updated: '2026-12-08', branch: 'khoa-sky/stage6-web',
+        scope: 'Antigravity tiếp quản mã chưa commit do OpenCode hết quota',
         dependencies: ['WEB-001'], evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
-        limits: 'Chưa có commit hoặc kết quả test mới; chưa nghiệm thu giao diện Production.'
+        limits: 'Có thay đổi dở và báo cáo mock từ OpenCode, chưa được review/commit; chưa nghiệm thu giao diện Production.'
       }),
     task('MOB-004', 'Kiểm tra Mobile với backend HTTPS và checklist 4G', 'TV4 / OpenCode free', 'P1', 'doing',
       'Test/export Expo đạt, URL/login/reconnect được rà soát và có checklist thử điện thoại trên 4G.', {
@@ -447,6 +447,12 @@
         title: 'Chuẩn bị bản tích hợp Internet khi chưa có mạch thật',
         note: 'Bốn worktree OpenCode free đang làm; chưa tick kết quả trước review/test. VPS/DuckDNS do người dùng chuẩn bị, SSH key đang chờ thêm.',
         taskIds: ['OPS-004', 'OPS-003', 'WEB-002', 'MOB-004', 'OPS-002', 'E2E-002']
+      },
+      {
+        date: '2026-12-08',
+        title: 'Tiếp quản hai nhánh Web và DB để hoàn tất kiểm chứng',
+        note: 'Antigravity đang làm trên hai worktree riêng; chưa tick mốc test khi chưa có commit và review.',
+        taskIds: ['WEB-002', 'OPS-003']
       }
     ],
     blockers: [
@@ -651,6 +657,14 @@
         taskIds: ['OPS-004','OPS-003','WEB-002','MOB-004','OPS-002','E2E-002'],
         snapshot: 'Chỉ có phân công và khởi động agent. Chưa có commit mới, kết quả test mới, deploy, điện thoại 4G hoặc phần cứng ở đây; không tick mốc kỹ thuật.',
         evidence: [{ label: 'Phân công và cổng kiểm tra', href: 'WORK_SESSION_2026-12-07.md' }]
+      },
+      {
+        at: '2026-12-08T00:07:00+07:00',
+        title: 'Antigravity tiếp quản công việc Web và DB còn tồn',
+        result: 'OpenCode Web hết quota khi có thay đổi chưa commit; OpenCode DB bàn giao, không có thay đổi mã. Antigravity đã nhận việc trên stage6-web và stage6-db với phạm vi file riêng.',
+        taskIds: ['WEB-002', 'OPS-003'],
+        snapshot: 'Cả hai việc vẫn đang làm; chưa có commit/review đạt hoặc test tích hợp. Không tick thêm mốc.',
+        evidence: [{ label: 'Ghi chú phân công trước đó', href: 'WORK_SESSION_2026-12-07.md' }]
       }
     ]
   };
