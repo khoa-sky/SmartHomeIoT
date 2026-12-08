@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 import {
   View,
   Text,
@@ -6,14 +6,11 @@ import {
   TouchableOpacity,
   Switch,
   ActivityIndicator,
-  Linking,
   StyleSheet
 } from 'react-native';
 import { CARD_SHADOW, TABULAR_NUMS } from '../theme/tokens';
-import {
-  buildBaseUrl,
-  getMobileExportCsvUrl
-} from '../services/mobileApi';
+import { buildBaseUrl } from '../services/mobileApi';
+import { exportMobileCsv } from '../services/csvExport';
 
 const IP_PRESETS = [
   { label: 'LAN mặc định (192.168.1.31)', value: '192.168.1.31' },
@@ -50,9 +47,16 @@ function SettingsTab({
   onToggleTheme,
   onRequestClearLogs
 }) {
-  const handleDownloadCsv = () => {
-    const url = getMobileExportCsvUrl(activeIp);
-    Linking.openURL(url).catch(() => {});
+  const [exporting, setExporting] = useState(false);
+
+  const handleDownloadCsv = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      await exportMobileCsv(activeIp);
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -443,15 +447,21 @@ function SettingsTab({
           <View style={styles.dataBtnRow}>
             <TouchableOpacity
               onPress={handleDownloadCsv}
+              disabled={exporting}
               activeOpacity={0.82}
               accessibilityRole="button"
               accessibilityLabel="Tải báo cáo CSV"
               style={[
                 styles.csvBtn,
-                { backgroundColor: theme.oliveGreen }
+                {
+                  backgroundColor: theme.oliveGreen,
+                  opacity: exporting ? 0.7 : 1
+                }
               ]}
             >
-              <Text style={styles.csvBtnText}>Tải báo cáo (.CSV)</Text>
+              <Text style={styles.csvBtnText}>
+                {exporting ? 'Đang tải…' : 'Tải báo cáo (.CSV)'}
+              </Text>
             </TouchableOpacity>
 
             {onRequestClearLogs ? (

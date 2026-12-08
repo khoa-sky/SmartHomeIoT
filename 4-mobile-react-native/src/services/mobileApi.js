@@ -28,6 +28,7 @@ function detectExpoHostIp() {
 
 export const DEFAULT_SERVER_IP = detectExpoHostIp();
 export const DEFAULT_SERVER_PORT = '5000';
+export const MOBILE_EXPORT_CSV_FILE_NAME = 'smarthome-report.csv';
 const REQUEST_TIMEOUT_MS = 5000;
 let accessToken = '';
 let onUnauthorized = null;
@@ -68,7 +69,7 @@ export function getMobileExportCsvUrl(serverIp = DEFAULT_SERVER_IP) {
   return joinServerPath(buildBaseUrl(serverIp), '/api/analytics/export-csv');
 }
 
-async function fetchJsonWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
+async function requestWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -91,8 +92,8 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEO
     }
 
     if (!res.ok) {
-      if (res.status === 401 && accessToken) {
-        setMobileAccessToken('');
+      if (res.status === 401) {
+        if (accessToken) setMobileAccessToken('');
         onUnauthorized?.();
       }
       const msg = data?.error || data?.message || `HTTP ${res.status}`;
@@ -101,7 +102,7 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEO
       throw error;
     }
 
-    return data;
+    return { res, text, data };
   } catch (err) {
     if (err?.name === 'AbortError') {
       throw new Error(
@@ -114,12 +115,31 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEO
   }
 }
 
+async function fetchJsonWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
+  const { data } = await requestWithTimeout(url, options, timeoutMs);
+  return data;
+}
+
 export async function fetchServerRootInfo(serverIp) {
   try {
     return await fetchJsonWithTimeout(joinServerPath(buildBaseUrl(serverIp), '/api/system/info'));
   } catch {
     return null;
   }
+}
+
+export function resolveServerAuthState(root) {
+  if (!root || typeof root !== 'object') {
+    return { reachable: false, authRequired: null };
+  }
+  return { reachable: true, authRequired: Boolean(root.authRequired) };
+}
+
+export async function fetchMobileExportCsv(serverIp = DEFAULT_SERVER_IP) {
+  const { text } = await requestWithTimeout(
+    joinServerPath(buildBaseUrl(serverIp), '/api/analytics/export-csv')
+  );
+  return { text, fileName: MOBILE_EXPORT_CSV_FILE_NAME };
 }
 
 export async function fetchMobileDeviceStatus(serverIp) {

@@ -21,7 +21,7 @@ Dùng Expo Go/dev client tương thích project; cấu hình URL backend mà đi
 
 [Checklist thử điện thoại 4G](REMOTE_4G_TEST_CHECKLIST.md) hướng dẫn nhập endpoint HTTPS công khai, đăng nhập, thử REST/SignalR, reconnect (máy bay/restart backend), lệnh, CSV và rung báo cháy. Kết quả review helper layer và export/test tại repo này nằm trong [evidence remote-review-2026-12-07](evidence-mobile-device/remote-review-2026-12-07/report.md).
 
-Hai điểm cần xác nhận trên máy thật: (1) nút Xuất CSV dùng `Linking.openURL` nên không gửi được Bearer token khi backend bật auth; (2) nếu `/api/system/info` không tới được trên 4G, app hiểu nhầm là không cần đăng nhập. Chưa sửa source vì chưa có bằng chứng runtime trên thiết bị.
+Đã sửa hai blocker remote: (1) Xuất CSV ở `AnalyticsTab`/`SettingsTab` tải qua `fetch` có Bearer rồi chia sẻ bằng `expo-sharing` (không còn `Linking.openURL`, không đưa token vào URL/log); (2) `/api/system/info` không tới được giờ là trạng thái "không xác định/đang retry", không bị coi là `authRequired=false`, và 401 ở API được bảo vệ sẽ đưa về màn hình đăng nhập. Kết quả/bằng chứng tại [evidence remote-fix-2026-12-07](evidence-mobile-device/remote-fix-2026-12-07/report.md); vẫn cần xác nhận share sheet và luồng 4G trên máy thật.
 
 ## Bằng chứng và phần còn lại
 

@@ -27,6 +27,7 @@ import {
   fetchServerRootInfo,
   loginMobile,
   normalizeServerInput,
+  resolveServerAuthState,
   sendMobileCommand,
   setMobileAccessToken,
   setMobileUnauthorizedHandler
@@ -129,6 +130,7 @@ export default function App() {
   const [serverIp, setServerIp] = useState(DEFAULT_SERVER_IP);
   const [activeIp, setActiveIp] = useState(DEFAULT_SERVER_IP);
   const [authRequired, setAuthRequired] = useState(null);
+  const [serverCheckError, setServerCheckError] = useState('');
   const [accessToken, updateAccessToken] = useState('');
   const [loginUser, setLoginUser] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -165,10 +167,23 @@ export default function App() {
       updateAccessToken('');
     }
     setAuthRequired(null);
+    setServerCheckError('');
     fetchServerRootInfo(activeIp).then((root) => {
-      if (active) setAuthRequired(Boolean(root?.authRequired));
+      if (!active) return;
+      const state = resolveServerAuthState(root);
+      if (!state.reachable) {
+        setAuthRequired((prev) => (prev === true ? true : null));
+        setServerCheckError('Không kết nối được máy chủ. Kiểm tra địa chỉ HTTPS / mạng 4G rồi thử lại.');
+        return;
+      }
+      setAuthRequired(state.authRequired);
     });
-    setMobileUnauthorizedHandler(() => updateAccessToken(''));
+    setMobileUnauthorizedHandler(() => {
+      if (!active) return;
+      updateAccessToken('');
+      setAuthRequired(true);
+      setServerCheckError('');
+    });
     return () => { active = false; setMobileUnauthorizedHandler(null); };
   }, [activeIp, reconnectTick]);
 
@@ -653,7 +668,8 @@ export default function App() {
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.bgMain, justifyContent: 'center', padding: 24 }]}>
       <View style={{ gap: 16, padding: 24, borderRadius: 22, backgroundColor: theme.bgCard || '#fff' }}>
         <Text style={{ fontSize: 25, fontWeight: '700', color: theme.textPrimary || '#273027' }}>Aura Home</Text>
-        <Text style={{ color: theme.textPrimary || '#273027' }}>{authRequired === null ? 'Đang kiểm tra máy chủ…' : 'Đăng nhập để xem và điều khiển thiết bị'}</Text>
+        <Text style={{ color: theme.textPrimary || '#273027' }}>{authRequired === null ? (serverCheckError ? 'Chưa kết nối được máy chủ' : 'Đang kiểm tra máy chủ…') : 'Đăng nhập để xem và điều khiển thiết bị'}</Text>
+        {serverCheckError ? <Text accessibilityRole="alert" style={{ color: '#b91c1c' }}>{serverCheckError}</Text> : null}
         <TextInput accessibilityLabel="Địa chỉ máy chủ" autoCapitalize="none" value={serverIp} onChangeText={setServerIp} placeholder="https://api.example.com" style={{ borderWidth: 1, borderColor: '#9daa96', borderRadius: 10, padding: 12, color: '#273027' }} />
         {authRequired && <>
           <TextInput accessibilityLabel="Tên đăng nhập" autoCapitalize="none" value={loginUser} onChangeText={setLoginUser} placeholder="Tên đăng nhập" style={{ borderWidth: 1, borderColor: '#9daa96', borderRadius: 10, padding: 12, color: '#273027' }} />

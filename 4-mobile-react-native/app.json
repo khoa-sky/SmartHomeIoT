@@ -15,7 +15,8 @@
       "package": "com.khoa2026.smarthomeiot"
     },
     "plugins": [
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-sharing"
     ]
   }
 }

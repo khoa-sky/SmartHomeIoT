@@ -59,7 +59,8 @@
 - [ ] **Test mất mạng ngắn**: bật chế độ máy bay 10 s → chỉ báo hub mất kết nối → tắt máy bay → đợi ≤ 5 s → chỉ báo kết nối lại, snapshot được tải lại, nhật ký **không** nhân đôi.
 - [ ] **Test rớt WebSocket nhưng vẫn có 4G**: nếu có cách stop hub từ backend, dừng hub → app tự retry sau ~3.5–4 s (`onclose` → `reconnectTick`), cuối cùng kết nối lại.
 - [ ] **Test restart backend**: restart server C# → app tự reconnect; ghi lại thời gian reconnect và toast lỗi (nếu có).
-- [ ] **Test token hết hạn**: dùng token ngắn hạn hoặc đợi ~30 phút → mong đợi quay lại màn hình đăng nhập, đăng nhập lại dùng được. ⚠ Nếu `/api/system/info` trả lỗi trong lúc kiểm tra lại, app có thể hiểu nhầm là "không cần đăng nhập" — ghi rõ nếu gặp.
+- [ ] **Test token hết hạn**: dùng token ngắn hạn hoặc đợi ~30 phút → mong đợi quay lại màn hình đăng nhập, đăng nhập lại dùng được.
+- [ ] **Test `/api/system/info` không tới được**: bật máy bay lúc mở app hoặc nhập URL sai → mong đợi màn hình hiện "Chưa kết nối được máy chủ" + thông báo lỗi + nút "Kiểm tra địa chỉ này"; **không** được tự vào dashboard kiểu "không cần đăng nhập". Ghi rõ nếu gặp hành vi khác.
 - [ ] Ghi logcat (Android) / console (iOS Safari) trong suốt bài reconnect; đính kèm timestamp.
 
 ## 5. Lệnh điều khiển (có phối hợp thiết bị)
@@ -68,12 +69,14 @@
 - [ ] Với mỗi lệnh: `202` + `brokerDelivered` chỉ là "đã ghi vào broker"; **chỉ** coi là thành công khi telemetry mới xác nhận trạng thái.
 - [ ] Không bấm lệnh khi chưa có điều phối xác nhận topic/DB riêng.
 
-## 6. Xuất CSV (điểm cần xác nhận trên thiết bị)
+## 6. Xuất CSV (đã sửa client — cần xác nhận trên thiết bị)
 
-- [ ] Vào tab **Phân tích** → bấm **Xuất CSV**.
-- [ ] Kỳ vọng thiết kế: tải file `.csv` có UTF-8 BOM, header tiếng Việt đúng.
-- [ ] ⚠ **Giới hạn đã biết**: hiện `AnalyticsTab` dùng `Linking.openURL(url)` nên không gửi được header `Authorization: Bearer`. Với backend Production/`Auth:Enabled=true`, endpoint `/api/analytics/export-csv` yêu cầu JWT → bài này **dự kiến trả 401**. Ghi lại kết quả thực tế; nếu đúng 401, báo điều phối để quyết định sửa (cần thêm cơ chế tải file có token, ví dụ `expo-file-system` + `expo-sharing`, và phải test lại trên máy thật).
-- [ ] Không tự ý thêm dependency hoặc đổi backend trong phạm vi task này.
+- [ ] Vào tab **Phân tích** → bấm **Xuất CSV**, và tab **Cấu hình** → **Tải báo cáo (.CSV)**.
+- [ ] Kỳ vọng: app dùng `fetch` có `Authorization: Bearer` để tải `/api/analytics/export-csv`, ghi tệp `smarthome-report.csv` (giữ UTF-8 BOM) vào cache và mở share sheet của Expo (`expo-sharing`).
+- [ ] Kết quả mong đợi: share sheet hiện, lưu/chia sẻ được file `.csv`, header tiếng Việt đúng, không có token trong URL.
+- [ ] Hết hạn token: app hiện alert "Phiên đăng nhập hết hạn…" và quay lại màn hình đăng nhập; đăng nhập lại rồi xuất lại được.
+- [ ] Offline/4G yếu: app hiện alert lỗi rõ ràng (timeout 5 s hoặc không kết nối được), không treo nút xuất.
+- [ ] Ghi lại nếu share sheet không hỗ trợ trên thiết bị; đây là giới hạn Expo Go/OS, báo điều phối.
 
 ## 7. Cảnh báo cháy / rung (mô phỏng không cần mạch)
 

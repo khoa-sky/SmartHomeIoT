@@ -4,11 +4,10 @@ import {
   Text,
   TouchableOpacity,
   TextInput,
-  Linking,
   StyleSheet
 } from 'react-native';
 import { CARD_SHADOW, TABULAR_NUMS } from '../theme/tokens';
-import { getMobileExportCsvUrl } from '../services/mobileApi';
+import { exportMobileCsv } from '../services/csvExport';
 
 const LOG_FILTER_TABS = [
   { id: 'ALL', label: 'Tất cả' },
@@ -82,6 +81,7 @@ function AnalyticsTab({
   const [selectedSampleIdx, setSelectedSampleIdx] = useState(null);
   const [logFilter, setLogFilter] = useState('ALL');
   const [searchKeyword, setSearchKeyword] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   const visibleHistory = useMemo(
     () => (Array.isArray(history) ? history.slice(-sampleLimit) : []),
@@ -159,9 +159,14 @@ function AnalyticsTab({
     });
   }, [logs, logFilter, searchKeyword]);
 
-  const handleExportCsv = () => {
-    const url = getMobileExportCsvUrl(activeIp);
-    Linking.openURL(url).catch(() => {});
+  const handleExportCsv = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      await exportMobileCsv(activeIp);
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -257,15 +262,21 @@ function AnalyticsTab({
 
             <TouchableOpacity
               onPress={handleExportCsv}
+              disabled={exporting}
               activeOpacity={0.82}
               accessibilityRole="button"
               accessibilityLabel="Xuất báo cáo Excel CSV"
               style={[
                 styles.primaryExportBtn,
-                { backgroundColor: theme.oliveGreen }
+                {
+                  backgroundColor: theme.oliveGreen,
+                  opacity: exporting ? 0.7 : 1
+                }
               ]}
             >
-              <Text style={styles.primaryExportText}>Xuất CSV</Text>
+              <Text style={styles.primaryExportText}>
+                {exporting ? 'Đang xuất…' : 'Xuất CSV'}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
