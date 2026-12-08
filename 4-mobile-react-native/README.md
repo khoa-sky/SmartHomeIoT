@@ -17,6 +17,12 @@ npx expo start
 
 Dùng Expo Go/dev client tương thích project; cấu hình URL backend mà điện thoại truy cập được. IP Metro và IP backend có thể là hai máy khác nhau. Expo tunnel không tự public backend.
 
+## Remote HTTPS / 4G
+
+[Checklist thử điện thoại 4G](REMOTE_4G_TEST_CHECKLIST.md) hướng dẫn nhập endpoint HTTPS công khai, đăng nhập, thử REST/SignalR, reconnect (máy bay/restart backend), lệnh, CSV và rung báo cháy. Kết quả review helper layer và export/test tại repo này nằm trong [evidence remote-review-2026-12-07](evidence-mobile-device/remote-review-2026-12-07/report.md).
+
+Đã sửa hai blocker remote: (1) Xuất CSV ở `AnalyticsTab`/`SettingsTab` tải qua `fetch` có Bearer rồi chia sẻ bằng `expo-sharing` (không còn `Linking.openURL`, không đưa token vào URL/log); (2) `/api/system/info` không tới được giờ là trạng thái "không xác định/đang retry", không bị coi là `authRequired=false`, và 401 ở API được bảo vệ sẽ đưa về màn hình đăng nhập. Kết quả/bằng chứng tại [evidence remote-fix-2026-12-07](evidence-mobile-device/remote-fix-2026-12-07/report.md); vẫn cần xác nhận share sheet và luồng 4G trên máy thật.
+
 ## Bằng chứng và phần còn lại
 
 [Báo cáo ngày](../docs/progress/DAY_RESULT_2026-12-04.md) ghi18/18 helper tests và export Android/iOS đạt trên plan-mobile và đã chạy lại trên checkout tích hợp; đây không phải APK/IPA hoặc nghiệm thu điện thoại thật. Chart30/50 mới được đối chiếu tĩnh, chưa đo FPS. Tiếp theo cần thử thiết bị, reconnect, nhật ký và kết nối với backend test theo phân công.
