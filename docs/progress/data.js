@@ -203,19 +203,19 @@
 
     task('OPS-002', 'Đưa Backend lên server công khai có HTTPS & WebSocket', 'Nhóm trưởng / Vận hành', 'P0', 'doing',
       'Triển khai server có tên miền HTTPS, chạy ổn định SignalR thời gian thực để điện thoại dùng 4G điều khiển được.', {
-        revision: 4, updated: '2026-12-07', branch: 'khoa-sky/stage6-integration-20261207',
-        scope: 'VPS/DuckDNS được người dùng báo đã chuẩn bị; đang chuẩn bị broker và review mã, chưa triển khai',
+        revision: 5, updated: '2026-12-08', branch: 'khoa-sky/stage6-integration-20261207',
+        scope: 'DNS/SSH đã xác minh và Docker 29.10.1/Compose 5.8.1 đang chạy trên VPS; chưa triển khai stack',
         milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
         evidence: [{ label: 'Cấu hình và bước triển khai', href: '../../deploy/README.md' }, { label: 'Kết quả config Compose', href: 'evidence/stage6-preparation-2026-12-05.md' }],
         testLevel: 'verified', testResult: 'docker compose config --quiet và build --pull API/Web image đạt; chưa chạy stack Production.',
         dependencies: ['API-003', 'FW-001', 'INT-002'],
-        limits: 'Chưa xác minh SSH/DNS/cổng, chưa có broker TLS hoặc secret Production; HTTPS/WSS/4G chưa thử.'
+        limits: 'Chưa có secret Production hoặc lần chạy stack công khai; HTTPS/WSS/4G chưa thử.'
       }),
 
     task('OPS-003', 'Thiết lập sao lưu & thử khôi phục dữ liệu Database', 'Antigravity / Data', 'P0', 'doing',
       'Có script sao lưu DB định kỳ và thử khôi phục thành công sang một DB trống để đảm bảo không mất dữ liệu.', {
-        revision: 5, updated: '2026-12-08', dependencies: ['DB-002'],
-        branch: 'khoa-sky/stage6-db', scope: 'Có commit 0e15abc trên nhánh DB sau Antigravity kiểm tra; chờ review và tích hợp',
+        revision: 6, updated: '2026-12-08', dependencies: ['DB-002'],
+        branch: 'khoa-sky/stage6-integration-20261207', scope: 'Commit DB 0e15abc đã gộp nhánh tích hợp; backup/restore còn cần tái kiểm chứng',
         evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
         testLevel: 'reported', testResult: 'Antigravity báo 40/40 backend tests và backup/restore Docker 13 kiểm tra đạt; điều phối chưa tái kiểm chứng.',
         limits: 'Chỉ Docker cục bộ với telemetry giả; chưa kiểm thử trên VPS hoặc mạch thật.'
@@ -377,33 +377,34 @@
       }),
     task('OPS-004', 'Chuẩn bị broker MQTT TLS trên cùng VPS', 'DevOps / Reviewer', 'P0', 'doing',
       'Broker có TLS 8883, tài khoản và ACL riêng cho ESP32/backend; Compose và probe cho phép/từ chối đạt.', {
-        revision: 2, updated: '2026-12-08', branch: 'khoa-sky/stage6-broker',
-        scope: 'Có commit 1bea091 và báo cáo probe TLS/ACL trên nhánh; đang chờ review và tích hợp',
+        revision: 3, updated: '2026-12-08', branch: 'khoa-sky/stage6-integration-20261207',
+        scope: 'Commit broker 1bea091 đã gộp nhánh tích hợp; Compose config đạt, TLS/ACL còn cần tái kiểm chứng',
         dependencies: ['FW-001'], evidence: [{ label: 'Cấu hình broker', href: '../../deploy/compose.yml' }],
         testLevel: 'reported', testResult: 'Agent báo Compose build/config và 8/8 probe TLS/ACL đạt; điều phối chưa tái kiểm chứng.',
         limits: 'Chưa review hoặc triển khai VPS; không có mạch để thử TLS thật.'
       }),
     task('WEB-002', 'Kiểm tra Web qua HTTPS/WSS và xác thực', 'TV3 / Antigravity', 'P1', 'doing',
       'Test/build Web đạt và có kiểm tra URL, login, realtime/reconnect với API hoặc mô phỏng; ghi giới hạn chưa có mạch.', {
-        revision: 3, updated: '2026-12-08', branch: 'khoa-sky/stage6-web',
-        scope: 'Có commit 33d2214 sau Antigravity review; model free đang review độc lập để tích hợp',
+        revision: 4, updated: '2026-12-08', branch: 'khoa-sky/stage6-integration-20261207',
+        scope: 'Commit Web 33d2214 đã gộp nhánh tích hợp; npm test 24/24 và build đạt trên bản gộp',
         dependencies: ['WEB-001'], evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
-        testLevel: 'reported', testResult: 'Antigravity báo npm test 24/24, build và mock HTTPS browser 16/16 đạt; điều phối chưa tái kiểm chứng.',
+        testLevel: 'verified', testResult: 'Điều phối chạy npm test 24/24 và Vite build đạt trên nhánh tích hợp; browser mock 16/16 là báo cáo nhánh, chưa chạy lại.',
         limits: 'Mock HTTPS cục bộ; chưa chạy với backend/VPS thật hoặc điện thoại.'
       }),
     task('MOB-004', 'Kiểm tra Mobile với backend HTTPS và checklist 4G', 'TV4 / OpenCode free', 'P1', 'doing',
       'Test/export Expo đạt, URL/login/reconnect được rà soát và có checklist thử điện thoại trên 4G.', {
-        revision: 2, updated: '2026-12-08', branch: 'khoa-sky/stage6-mobile',
-        scope: 'OpenCode Nemotron 3.5 Lightning Free tiếp quản bản sửa auth/CSV chưa commit trên nhánh riêng',
+        revision: 3, updated: '2026-12-08', branch: 'khoa-sky/stage6-integration-20261207',
+        scope: 'Mobile auth/CSV và bản vá dependency đã gộp nhánh tích hợp; npm test 27/27 đạt',
         dependencies: ['MOB-001'], evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
-        limits: 'Bản sửa auth/CSV chưa commit hoặc được review; chưa có điện thoại hoặc ESP32 thật tại đây.'
+        testLevel: 'verified', testResult: 'Điều phối chạy npm test 27/27 trên nhánh tích hợp; audit production còn 3 moderate, 0 critical.',
+        limits: 'Expo export sau bản vá dependency chưa chạy lại trên nhánh tích hợp; chưa có thử điện thoại 4G hoặc ESP32 thật.'
       })
   ];
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
     revision: '2026-12-08.1',
-    updatedAt: "2026-12-08T21:45:00+07:00",
+    updatedAt: "2026-12-08T22:13:00+07:00",
     today: '2026-12-07',
     note: 'Đã tạo nhánh tích hợp từ Stage6 và giao bốn worktree OpenCode free. Người dùng báo VPS/DuckDNS sẵn sàng; chờ SSH key, broker, review và kiểm thử. Chưa deploy/4G hoặc nghiệm thu mạch thật.',
     components: [
@@ -676,6 +677,14 @@
         taskIds: ['MOB-004', 'FW-001', 'WEB-002', 'OPS-003', 'OPS-004'],
         snapshot: 'Chưa tích hợp các nhánh vào stage6-integration, chưa deploy VPS hoặc thử mạch. Các kết quả agent báo vẫn ở mức reported; không tick mốc nghiệm thu.',
         evidence: [{ label: 'Nhánh tích hợp và kế hoạch', href: 'WORK_SESSION_2026-12-07.md' }]
+      },
+      {
+        at: '2026-12-08T22:13:00+07:00',
+        title: 'Gộp bốn nhánh phần mềm và chuẩn bị VPS',
+        result: 'Đã gộp broker 1bea091, DB 0e15abc, Web 33d2214, Mobile 0c3df68 và bản vá dependency dbbd469 vào nhánh tích hợp. Test trên bản gộp: backend 40/40, Web 24/24 + build, Mobile 27/27; Compose config đạt. Docker 29.10.1/Compose 5.8.1 chạy trên VPS, DNS trỏ đúng IP.',
+        taskIds: ['OPS-002', 'OPS-003', 'OPS-004', 'WEB-002', 'MOB-004'],
+        snapshot: 'Mã đã có trên nhánh tích hợp để review, chưa vào master. Chưa triển khai stack, TLS/ACL public, 4G hoặc mạch thật; không tick nghiệm thu.',
+        evidence: [{ label: 'Review độc lập', href: 'evidence/stage6-readonly-review-2026-12-08.md' }]
       }
     ]
   };
