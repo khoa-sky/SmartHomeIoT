@@ -1,0 +1,32 @@
+﻿# Firmware Stage 6 environment check (raw)
+Timestamp: 2026-12-08 22:21:19 +07:00
+Machine: LAPTOP-FBRQHK7G
+User: khoaA
+OS: Microsoft Windows NT 10.0.26300.0
+PowerShell: 5.1.26100.9818
+WorkingDir: C:\Users\khoaA\orca\workspaces\SmartHomeIoT\stage6-firmware-ready
+Branch: khoa-sky/stage6-firmware-ready
+HEAD: 99722d8bc37167e31cc91a230135d6f771ec0a44
+
+## COM / serial ports
+COM4
+COM3
+
+## Toolchain
+arduino-cli: arduino-cli  Version: 1.6.0 Commit: 50a0e80da Date: 2026-11-10T15:30:44Z
+FQBN: esp32:esp32:esp32
+
+## Cores
+ID          Installed Latest Name
+arduino:avr 1.8.8     1.8.8  Arduino AVR Boards
+esp32:esp32 3.3.12    3.3.12 esp32
+
+
+## Libraries (relevant)
+DHT20                               0.3.3     -         user     -
+LiquidCrystal I2C                   1.1.2     -         user     -
+
+## Notes
+- No MQTT connection to any broker was made.
+- No real Wi-Fi/device credentials were read or written.
+- No firmware was flashed; no COM port was opened for upload.
