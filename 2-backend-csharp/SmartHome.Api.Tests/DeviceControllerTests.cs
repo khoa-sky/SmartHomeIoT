@@ -148,8 +148,7 @@ public class DeviceControllerTests
             using var accepted = await listener.AcceptTcpClientAsync();
             using var serverStream = accepted.GetStream();
 
-            TestJson.SetPrivateField(fixture.Mqtt, "_tcpClient", client);
-            TestJson.SetPrivateField(fixture.Mqtt, "_stream", client.GetStream());
+            TestJson.SetPrivateField(fixture.Mqtt, "_readyStream", client.GetStream());
 
             var controller = new DeviceController(fixture.Repository, fixture.Mqtt);
             var result = await controller.SendCommand(new CommandDto { Cmd = "LIGHT", Value = "ON" });

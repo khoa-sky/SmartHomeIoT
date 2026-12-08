@@ -145,6 +145,61 @@ public class MqttWorkerIngestTests
         }
     }
 
+    [Fact]
+    public async Task PendingBrokerHandshake_CommandsRemainUnavailable()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        using var fixture = new RepositoryFixture(((IPEndPoint)listener.LocalEndpoint).Port);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await fixture.Mqtt.StartAsync(timeout.Token);
+        try
+        {
+            using var broker = await listener.AcceptTcpClientAsync(timeout.Token);
+            using var stream = broker.GetStream();
+            await ReadPacketAsync(stream, timeout.Token);
+            Assert.False(await fixture.Mqtt.PublishCommandAsync(new() { Cmd = "LIGHT", Value = "ON" }));
+            Assert.False(fixture.Mqtt.IsBrokerConnected);
+            await stream.WriteAsync(new byte[] { 0x20, 2, 0, 0 }, timeout.Token);
+            await ReadPacketAsync(stream, timeout.Token);
+            Assert.False(fixture.Mqtt.IsBrokerConnected);
+            await stream.WriteAsync(new byte[] { 0x90, 3, 0, 1, 0 }, timeout.Token);
+            while (!fixture.Mqtt.IsBrokerConnected)
+                await Task.Delay(10, timeout.Token);
+            Assert.True(await fixture.Mqtt.PublishCommandAsync(new() { Cmd = "LIGHT", Value = "ON" }));
+            await ReadPacketAsync(stream, timeout.Token);
+        }
+        finally
+        {
+            await fixture.Mqtt.StopAsync(CancellationToken.None);
+            fixture.Mqtt.Dispose();
+        }
+    }
+
+    [Fact]
+    public async Task BrokerDisconnect_ClearsDeviceOnlineWhileBrokerIsUnavailable()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        using var fixture = new RepositoryFixture(((IPEndPoint)listener.LocalEndpoint).Port);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await fixture.Mqtt.StartAsync(timeout.Token);
+        try
+        {
+            await RunFakeBrokerAsync(listener, fixture.Mqtt.TelemetryTopic, Synthetic15FieldTelemetry, 0, timeout.Token);
+            listener.Stop();
+            Assert.Equal(32.4, fixture.Repository.LatestTelemetry.Temp, 1);
+            while (fixture.Repository.LatestTelemetry.Online && !timeout.IsCancellationRequested)
+                await Task.Delay(25);
+            Assert.False(fixture.Repository.LatestTelemetry.Online);
+        }
+        finally
+        {
+            await fixture.Mqtt.StopAsync(CancellationToken.None);
+            fixture.Mqtt.Dispose();
+        }
+    }
+
     private static async Task RunFakeBrokerAsync(
         TcpListener listener,
         string topic,
