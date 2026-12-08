@@ -14,6 +14,21 @@ services:
       timeout: 3s
       retries: 10
 
+  # Private Mosquitto broker on the same VPS. TLS-only on 8883, no anonymous
+  # clients, per-role accounts and topic ACLs (see mosquitto/acl.template).
+  # Certificate, password and ACL files are produced by scripts/setup-mosquitto.*.
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "8883:8883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/generated/acl:/mosquitto/config/acl:ro
+      - ./mosquitto/generated/passwd:/mosquitto/config/passwd:ro
+      - ./mosquitto/generated/certs:/mosquitto/certs:ro
+      - mosquitto_data:/mosquitto/data
+
   api:
     build:
       context: ..
@@ -22,6 +37,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      mosquitto:
+        condition: service_started
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
@@ -34,13 +51,20 @@ services:
       Auth__Issuer: SmartHomeIoT
       Auth__Audience: SmartHomeIoTClients
       Cors__AllowedOrigins__0: https://${DOMAIN:?Set DOMAIN}
-      MqttSettings__Host: ${MQTT_HOST:?Set MQTT_HOST}
+      # The API talks to the broker over the internal Docker network with TLS.
+      # MQTT_INTERNAL_HOST must be present in the broker certificate SAN.
+      MqttSettings__Host: ${MQTT_INTERNAL_HOST:-mosquitto}
       MqttSettings__Port: ${MQTT_PORT:-8883}
       MqttSettings__UseTls: "true"
       MqttSettings__Username: ${MQTT_BACKEND_USER:?Set MQTT_BACKEND_USER}
       MqttSettings__Password: ${MQTT_BACKEND_PASSWORD:?Set MQTT_BACKEND_PASSWORD}
       MqttSettings__TelemetryTopic: ${MQTT_TELEMETRY_TOPIC:?Set MQTT_TELEMETRY_TOPIC}
       MqttSettings__CommandTopic: ${MQTT_COMMAND_TOPIC:?Set MQTT_COMMAND_TOPIC}
+      # Linux .NET reads its trust roots from SSL_CERT_FILE. Mount the private
+      # broker CA so the backend can validate the self-signed broker cert.
+      SSL_CERT_FILE: /etc/smarthome/mqtt-ca.crt
+    volumes:
+      - ./mosquitto/generated/certs/ca.crt:/etc/smarthome/mqtt-ca.crt:ro
 
   web:
     build:
@@ -62,3 +86,4 @@ volumes:
   postgres_data:
   caddy_data:
   caddy_config:
+  mosquitto_data:

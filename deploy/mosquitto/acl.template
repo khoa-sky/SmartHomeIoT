@@ -1,0 +1,17 @@
+# Topic ACL template for the SmartHomeIoT Mosquitto broker.
+# Rendered by scripts/setup-mosquitto.{sh,ps1}; do not edit generated/acl by hand.
+#
+# When an acl_file is configured, Mosquitto denies every topic that is not
+# explicitly allowed below, including all other tenants and $SYS. Keep the
+# 15-field telemetry / 5-command contract in docs/MQTT_API_CONTRACT.md; only the
+# publish/subscribe direction differs per account.
+
+# --- Backend service account: read telemetry, write commands -------------
+user __MQTT_BACKEND_USER__
+topic read __MQTT_TELEMETRY_TOPIC__
+topic write __MQTT_COMMAND_TOPIC__
+
+# --- ESP32 device account: write telemetry, read commands ----------------
+user __MQTT_DEVICE_USER__
+topic write __MQTT_TELEMETRY_TOPIC__
+topic read __MQTT_COMMAND_TOPIC__
