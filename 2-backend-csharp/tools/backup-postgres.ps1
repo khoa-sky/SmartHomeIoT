@@ -139,7 +139,19 @@ try {
     $info = Get-Item -LiteralPath $outputPath
     if ($info.Length -le 0) { throw 'Backup archive is empty.' }
 
-    $hash = (Get-FileHash -LiteralPath $outputPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $sha256 = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $fs = [System.IO.File]::OpenRead($outputPath)
+        try {
+            $hash = ([System.BitConverter]::ToString($sha256.ComputeHash($fs)) -replace '-', '').ToLowerInvariant()
+        }
+        finally {
+            $fs.Dispose()
+        }
+    }
+    finally {
+        $sha256.Dispose()
+    }
     $checksumPath = "$outputPath.sha256"
     [System.IO.File]::WriteAllText($checksumPath, "$hash  $fileName`n", [System.Text.UTF8Encoding]::new($false))
 
