@@ -18,7 +18,7 @@ internal sealed class RepositoryFixture : IDisposable
     public SmartHomeRepository Repository { get; }
     public MqttWorkerService Mqtt { get; }
 
-    public RepositoryFixture()
+    public RepositoryFixture(int brokerPort = 1)
     {
         RootPath = Path.Combine(Path.GetTempPath(), "SmartHome.Api.Tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(RootPath);
@@ -31,7 +31,7 @@ internal sealed class RepositoryFixture : IDisposable
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["MqttSettings:Host"] = "127.0.0.1",
-                ["MqttSettings:Port"] = "1",
+                ["MqttSettings:Port"] = brokerPort.ToString(),
                 ["MqttSettings:TelemetryTopic"] = "smarthome/test/telemetry",
                 ["MqttSettings:CommandTopic"] = "smarthome/test/command"
             })

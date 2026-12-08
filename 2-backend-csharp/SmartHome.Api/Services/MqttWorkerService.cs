@@ -23,13 +23,14 @@ public class MqttWorkerService : BackgroundService
 
     private TcpClient? _tcpClient;
     private Stream? _stream;
+    private volatile Stream? _readyStream;
     private readonly SemaphoreSlim _writeLock = new(1, 1);
 
     private TelemetryDto? _prevState;
     private DateTime _lastDbSample = DateTime.MinValue;
     private DateTime _lastPacketReceived = DateTime.MinValue;
 
-    public bool IsBrokerConnected => _tcpClient?.Connected == true;
+    public bool IsBrokerConnected => _readyStream != null;
     public DateTime LastPacketReceived => _lastPacketReceived;
     public string BrokerHost => _config["MqttSettings:Host"] ?? "broker.emqx.io";
     public int BrokerPort => int.TryParse(_config["MqttSettings:Port"], out var p) ? p : 1883;
@@ -60,20 +61,32 @@ public class MqttWorkerService : BackgroundService
         {
             try
             {
-                if (_tcpClient == null || !_tcpClient.Connected)
-                {
-                    await ConnectMqttAsync(host, port, telemetryTopic, stoppingToken);
-                }
-
-                if (_stream != null && _tcpClient?.Connected == true)
-                {
-                    await ReadMqttLoopAsync(stoppingToken);
-                }
+                await ConnectMqttAsync(host, port, telemetryTopic, stoppingToken);
+                await ReadMqttLoopAsync(stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
             }
             catch (Exception ex)
             {
                 _logger.LogWarning("[MQTT Service] Mat ket noi MQTT ({Message}). Thu ket noi lai sau 4 giay...", ex.Message);
+            }
+            finally
+            {
                 CleanupConnection();
+            }
+            if (!stoppingToken.IsCancellationRequested && _repo.LatestTelemetry.Online)
+            {
+                _repo.LatestTelemetry.Online = false;
+                try
+                {
+                    await _hub.Clients.All.SendAsync("ReceiveTelemetry", _repo.LatestTelemetry, stoppingToken);
+                }
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+                {
+                    _logger.LogWarning(ex, "Unable to broadcast MQTT disconnect.");
+                }
             }
 
             await Task.Delay(4000, stoppingToken);
@@ -82,7 +95,6 @@ public class MqttWorkerService : BackgroundService
 
     private async Task ConnectMqttAsync(string host, int port, string subscribeTopic, CancellationToken ct)
     {
-        CleanupConnection();
         _tcpClient = new TcpClient();
         await _tcpClient.ConnectAsync(host, port, ct);
         _stream = _tcpClient.GetStream();
@@ -142,8 +154,6 @@ public class MqttWorkerService : BackgroundService
 
         await _stream.WriteAsync(subMs.ToArray(), ct);
         await _stream.FlushAsync(ct);
-
-        _logger.LogInformation("[MQTT OK] Da ket noi MQTT Broker ({Host}:{Port}) va Subscribe: {Topic}", host, port, subscribeTopic);
     }
 
     private async Task ReadMqttLoopAsync(CancellationToken ct)
@@ -185,6 +195,13 @@ public class MqttWorkerService : BackgroundService
                 if (remLen > 0)
                 {
                     await _stream.ReadExactlyAsync(payloadBuf, ct);
+                }
+                if (type == 0x90) // SUBACK for the single QoS 0 subscription
+                {
+                    if (remLen != 3 || payloadBuf[0] != 0 || payloadBuf[1] != 1 || payloadBuf[2] != 0)
+                        throw new IOException("MQTT telemetry subscription was not acknowledged.");
+                    _readyStream = _stream;
+                    _logger.LogInformation("[MQTT OK] Subscribed to {Topic}", TelemetryTopic);
                 }
                 int totalRead = remLen;
 
@@ -357,12 +374,14 @@ public class MqttWorkerService : BackgroundService
         var commandTopic = _config["MqttSettings:CommandTopic"] ?? "smarthome/khoa2026/command";
         string jsonPayload = JsonSerializer.Serialize(command);
 
-        if (_stream == null || _tcpClient?.Connected != true)
+        var stream = _readyStream;
+        if (stream == null)
             return false;
 
         await _writeLock.WaitAsync();
         try
         {
+            if (stream != _readyStream) return false;
             byte[] topicBytes = Encoding.UTF8.GetBytes(commandTopic);
             byte[] payloadBytes = Encoding.UTF8.GetBytes(jsonPayload);
             int remLen = 2 + topicBytes.Length + payloadBytes.Length;
@@ -375,8 +394,8 @@ public class MqttWorkerService : BackgroundService
             ms.Write(topicBytes);
             ms.Write(payloadBytes);
 
-            await _stream.WriteAsync(ms.ToArray());
-            await _stream.FlushAsync();
+            await stream.WriteAsync(ms.ToArray());
+            await stream.FlushAsync();
 
             // QoS 0 only proves the frame was written to the broker socket. The
             // device state is updated exclusively by the next ESP32 telemetry.
@@ -421,6 +440,7 @@ public class MqttWorkerService : BackgroundService
 
     private void CleanupConnection()
     {
+        _readyStream = null;
         try { _stream?.Dispose(); } catch { }
         try { _tcpClient?.Dispose(); } catch { }
         _stream = null;
