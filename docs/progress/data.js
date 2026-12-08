@@ -166,10 +166,10 @@
         dependencies: ['MOB-001', 'OPS-002']
       }),
 
-    task('FW-001', 'Bảo mật kết nối MQTT & kiểm tra gói tin trên ESP32', 'TV2 — Firmware + Backend', 'P0', 'doing',
+    task('FW-001', 'Bảo mật kết nối MQTT & kiểm tra gói tin trên ESP32', 'TV2 / OpenCode DeepSeek free', 'P0', 'doing',
       'Cấu hình xác thực tài khoản/TLS cho Broker, tránh người lạ gửi lệnh điều khiển; giữ đúng chuẩn 15 trường/5 lệnh.', {
-        revision: 3, updated: stage6Day, branch: 'khoa-sky/stage6',
-        scope: 'Backend TLS đã bắt tay; firmware thêm CA/tài khoản và compile; chưa nạp hay thử broker riêng',
+        revision: 4, updated: '2026-12-08', branch: 'khoa-sky/stage6-firmware-ready',
+        scope: 'Firmware TLS đã có mã trên Stage6; model free kiểm tra cấu hình broker/contract và compile trong worktree riêng',
         milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
         evidence: [{ label: 'Kết quả TLS và compile', href: 'evidence/stage6-preparation-2026-12-05.md' }, { label: 'Mẫu secrets firmware', href: '../../1-firmware-esp32/SmartHome_ESP32_WiFi_MQTT/secrets.example.h' }],
         testLevel: 'verified', testResult: 'Backend kết nối TLS8883; Arduino compile core3.3.12 đạt.',
@@ -214,10 +214,11 @@
 
     task('OPS-003', 'Thiết lập sao lưu & thử khôi phục dữ liệu Database', 'Antigravity / Data', 'P0', 'doing',
       'Có script sao lưu DB định kỳ và thử khôi phục thành công sang một DB trống để đảm bảo không mất dữ liệu.', {
-        revision: 4, updated: '2026-12-08', dependencies: ['DB-002'],
-        branch: 'khoa-sky/stage6-db', scope: 'Antigravity đã tiếp quản worktree riêng; OpenCode bàn giao khi chưa sửa mã',
+        revision: 5, updated: '2026-12-08', dependencies: ['DB-002'],
+        branch: 'khoa-sky/stage6-db', scope: 'Có commit 0e15abc trên nhánh DB sau Antigravity kiểm tra; chờ review và tích hợp',
         evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
-        limits: 'Chưa có kết quả restore hay commit; Antigravity đang kiểm tra cả lỗi telemetry không lưu PG. Không tick nghiệm thu dữ liệu.'
+        testLevel: 'reported', testResult: 'Antigravity báo 40/40 backend tests và backup/restore Docker 13 kiểm tra đạt; điều phối chưa tái kiểm chứng.',
+        limits: 'Chỉ Docker cục bộ với telemetry giả; chưa kiểm thử trên VPS hoặc mạch thật.'
       }),
 
     task('INT-000', 'Rà soát hiện trạng các nhánh trước khi gộp code', 'Nhóm trưởng / Điều phối', 'P0', 'done',
@@ -374,33 +375,35 @@
         testResult: 'Graphify 0.9.126 quét 151 file mã, 1223 node và 2473 cạnh; explain MqttWorkerService trả về vị trí và quan hệ mã.',
         limits: 'Graph code-only bỏ qua Markdown; cần tạo lại sau khi đổi nhánh hoặc sửa mã. Không thay thế kiểm thử ứng dụng.'
       }),
-    task('OPS-004', 'Chuẩn bị broker MQTT TLS trên cùng VPS', 'DevOps / OpenCode free', 'P0', 'doing',
+    task('OPS-004', 'Chuẩn bị broker MQTT TLS trên cùng VPS', 'DevOps / Reviewer', 'P0', 'doing',
       'Broker có TLS 8883, tài khoản và ACL riêng cho ESP32/backend; Compose và probe cho phép/từ chối đạt.', {
-        revision: 1, updated: '2026-12-07', branch: 'khoa-sky/stage6-broker',
-        scope: 'OpenCode DeepSeek V4.1 Flash Free đang làm trên nhánh riêng',
-        dependencies: ['FW-001'], evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
-        limits: 'Chưa có commit hay test broker; không có mạch để thử TLS thật.'
+        revision: 2, updated: '2026-12-08', branch: 'khoa-sky/stage6-broker',
+        scope: 'Có commit 1bea091 và báo cáo probe TLS/ACL trên nhánh; đang chờ review và tích hợp',
+        dependencies: ['FW-001'], evidence: [{ label: 'Cấu hình broker', href: '../../deploy/compose.yml' }],
+        testLevel: 'reported', testResult: 'Agent báo Compose build/config và 8/8 probe TLS/ACL đạt; điều phối chưa tái kiểm chứng.',
+        limits: 'Chưa review hoặc triển khai VPS; không có mạch để thử TLS thật.'
       }),
     task('WEB-002', 'Kiểm tra Web qua HTTPS/WSS và xác thực', 'TV3 / Antigravity', 'P1', 'doing',
       'Test/build Web đạt và có kiểm tra URL, login, realtime/reconnect với API hoặc mô phỏng; ghi giới hạn chưa có mạch.', {
-        revision: 2, updated: '2026-12-08', branch: 'khoa-sky/stage6-web',
-        scope: 'Antigravity tiếp quản mã chưa commit do OpenCode hết quota',
+        revision: 3, updated: '2026-12-08', branch: 'khoa-sky/stage6-web',
+        scope: 'Có commit 33d2214 sau Antigravity review; model free đang review độc lập để tích hợp',
         dependencies: ['WEB-001'], evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
-        limits: 'Có thay đổi dở và báo cáo mock từ OpenCode, chưa được review/commit; chưa nghiệm thu giao diện Production.'
+        testLevel: 'reported', testResult: 'Antigravity báo npm test 24/24, build và mock HTTPS browser 16/16 đạt; điều phối chưa tái kiểm chứng.',
+        limits: 'Mock HTTPS cục bộ; chưa chạy với backend/VPS thật hoặc điện thoại.'
       }),
     task('MOB-004', 'Kiểm tra Mobile với backend HTTPS và checklist 4G', 'TV4 / OpenCode free', 'P1', 'doing',
       'Test/export Expo đạt, URL/login/reconnect được rà soát và có checklist thử điện thoại trên 4G.', {
-        revision: 1, updated: '2026-12-07', branch: 'khoa-sky/stage6-mobile',
-        scope: 'OpenCode HY4 Flash Free đang làm trên nhánh riêng',
+        revision: 2, updated: '2026-12-08', branch: 'khoa-sky/stage6-mobile',
+        scope: 'OpenCode Nemotron 3.5 Lightning Free tiếp quản bản sửa auth/CSV chưa commit trên nhánh riêng',
         dependencies: ['MOB-001'], evidence: [{ label: 'Phân công phiên hiện tại', href: 'WORK_SESSION_2026-12-07.md' }],
-        limits: 'Chưa có commit/test mới; chưa có điện thoại hoặc ESP32 thật tại đây.'
+        limits: 'Bản sửa auth/CSV chưa commit hoặc được review; chưa có điện thoại hoặc ESP32 thật tại đây.'
       })
   ];
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-07.1',
-    updatedAt: "2026-12-07T23:05:00+07:00",
+    revision: '2026-12-08.1',
+    updatedAt: "2026-12-08T21:45:00+07:00",
     today: '2026-12-07',
     note: 'Đã tạo nhánh tích hợp từ Stage6 và giao bốn worktree OpenCode free. Người dùng báo VPS/DuckDNS sẵn sàng; chờ SSH key, broker, review và kiểm thử. Chưa deploy/4G hoặc nghiệm thu mạch thật.',
     components: [
@@ -450,13 +453,13 @@
       },
       {
         date: '2026-12-08',
-        title: 'Tiếp quản hai nhánh Web và DB để hoàn tất kiểm chứng',
-        note: 'Antigravity đang làm trên hai worktree riêng; chưa tick mốc test khi chưa có commit và review.',
-        taskIds: ['WEB-002', 'OPS-003']
+        title: 'Hoàn thiện phần mềm Stage6 khi chưa có mạch',
+        note: 'Web/DB đã có commit nhánh, Mobile và Firmware do model free tiếp tục; reviewer free rà soát trước khi điều phối tích hợp. Chưa tick nghiệm thu.',
+        taskIds: ['WEB-002', 'OPS-003', 'OPS-004', 'MOB-004', 'FW-001', 'OPS-002']
       }
     ],
     blockers: [
-      { id: 'B-04', priority: 'P0', title: 'Chưa có SSH key và broker MQTT TLS đã kiểm chứng', owner: 'Nhóm trưởng / Vận hành', tasks: ['OPS-002','OPS-004','FW-001','E2E-002'], detail: 'Người dùng đã có VPS/DuckDNS; chờ thêm SSH key, kiểm tra cổng và broker cùng CA/tài khoản/ACL thật. Chưa có lần deploy công khai.' },
+      { id: 'B-04', priority: 'P0', title: 'Broker và backend chưa triển khai, kiểm chứng cùng nhau trên VPS', owner: 'Nhóm trưởng / Vận hành', tasks: ['OPS-002','OPS-004','FW-001','E2E-002'], detail: 'SSH key đã kiểm tra và SSH mật khẩu đã tắt. Có commit broker 1bea091 và DB 0e15abc trên nhánh riêng; cần review/tích hợp rồi cài Docker, secret, TLS, ACL và thử VPS. Chưa có lần deploy công khai.' },
       { id: 'B-03', priority: 'P0', title: 'Chưa nghiệm thu toàn luồng và chưa gộp stage6 vào master', owner: 'Cả nhóm / Reviewer', tasks: ['FW-002','E2E-001','INT-003','OPS-003'], detail: 'Người dùng báo thiết bị bình thường; log LAN xác nhận một phần telemetry/LIGHT. Chưa có Web/Mobile thật, đủ 5 lệnh, video, backup/restore hay review merge master.' }
     ],
     nextActions: [
@@ -665,6 +668,14 @@
         taskIds: ['WEB-002', 'OPS-003'],
         snapshot: 'Cả hai việc vẫn đang làm; chưa có commit/review đạt hoặc test tích hợp. Không tick thêm mốc.',
         evidence: [{ label: 'Ghi chú phân công trước đó', href: 'WORK_SESSION_2026-12-07.md' }]
+      },
+      {
+        at: '2026-12-08T21:45:00+07:00',
+        title: 'Giao ba việc model free để hoàn tất phần mềm khi chưa có mạch',
+        result: 'Nemotron 3.5 Lightning Free tiếp quản Mobile, DeepSeek V4.1 Flash Free kiểm tra Firmware và Iceman Free review độc lập Web/DB/Broker. Web 33d2214, DB 0e15abc và broker 1bea091 có commit nhánh; Mobile còn thay đổi dở.',
+        taskIds: ['MOB-004', 'FW-001', 'WEB-002', 'OPS-003', 'OPS-004'],
+        snapshot: 'Chưa tích hợp các nhánh vào stage6-integration, chưa deploy VPS hoặc thử mạch. Các kết quả agent báo vẫn ở mức reported; không tick mốc nghiệm thu.',
+        evidence: [{ label: 'Nhánh tích hợp và kế hoạch', href: 'WORK_SESSION_2026-12-07.md' }]
       }
     ]
   };
