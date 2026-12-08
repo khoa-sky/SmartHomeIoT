@@ -57,8 +57,12 @@ $telemetry   = Get-Required "MQTT_TELEMETRY_TOPIC"
 $command     = Get-Required "MQTT_COMMAND_TOPIC"
 $internalHost = if ($envMap.ContainsKey("MQTT_INTERNAL_HOST") -and $envMap["MQTT_INTERNAL_HOST"]) { $envMap["MQTT_INTERNAL_HOST"] } else { "mosquitto" }
 
+if ($mqttHost -match "example\.com$" -or $mqttHost -match "REPLACE") { Die "MQTT_HOST ($mqttHost) is still a placeholder; set your real hostname." }
 if (($backendPass + $devicePass) -match "REPLACE") { Die "passwords still contain REPLACE_*; set real random values first." }
+if ($backendPass.Length -lt 12 -or $devicePass.Length -lt 12) { Die "MQTT passwords must be at least 12 characters." }
 if ($backendUser -eq $deviceUser) { Die "backend and device must use different accounts." }
+if (($telemetry + $command) -match "YOUR_PRIVATE_ID|REPLACE") { Die "MQTT topics still contain placeholders; set private topics first." }
+if ($telemetry -eq $command) { Die "MQTT_TELEMETRY_TOPIC and MQTT_COMMAND_TOPIC must be distinct." }
 
 $certsDir = Join-Path $OutDir "certs"
 New-Item -ItemType Directory -Force -Path $certsDir | Out-Null
@@ -73,20 +77,28 @@ cd /certs
 if [ ! -f ca.crt ] || [ ! -f ca.key ]; then
   echo "[setup] generating private root CA"
   openssl genrsa -out ca.key 4096
-  openssl req -x509 -new -key ca.key -sha256 -days 3650 -subj "/CN=SmartHomeIoT MQTT Root CA" -out ca.crt
+  openssl req -x509 -new -key ca.key -sha256 -days 3650 \
+    -subj "/CN=SmartHomeIoT MQTT Root CA" \
+    -addext "basicConstraints=critical,CA:TRUE" \
+    -addext "keyUsage=critical,keyCertSign,cRLSign" \
+    -addext "subjectKeyIdentifier=hash" \
+    -out ca.crt
 else
   echo "[setup] reusing existing root CA"
 fi
 openssl genrsa -out server.key 2048
 openssl req -new -key server.key -subj "/CN=$MQTT_HOST" -out server.csr
 cat > server.ext <<EOF
+basicConstraints=CA:FALSE
+authorityKeyIdentifier=keyid,issuer
 subjectAltName=DNS:$MQTT_HOST,DNS:$MQTT_INTERNAL_HOST,DNS:localhost,IP:127.0.0.1
 keyUsage=digitalSignature,keyEncipherment
 extendedKeyUsage=serverAuth
 EOF
 openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 825 -sha256 -extfile server.ext -out server.crt
 rm -f server.csr server.ext
-chmod 644 ca.crt server.crt server.key ca.key
+chmod 644 ca.crt server.crt server.key
+chmod 600 ca.key
 '@
 $genScript = $genScript -replace "`r`n", "`n"
 $genPath = Join-Path $certsDir "gen-certs.sh"

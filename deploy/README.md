@@ -1,96 +1,209 @@
-# Giai đoạn 6 — cấu hình triển khai khác mạng
+# Giai đoạn 6 — Runbook triển khai VPS Ubuntu 24.04 & Kiểm chứng
 
-Trạng thái: **đã chuẩn bị cấu hình, chưa triển khai công khai**. Cần VPS, tên miền và bước chạy script tạo chứng chỉ trước khi nghiệm thu 4G. Không dùng `broker.emqx.io`/topic công khai để điều khiển thiết bị thật.
+Trạng thái: **cấu hình và kịch bản đã được harden ở nhánh deploy; việc triển khai và nghiệm thu thật trên VPS do điều phối thực hiện sau review.** Không dùng `broker.emqx.io` hay topic công khai cho thiết bị thật.
 
-**Đề xuất triển khai:** một [DigitalOcean Basic Droplet](https://www.digitalocean.com/pricing/droplets) Linux 2 vCPU/4 GB RAM cho Caddy + API + PostgreSQL + Mosquitto, kèm domain riêng. Broker là **Mosquitto tự dựng trên cùng VPS**: chỉ mở TLS `8883`, cấm anonymous, mỗi vai trò một tài khoản và ACL topic. [Caddy](https://caddyserver.com/docs/automatic-https) xử lý HTTPS cho domain. Đây là lựa chọn khởi đầu, cần đo tải và kiểm tra khả năng thanh toán/khu vực của tài khoản trước khi mua.
+- **Mục tiêu hạ tầng:** VPS Ubuntu 24.04 LTS, **2 vCPU / 4 GB RAM / 30 GB SSD**, domain **`smarthome-4ae.duckdns.org`**.
+- **Hợp đồng dữ liệu giữ nguyên 100%:** 15 trường `Telemetry` và 5 nhóm lệnh `LIGHT`, `PIR_LOCK`, `SERVO`, `PUMP`, `ALARM_TEST` theo [`docs/MQTT_API_CONTRACT.md`](../docs/MQTT_API_CONTRACT.md).
 
-## Kiến trúc
+---
 
-ESP32 kết nối MQTT qua TLS `8883` tới `MQTT_HOST` (domain công khai trỏ về VPS). API kết nối cùng broker qua mạng Docker nội bộ bằng hostname `mosquitto` (cũng TLS, dùng chung CA riêng). API và PostgreSQL nằm trong mạng Docker nội bộ. Caddy phục vụ Web và chuyển tiếp `/api/*`, `/hubs/*` qua HTTPS/WSS cùng domain. Mobile dùng URL `https://<domain>`; token JWT được lưu **trong bộ nhớ**, nên đăng nhập lại khi mở app. Đây là giới hạn hiện tại của MOB-002.
+## 1. Kiến trúc & cô lập mạng
 
-```
-Internet ── TLS 8883 ──► Mosquitto (eclipse-mosquitto:2)
-                              ▲            ▲
-ESP32 (device account) ───────┘            │ internal TLS, backend account
-                                           └── API (ASP.NET) ── Postgres
-Web/Mobile ── HTTPS 443 ──► Caddy ──► API
+```text
+Internet ── TCP 80/443 (HTTPS/WSS) ──► Caddy (web) ──[backend: internal]──► API (ASP.NET) ──► PostgreSQL
+Internet ── TCP 8883 (MQTT TLS)   ──► Mosquitto   ◄──[backend: internal]───┘
 ```
 
-## Tài khoản và ACL
+- **Hai mạng Docker tách biệt:**
+  - `public`: chỉ gắn vào `web` (Caddy cần Let's Encrypt ACME + cổng `80/443`) và `mosquitto` (mở TLS `8883` cho ESP32/4G).
+  - `backend` (`internal: true`): gắn cho `db`, `api`, `mosquitto`, `web`. **`db` (5432) và `api` (8080) hoàn toàn nội bộ**, không publish cổng ra host, không có đường đi trực tiếp ra Internet.
+- **Bảo vệ khóa riêng & tài nguyên VPS 2 vCPU / 4 GB / 30 GB:**
+  - `mosquitto` chỉ mount `ca.crt`, `server.crt`, `server.key` (read-only); **`ca.key` không bao giờ được mount vào container** và giữ quyền `root:root 0600` trên host.
+  - Giới hạn bộ nhớ (`db` 768m, `api` 768m, `mosquitto` 256m, `web` 256m), giới hạn PIDs, `no-new-privileges:true`, và xoay log Docker (`max-size: 10m`, `max-file: 3`) để tránh đầy ổ 30 GB.
+  - Caddy tắt HTTP/3 (`protocols h1 h2`) vì chỉ mở TCP 443, bật security headers (`HSTS`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`), giới hạn body `/api/*` ở `1MB`, đặt `flush_interval -1` cho `/hubs/*` (SignalR WSS/SSE), và **không ghi access log** để tránh lộ `?access_token=` của SignalR WebSocket.
 
-Hai tài khoản tách biệt, không dùng chung. ACL render từ `deploy/mosquitto/acl.template` với đúng cặp topic trong `docs/MQTT_API_CONTRACT.md` (15 trường telemetry, 5 lệnh). Mọi topic không khai báo đều bị từ chối mặc định.
+---
+
+## 2. Tài khoản MQTT & ACL
+
+Hai tài khoản tách biệt, ACL render từ `deploy/mosquitto/acl.template`. Mọi topic khác và `$SYS` đều bị từ chối mặc định:
 
 | Tài khoản | Publish | Subscribe | Dùng bởi |
 | --- | --- | --- | --- |
-| `MQTT_BACKEND_USER` | `MQTT_COMMAND_TOPIC` | `MQTT_TELEMETRY_TOPIC` | Backend API |
-| `MQTT_DEVICE_USER` | `MQTT_TELEMETRY_TOPIC` | `MQTT_COMMAND_TOPIC` | ESP32 |
+| `MQTT_BACKEND_USER` | `MQTT_COMMAND_TOPIC` | `MQTT_TELEMETRY_TOPIC` | Backend API (internal TLS `mosquitto:8883`) |
+| `MQTT_DEVICE_USER` | `MQTT_TELEMETRY_TOPIC` | `MQTT_COMMAND_TOPIC` | ESP32 (`smarthome-4ae.duckdns.org:8883`) |
 
-Vì vậy lệnh chỉ đi backend → device, telemetry chỉ đi device → backend. Không có tài khoản nào đọc được cả hai topic, không có anonymous, không mở `1883` plaintext.
+---
 
-## Chuẩn bị và triển khai
+## 3. Runbook triển khai trên VPS Ubuntu 24.04
 
-1. Chọn VPS Linux có Docker Compose, DNS A trỏ `DOMAIN` và `MQTT_HOST` về IP VPS, mở TCP `80/443` (Caddy) và `8883` (MQTT TLS). **Không mở `1883`, không mở cổng PostgreSQL hay cổng API.**
-2. `Copy-Item deploy/.env.example deploy/.env` (Windows) hoặc `cp deploy/.env.example deploy/.env` (Linux). Thay toàn bộ giá trị `REPLACE`/`example.com`, đặt `MQTT_HOST` là hostname broker thật (phải khớp SAN chứng chỉ, không kết thúc bằng `.example.com`), giữ `MQTT_INTERNAL_HOST=mosquitto`, chọn `MQTT_TELEMETRY_TOPIC`/`MQTT_COMMAND_TOPIC` riêng. Sinh mật khẩu ngẫu nhiên dài (ví dụ `openssl rand -base64 24`); nếu mật khẩu có ký tự đặc biệt thì đặt trong dấu nháy trong `.env`. Không commit `.env`.
-3. Tạo chứng chỉ, hash mật khẩu và render ACL (một lần, sau mỗi lần đổi mật khẩu/topic):
-   - Linux (khuyến nghị chạy bằng root để `mosquitto` đọc được file): `sudo -E deploy/scripts/setup-mosquitto.sh`
-   - Windows (dùng Docker để chạy openssl/mosquitto_passwd): `powershell -ExecutionPolicy Bypass -File deploy/scripts/setup-mosquitto.ps1`
-   Script sinh `deploy/mosquitto/generated/` (đã git-ignore, **không commit**): `certs/ca.crt`, `certs/server.crt`, `certs/server.key`, `passwd`, `acl`. CA được giữ ổn định giữa các lần chạy lại để thiết bị đã nạp vẫn tin cậy; chỉ server cert được cấp lại.
-4. Đưa `deploy/mosquitto/generated/certs/ca.crt` vào `1-firmware-esp32/SmartHome_ESP32_WiFi_MQTT/secrets.h` (trường `SMARTHOME_MQTT_CA_CERT`, do thành viên firmware quản lý), cùng `MQTT_HOST`, `8883` và tài khoản device. Compile và kiểm tra mạch an toàn trước khi nạp; không nạp firmware chỉ dựa vào bản build.
-5. Từ thư mục gốc repo: `docker compose --env-file deploy/.env -f deploy/compose.yml up -d --build`. API nhận CA qua `SSL_CERT_FILE=/etc/smarthome/mqtt-ca.crt` (được mount từ `generated/certs/ca.crt`) để xác thực chứng chỉ self-signed của broker; Linux/.NET đọc CA từ biến này.
-6. Kiểm tra `https://<domain>/api/system/info` có `authRequired: true`; `GET /api/device/status` không token trả 401; đăng nhập `/api/auth/login`, kiểm tra REST, SignalR và điều khiển trên 4G. Thử tắt/bật lại broker, API và Wi-Fi ESP32; so sánh telemetry vật lý, log và cơ cấu chấp hành. Lưu log/video và phiên bản commit vào bằng chứng E2E-002.
-7. Thiết lập sao lưu PostgreSQL định kỳ và **thử restore vào DB trống** trước khi coi OPS-003 đạt. Giữ volume `postgres_data`, `caddy_data` và `mosquitto_data` khi cập nhật.
+> Thực hiện tuần tự các bước sau trên VPS (không chạy từ máy dev và không commit `deploy/.env` hoặc `deploy/mosquitto/generated/`).
 
-## Kiểm chứng không cần phần cứng
-
-Sau khi đã chạy bước 3, kiểm tra TLS + ACL cục bộ (chỉ khởi động service `mosquitto`, không cần ESP32, không cần VPS):
+### Bước 1 — Chuẩn bị OS, Swap 2 GB và Firewall (UFW)
 
 ```bash
-# Linux
-deploy/scripts/mqtt-smoke-test.sh
+# 1) Tạo swap 2 GB phòng đỉnh RAM khi build .NET/Vite trên VPS 4 GB
+if ! swapon --show | grep -q '/swapfile'; then
+  sudo fallocate -l 2G /swapfile
+  sudo chmod 600 /swapfile
+  sudo mkswap /swapfile
+  sudo swapon /swapfile
+  echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+fi
 
-# Windows
-powershell -ExecutionPolicy Bypass -File deploy/scripts/mqtt-smoke-test.ps1
+# 2) Cài công cụ cần thiết (nếu chưa có Docker Engine + Compose plugin)
+sudo apt-get update
+sudo apt-get install -y openssl curl python3 ufw
+
+# 3) Tường lửa UFW: CHỈ mở 22 (SSH), 80/443 (Caddy), 8883 (MQTT TLS)
+# TUYỆT ĐỐI KHÔNG mở 1883, 5432, 8080
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow 8883/tcp
+sudo ufw enable
+sudo ufw status verbose
 ```
 
-Bộ probe chạy bên trong container broker và phải in **8 passed, 0 failed**:
+### Bước 2 — Xác nhận DNS DuckDNS
 
-| Nhóm | Kỳ vọng |
-| --- | --- |
-| `device -> backend telemetry` | Cho phép, nhận đúng payload |
-| `backend -> device command` | Cho phép, nhận đúng payload |
-| `backend cannot publish telemetry` | Không giao |
-| `device cannot publish command` | Không giao |
-| `device cannot subscribe telemetry` | Không nhận |
-| anonymous / wrong password / plaintext on 8883 | Bị từ chối |
-
-Kiểm tra thêm đường đi nội bộ của API (hostname `mosquitto` + CA + tài khoản backend) từ một container cùng network:
+Kiểm tra `smarthome-4ae.duckdns.org` trỏ đúng IP công khai của VPS trước khi chạy Caddy (để Let's Encrypt cấp chứng chỉ ngay lần đầu):
 
 ```bash
-docker run --rm --network deploy_default --entrypoint sh \
-  -v "$PWD/deploy/mosquitto/generated/certs:/certs:ro" \
-  -e BU=backend -e BP='<backend-password>' -e CMD=smarthome/khoa2026/command \
-  eclipse-mosquitto:2 -c 'mosquitto_pub -h mosquitto -p 8883 --cafile /certs/ca.crt -u "$BU" -P "$BP" -t "$CMD" -m ping'
+dig +short A smarthome-4ae.duckdns.org
+curl -s https://api.ipify.org; echo
 ```
 
-Nếu lệnh trên thành công, chứng chỉ có SAN `mosquitto` và CA được tin cậy đúng như API sẽ dùng. Đây **không** thay thế kiểm thử ESP32 thật/4G.
+### Bước 3 — Tạo `deploy/.env` an toàn (không chứa `$`, `;` hay placeholder)
 
-## Vận hành
+```bash
+cp deploy/.env.example deploy/.env
+chmod 600 deploy/.env
+```
 
-- **Đổi mật khẩu/topic:** sửa `.env` → chạy lại `setup-mosquitto.*` → `docker compose ... restart mosquitto` và `... restart api`.
-- **Gia hạn server cert (CA không đổi):** chạy lại `setup-mosquitto.*` → `docker compose ... restart mosquitto`; thiết bị không cần nạp lại vì vẫn tin CA cũ.
-- **Đổi CA:** chỉ khi cần; mọi thiết bị phải nạp lại `ca.crt` mới, nếu không sẽ mất kết nối TLS.
-- **Sau khi sửa `compose.yml`/`mosquitto.conf`:** dùng `up -d --force-recreate mosquitto` hoặc restart để container nạp lại cấu hình/ACL.
-- **Log broker:** `docker compose --env-file deploy/.env -f deploy/compose.yml logs -f mosquitto`.
+Sinh mật khẩu ngẫu nhiên dạng hex (an toàn với Docker Compose, Npgsql và bash):
 
-## Đường dẫn và giới hạn
+```bash
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+echo "AUTH_OPERATOR_PASSWORD=$(openssl rand -hex 18)"
+echo "AUTH_SIGNING_KEY=$(openssl rand -hex 32)"
+echo "MQTT_BACKEND_PASSWORD=$(openssl rand -hex 18)"
+echo "MQTT_DEVICE_PASSWORD=$(openssl rand -hex 18)"
+```
 
-- Web: `https://<domain>/`.
-- API: `https://<domain>/api/...`.
-- SignalR: `https://<domain>/hubs/smarthome`; access token được SignalR gửi qua query string cho WebSocket, nên không ghi query string vào access log.
-- Mobile: nhập `https://<domain>` ở màn hình cấu hình/đăng nhập. Expo Go còn phụ thuộc Metro; phát hành app cài đặt riêng thuộc giai đoạn 7.
-- MQTT: `MQTT_HOST:8883`, TLS 1.2+, username/password, ACL hai vai trò. TLS/4G + phần cứng thật vẫn phải kiểm thử trên hạ tầng thật.
-- API trả HTTP 202 khi đã ghi gói MQTT QoS 0 vào socket broker, **không phải xác nhận ESP32 đã thực thi**. Trạng thái thật chỉ cập nhật khi có telemetry mới.
-- Sau 30 phút, token hết hạn và ứng dụng yêu cầu đăng nhập lại. Chưa có refresh token, lưu phiên an toàn hay quản lý nhiều tài khoản.
-- **Giới hạn broker hiện tại:** một broker đơn (không HA/cluster, không rate-limit theo client), xác thực username/password chứ chưa dùng client certificate (mTLS), và một tài khoản device dùng chung cho mọi mạch. Muốn tách từng thiết bị cần thêm `user` + ACL riêng trong template và cấp mật khẩu riêng.
-- Broker chạy trong container `eclipse-mosquitto:2`; process `mosquitto` hạ quyền xuống user `mosquitto` (uid 1883). Vì vậy trên VPS nên chạy script setup bằng root để `chown` file trong `generated/` cho uid 1883.
-- Các file trong `deploy/mosquitto/generated/` và `deploy/.env` là secret cục bộ, đã git-ignore. Không đưa lên Git/PR.
+Điền vào `deploy/.env`:
+- `DOMAIN=smarthome-4ae.duckdns.org`
+- `MQTT_HOST=smarthome-4ae.duckdns.org` *(dùng chung hostname DuckDNS trên cùng VPS; `MQTT_INTERNAL_HOST=mosquitto` giữ nguyên)*
+- `MQTT_TELEMETRY_TOPIC=smarthome/<private-id>/telemetry`
+- `MQTT_COMMAND_TOPIC=smarthome/<private-id>/command`
+- Tùy chọn: điền `AUTH_VIEWER_USER` + `AUTH_VIEWER_PASSWORD` (>= 12 ký tự) nếu muốn kiểm thử RBAC `viewer` -> `403`.
+
+### Bước 4 — Sinh chứng chỉ TLS, password hash và ACL cho Mosquitto
+
+**Bắt buộc chạy trước `docker compose up`** (nếu chạy `up` trước, Docker sẽ tạo thư mục rỗng tại đường dẫn bind-mount):
+
+```bash
+sudo -E deploy/scripts/setup-mosquitto.sh
+```
+
+Script tạo `deploy/mosquitto/generated/` (đã git-ignore):
+- `certs/ca.crt`, `certs/server.crt`, `certs/server.key`, `passwd`, `acl` thuộc `1883:1883`.
+- `certs/ca.key` giữ quyền `root:root 0600` (không mount vào container).
+- CA được giữ ổn định giữa các lần chạy lại để ESP32 đã nạp vẫn tin cậy khi gia hạn `server.crt`.
+
+### Bước 5 — Build và khởi động toàn bộ stack
+
+Từ thư mục gốc repo:
+
+```bash
+docker compose --env-file deploy/.env -f deploy/compose.yml up -d --build
+docker compose --env-file deploy/.env -f deploy/compose.yml ps
+```
+
+Chờ 4 service (`db`, `mosquitto`, `api`, `web`) chuyển sang trạng thái `healthy`.
+
+---
+
+## 4. Smoke check không cần ESP32 (VPS Acceptance cho HTTPS/WSS, MQTT ACL, Backup/Restore, Restart)
+
+### Chạy trọn bộ tự động (khuyến nghị)
+
+```bash
+# Kiểm thử HTTPS + Security Headers + Auth/RBAC + WSS SignalR 101 + MQTT ACL (10/10)
+# + Giả lập telemetry 15 trường -> API -> Command 202 + Backup/Restore không phá hủy:
+sudo deploy/scripts/stack-smoke-test.sh
+
+# Kèm kiểm thử chịu lỗi khởi động lại (restart mosquitto + api):
+sudo deploy/scripts/stack-smoke-test.sh --with-restart
+```
+
+Script **không in mật khẩu hay JWT token** ra màn hình.
+
+### Chạy riêng từng phần khi cần gỡ lỗi
+
+1. **Chỉ MQTT TLS + ACL (10 probe):**
+   ```bash
+   sudo deploy/scripts/mqtt-smoke-test.sh
+   # Windows (dev): powershell -ExecutionPolicy Bypass -File deploy/scripts/mqtt-smoke-test.ps1
+   ```
+   Phải đạt **10 passed, 0 failed**:
+   - Cho phép: `device -> backend telemetry`, `backend -> device command`.
+   - Từ chối ACL: `backend publish telemetry`, `device publish command`, `device subscribe telemetry`, `backend subscribe command`, `foreign topic`.
+   - Từ chối kết nối: anonymous, sai mật khẩu, plaintext trên 8883.
+
+2. **Kiểm tra cổng lắng nghe trên host (xác nhận không lộ Postgres/API/1883):**
+   ```bash
+   sudo ss -tulpn | grep -E ':(80|443|8883|1883|5432|8080)\b'
+   ```
+   Chỉ được thấy `80`, `443`, `8883`.
+
+---
+
+## 5. Backup, Restore & Cron định kỳ (OPS-003)
+
+### Sao lưu thủ công & kiểm chứng khôi phục an toàn (không ảnh hưởng DB live)
+
+```bash
+DUMP_FILE="$(sudo deploy/scripts/backup-postgres.sh)"
+sudo deploy/scripts/restore-postgres.sh --verify "$DUMP_FILE"
+```
+
+- `backup-postgres.sh` xuất định dạng custom (`pg_dump -Fc`) vào `/var/backups/smarthome/smarthome-<UTC>.dump` (quyền `600`), tạo file `.sha256`, và tự xóa bản cũ quá `14` ngày (`RETENTION_DAYS=14`).
+- `restore-postgres.sh --verify` kiểm tra SHA-256, nạp vào DB tạm `smarthome_restore_verify`, đối chiếu số dòng 4 bảng (`Readings`, `Logs`, `State`, `__EFMigrationsHistory`) với DB live rồi tự xóa DB tạm.
+
+### Khôi phục thảm họa (ghi đè DB live)
+
+```bash
+sudo deploy/scripts/restore-postgres.sh --apply /var/backups/smarthome/smarthome-<timestamp>.dump --yes-overwrite-live
+```
+
+### Lịch Cron sao lưu hằng ngày lúc 02:30 UTC
+
+```bash
+sudo crontab -e
+# Thêm dòng sau (thay /opt/SmartHomeIoT bằng đường dẫn repo thật trên VPS):
+30 2 * * * /opt/SmartHomeIoT/deploy/scripts/backup-postgres.sh >> /var/log/smarthome-backup.log 2>&1
+```
+
+---
+
+## 6. Vận hành & Khởi động lại
+
+- **Đổi mật khẩu/topic MQTT:** sửa `deploy/.env` → `sudo -E deploy/scripts/setup-mosquitto.sh` → `docker compose --env-file deploy/.env -f deploy/compose.yml up -d --force-recreate mosquitto api`.
+- **Gia hạn `server.crt` (giữ nguyên CA):** chạy lại `sudo -E deploy/scripts/setup-mosquitto.sh` → `docker compose --env-file deploy/.env -f deploy/compose.yml restart mosquitto` (ESP32 không cần nạp lại).
+- **Đổi CA:** xóa `deploy/mosquitto/generated/certs/ca.{crt,key}` → chạy lại `setup-mosquitto.sh` → recreate `mosquitto` và `api` → cập nhật `SMARTHOME_MQTT_CA_CERT` trong `secrets.h` của ESP32.
+- **Xem log:** `docker compose --env-file deploy/.env -f deploy/compose.yml logs -f --tail 100 mosquitto api web`.
+- **Giữ dữ liệu khi cập nhật code:** không chạy `docker compose down -v` (sẽ xóa `postgres_data`, `caddy_data`, `mosquitto_data`).
+
+---
+
+## 7. Phân biệt kiểm tra cục bộ vs nghiệm thu VPS & giới hạn
+
+- **Kiểm tra cục bộ (máy dev):** `docker compose --env-file deploy/.env.example -f deploy/compose.yml config`, `bash -n deploy/scripts/*.sh`, kiểm tra PowerShell syntax và LF/CRLF. **Không** thay thế nghiệm thu VPS.
+- **Nghiệm thu VPS (OPS-002 / OPS-003):** phải chạy trên VPS Ubuntu 24.04 thật với DNS `smarthome-4ae.duckdns.org`, chứng chỉ Let's Encrypt thật, `stack-smoke-test.sh --with-restart`, và lưu log + SHA commit.
+- **Nghiệm thu E2E-002 (phần cứng & 4G):** sau khi nạp `ca.crt` + tài khoản device vào `secrets.h` của ESP32, cần kiểm thử mạch vật lý, 4G, và xác nhận cơ cấu chấp hành thực tế (API trả `202` chỉ xác nhận đã ghi MQTT QoS 0 tới broker, không xác nhận mạch đã thực thi).
+- **Lưu ý bảo mật đã ghi nhận ngoài `deploy/`:**
+  - `Program.cs` hiện chưa cấu hình `KnownIPNetworks` cho Docker bridge trong `ForwardedHeadersOptions`; `compose.yml` đã bật `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` (an toàn vì `api` nằm trên mạng `backend` nội bộ chỉ Caddy truy cập được) để rate-limit `/api/auth/login` hoạt động theo IP thật của client. Khuyến nghị backend bổ sung cấu hình `KnownIPNetworks` tường minh ở đợt sau.
+  - `.dockerignore` gốc chưa loại trừ `deploy/mosquitto/generated`; nên bổ sung để không gửi thư mục chứng chỉ vào Docker build context.

@@ -1,12 +1,41 @@
+{
+    servers {
+        # Only TCP 80/443 are published; disable HTTP/3 so browsers are not
+        # advertised a closed UDP 443 port via Alt-Svc.
+        protocols h1 h2
+    }
+}
+
+# Access logging is intentionally omitted so SignalR WebSocket query strings
+# (?access_token=...) are never written to disk logs and 30 GB VPS storage is
+# not consumed by request logs.
 {$DOMAIN} {
     encode zstd gzip
 
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        Permissions-Policy "geolocation=(), microphone=(), camera=()"
+        -Server
+    }
+
     handle /api/* {
+        request_body {
+            max_size 1MB
+        }
         reverse_proxy api:8080
     }
+
     handle /hubs/* {
-        reverse_proxy api:8080
+        reverse_proxy api:8080 {
+            # Disable response buffering so SignalR SSE fallback and WebSocket
+            # frames flush immediately.
+            flush_interval -1
+        }
     }
+
     handle {
         root * /srv
         try_files {path} /index.html

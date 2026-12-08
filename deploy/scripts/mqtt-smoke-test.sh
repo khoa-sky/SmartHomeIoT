@@ -1,26 +1,43 @@
 #!/usr/bin/env bash
-# Bring up only the Mosquitto service and run the TLS/ACL probe matrix against
-# it. No ESP32 hardware and no public broker are involved.
+# Bring up (or reuse) the Mosquitto service and run the TLS/ACL probe matrix
+# against it. No ESP32 hardware and no public broker are involved.
 #
-# Usage: deploy/scripts/mqtt-smoke-test.sh
+# Usage:
+#   deploy/scripts/mqtt-smoke-test.sh
+#   deploy/scripts/mqtt-smoke-test.sh --recreate
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEPLOY_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 ENV_FILE="${ENV_FILE:-$DEPLOY_DIR/.env}"
 COMPOSE_FILE="${COMPOSE_FILE:-$DEPLOY_DIR/compose.yml}"
+GEN_DIR="${GEN_DIR:-$DEPLOY_DIR/mosquitto/generated}"
 PROBE="$SCRIPT_DIR/mqtt-probe.sh"
+RECREATE=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --recreate) RECREATE=1 ;;
+    *) echo "Usage: $0 [--recreate]" >&2; exit 2 ;;
+  esac
+done
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 [ -f "$ENV_FILE" ] || die "missing $ENV_FILE"
 [ -f "$PROBE" ] || die "missing $PROBE"
+
+for f in "$GEN_DIR/acl" "$GEN_DIR/passwd" "$GEN_DIR/certs/ca.crt" "$GEN_DIR/certs/server.crt" "$GEN_DIR/certs/server.key"; do
+  [ -f "$f" ] || die "missing generated broker file: $f (run deploy/scripts/setup-mosquitto.sh first)"
+done
 
 # Read KEY=VALUE literally (no shell expansion) so secrets with $, #, etc. work.
 load_env() {
   while IFS= read -r line || [ -n "$line" ]; do
     line=$(printf '%s' "$line" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
     case "$line" in ''|\#*) continue ;; esac
+    case "$line" in *=*) ;; *) continue ;; esac
     key=${line%%=*}; val=${line#*=}
+    case "$key" in ''|*[!A-Za-z0-9_]*) continue ;; esac
     case "$val" in
       \"*\") val=${val#\"}; val=${val%\"} ;;
       \'*\') val=${val#\'}; val=${val%\'} ;;
@@ -35,8 +52,12 @@ done
 
 dc() { docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" "$@"; }
 
-echo "[smoke] starting mosquitto"
-dc up -d --force-recreate mosquitto
+echo "[smoke] ensuring mosquitto is running"
+if [ "$RECREATE" -eq 1 ]; then
+  dc up -d --force-recreate mosquitto
+else
+  dc up -d mosquitto
+fi
 
 echo "[smoke] waiting for broker"
 ready=0
