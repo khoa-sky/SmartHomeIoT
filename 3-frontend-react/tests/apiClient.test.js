@@ -10,9 +10,11 @@ import {
   fetchEventLogs,
   fetchSensorHistory,
   fetchServerRootInfo,
+  getAccessToken,
   getExportCsvUrl,
   getServerRootUrl,
   getSignalRHubUrl,
+  getWebAccessUrl,
   login,
   normalizeApiBaseUrl,
   resolveApiBaseUrl,
@@ -331,4 +333,121 @@ test('fetchServerRootInfo returns null gracefully when info endpoint serves HTML
 
   const result = await fetchServerRootInfo({ baseUrl: '', fetchImpl: htmlFetch });
   assert.equal(result, null);
+});
+
+function create401Fetch(payload = { error: 'expired' }) {
+  return async () => ({
+    ok: false,
+    status: 401,
+    headers: {
+      get(name) {
+        return name.toLowerCase() === 'content-type' ? 'application/json' : null;
+      }
+    },
+    async json() {
+      return payload;
+    }
+  });
+}
+
+async function withFakeWindow(run) {
+  const original = globalThis.window;
+  const dispatched = [];
+  globalThis.window = {
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent(event) {
+      dispatched.push(event.type);
+      return true;
+    }
+  };
+  try {
+    await run(dispatched);
+  } finally {
+    if (original === undefined) delete globalThis.window;
+    else globalThis.window = original;
+    setAccessToken('');
+  }
+}
+
+test('protected REST 401 dispatches smarthome:unauthorized even when no token was stored', async () => {
+  await withFakeWindow(async (dispatched) => {
+    setAccessToken('');
+    await assert.rejects(
+      () => fetchDeviceStatus({ baseUrl: 'https://home.example.com', fetchImpl: create401Fetch() })
+    );
+    assert.deepEqual(dispatched, ['smarthome:unauthorized']);
+    assert.equal(getAccessToken(), '');
+  });
+});
+
+test('protected REST 401 clears a stale stored token before dispatching smarthome:unauthorized', async () => {
+  await withFakeWindow(async (dispatched) => {
+    setAccessToken('stale-token');
+    await assert.rejects(
+      () => fetchDeviceStatus({ baseUrl: 'https://home.example.com', fetchImpl: create401Fetch() })
+    );
+    assert.deepEqual(dispatched, ['smarthome:unauthorized']);
+    assert.equal(getAccessToken(), '');
+  });
+});
+
+test('failed login does not dispatch smarthome:unauthorized so the inline form error stays authoritative', async () => {
+  await withFakeWindow(async (dispatched) => {
+    setAccessToken('');
+    await assert.rejects(
+      () => login('operator', 'bad-password', {
+        baseUrl: 'https://home.example.com',
+        fetchImpl: create401Fetch({ error: 'Sai tên đăng nhập hoặc mật khẩu' })
+      }),
+      /Sai tên đăng nhập hoặc mật khẩu/
+    );
+    assert.deepEqual(dispatched, []);
+    assert.equal(getAccessToken(), '');
+  });
+});
+
+test('fetchServerRootInfo returns null on 401 and dispatches smarthome:unauthorized for login fallback', async () => {
+  await withFakeWindow(async (dispatched) => {
+    const result = await fetchServerRootInfo({
+      baseUrl: 'https://home.example.com',
+      fetchImpl: create401Fetch()
+    });
+    assert.equal(result, null);
+    assert.deepEqual(dispatched, ['smarthome:unauthorized']);
+  });
+});
+
+test('getWebAccessUrl keeps the current origin on public hosts and builds the LAN dev URL on loopback', () => {
+  const publicHttps = {
+    protocol: 'https:',
+    hostname: 'smarthome.example.com',
+    port: '',
+    origin: 'https://smarthome.example.com'
+  };
+  assert.equal(getWebAccessUrl('192.168.1.119', publicHttps), 'https://smarthome.example.com');
+
+  const loopbackDev = {
+    protocol: 'http:',
+    hostname: 'localhost',
+    port: '5173',
+    origin: 'http://localhost:5173'
+  };
+  assert.equal(getWebAccessUrl('192.168.1.119', loopbackDev), 'http://192.168.1.119:5173');
+  assert.equal(getWebAccessUrl('192.168.1.119', {
+    protocol: 'https:',
+    hostname: '127.0.0.1',
+    port: '8443',
+    origin: 'https://127.0.0.1:8443'
+  }), 'http://192.168.1.119:5173');
+
+  const lanHttp = {
+    protocol: 'http:',
+    hostname: '192.168.1.7',
+    port: '5173',
+    origin: 'http://192.168.1.7:5173'
+  };
+  assert.equal(getWebAccessUrl('192.168.1.119', lanHttp), 'http://192.168.1.7:5173');
+
+  assert.equal(getWebAccessUrl('', undefined), 'http://localhost:5173');
 });

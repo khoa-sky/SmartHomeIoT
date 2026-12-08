@@ -1,0 +1,11 @@
+a90ae2e696470cad486b4ee1c21b073611ca64f31ee46535e401985839508b17  3-frontend-react/src/services/apiClient.js
+490d26cefec4c9b231ae172f4b4907efe794bc90180a783820fa516a530d1b62  3-frontend-react/src/App.jsx
+d65a6f052aa584d5c62328fbe6ac2478d7a09db1e7e6ef232b58dfcbdb58d36d  3-frontend-react/src/components/SettingsView.jsx
+ed6d62be7db6ab7259013c72a580398ab3fa30059faed389719b7eb77c1a13c1  3-frontend-react/tests/apiClient.test.js
+794f8c781d0ba2417a7a6f0d70561e19a3573b2b24c27cb7b658b0bdb8098a54  3-frontend-react/evidence-https-login/mock-https-api.mjs
+4b33fc5fdc8f25c310c8042fbe274d66009764dcfad01f64d8aa550608bc954c  3-frontend-react/evidence-https-login/browser-check.mjs
+67410c3b08918323f344d167bcaea61b4b7d082b3f50296388969d6ec054c14d  3-frontend-react/evidence-https-login/report.md
+94e18461466bc074c95a7ed085dba8ad90f8f83db810f2151ef4c66c41c23b78  3-frontend-react/evidence-https-login/results/browser-results-prefix.json
+90b04a85f9fc0c676242d5c766a174d19880e35dd5e10a8e00bf2fa6bd311a45  3-frontend-react/evidence-https-login/results/browser-results-postfix.json
+a671720271907a2009959f6100f53a9e514e19c6fd7e1ad378285bfa97495075  3-frontend-react/evidence-https-login/results/npm-test.log
+2664b6d46740606e6e87873ca329405b095417ae9d3719640ceb214b26b11f9b  3-frontend-react/evidence-https-login/results/npm-build.log

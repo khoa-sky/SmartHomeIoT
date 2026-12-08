@@ -11,7 +11,8 @@ import {
   fetchEventLogs,
   clearEventLogs,
   login,
-  setAccessToken
+  setAccessToken,
+  getWebAccessUrl
 } from './services/apiClient';
 import {
   dedupeEventLogs,
@@ -95,9 +96,14 @@ export default function App() {
   useEffect(() => {
     let active = true;
     fetchServerRootInfo().then((root) => {
-      if (active) setAuthRequired(Boolean(root?.authRequired));
+      if (!active) return;
+      if (root) setAuthRequired(Boolean(root.authRequired));
+      else setAuthRequired((prev) => (prev === null ? false : prev));
     });
-    const unauthorized = () => updateAccessToken('');
+    const unauthorized = () => {
+      updateAccessToken('');
+      setAuthRequired(true);
+    };
     window.addEventListener('smarthome:unauthorized', unauthorized);
     return () => { active = false; window.removeEventListener('smarthome:unauthorized', unauthorized); };
   }, []);
@@ -1134,7 +1140,7 @@ export default function App() {
                   style={{ color: 'var(--text-primary)' }}
                   className="text-[14px] font-semibold tabular-nums mt-0.5 select-all"
                 >
-                  http://{lanIp}:5173
+                  {getWebAccessUrl(lanIp)}
                 </p>
               </div>
 

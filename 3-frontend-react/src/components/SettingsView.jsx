@@ -11,7 +11,7 @@ import {
   Cpu,
   CheckCircle2
 } from 'lucide-react';
-import { downloadCsvReport } from '../services/apiClient';
+import { downloadCsvReport, getWebAccessUrl } from '../services/apiClient';
 
 /**
  * Apple-Settings-style Grouped Configuration Page for Aura Smart Home 2.0
@@ -304,7 +304,7 @@ const SettingsView = memo(function SettingsView({
                   style={{ color: 'var(--text-primary)' }}
                   className="text-[14px] font-semibold tabular-nums mt-1 select-all"
                 >
-                  http://{lanIp}:5173
+                  {getWebAccessUrl(lanIp)}
                 </p>
               </div>
               <Smartphone

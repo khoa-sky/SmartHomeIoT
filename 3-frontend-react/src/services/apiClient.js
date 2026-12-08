@@ -16,7 +16,7 @@ function authOptions(options = {}) {
 
 async function authorizedFetch(fetchImpl, url, options) {
   const res = await fetchImpl(url, authOptions(options));
-  if (res.status === 401 && accessToken && typeof window !== 'undefined') {
+  if (res.status === 401 && typeof window !== 'undefined') {
     setAccessToken('');
     window.dispatchEvent(new Event('smarthome:unauthorized'));
   }
@@ -201,9 +201,21 @@ export function getLanDirectBackendUrl(baseUrl = API_BASE_URL, location = getDef
   return location?.origin || '';
 }
 
+/**
+ * Địa chỉ Web hiển thị cho người dùng:
+ * - Trang đang mở từ host công khai / IP LAN => origin hiện tại (giữ đúng https:// và port).
+ * - Trang đang mở từ localhost (dev) => dạng http://<lanIp>:5173 để mở trên điện thoại cùng Wi-Fi.
+ */
+export function getWebAccessUrl(lanIp = '', location = getDefaultLocation()) {
+  const host = String(location?.hostname || '').toLowerCase();
+  if (location?.origin && !isLoopbackHost(host)) return location.origin;
+  const target = lanIp || host || 'localhost';
+  return `http://${target}:5173`;
+}
+
 export async function fetchServerRootInfo({ baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
   try {
-    const res = await fetchImpl(getServerRootUrl(baseUrl), {
+    const res = await authorizedFetch(fetchImpl, getServerRootUrl(baseUrl), {
       headers: { Accept: 'application/json' }
     });
     if (!res.ok) return null;
