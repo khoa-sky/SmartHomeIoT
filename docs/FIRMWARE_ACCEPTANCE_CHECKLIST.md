@@ -22,9 +22,9 @@
 | 🔮 **FUTURE** | Hạng mục tương lai, chưa thuộc phạm vi nghiệm thu hiện tại |
 
 **Điều kiện tiên quyết để chạy runtime (hiện chưa thực hiện):**
-- [ ] Điền `WIFI_SSID` / `WIFI_PASSWORD` thật (băng tần 2.4 GHz) — hiện vẫn là placeholder `TEN_WIFI_CUA_BAN` / `MAT_KHAU_WIFI_CUA_BAN`, hoặc cấu hình qua `secrets.h` theo `1-firmware-esp32/HANDOFF_CHECKLIST.md`. Số dòng trong tài liệu này có thể lệch sau khi thêm TLS; đối chiếu tên hàm/hằng thay vì chỉ số dòng.
-- [ ] Nạp firmware xuống Vietduino ESP32.
-- [ ] Mở Serial Monitor `115200 baud` và MQTTX kết nối `broker.emqx.io:1883`.
+- [ ] Cấu hình Wi-Fi 2.4 GHz, broker riêng TLS `8883` và tài khoản ESP32 trong `secrets.h` theo [hướng dẫn nạp firmware](../1-firmware-esp32/HANDOFF_CHECKLIST.md).
+- [ ] Nạp bản build đã cấu hình xuống Vietduino ESP32.
+- [ ] Mở Serial Monitor `115200 baud`. Dùng backend hoặc MQTTX với tài khoản kiểm thử có quyền đọc telemetry và gửi lệnh.
 - [ ] Chuẩn bị đủ 6 cảm biến + 5 cơ cấu chấp hành theo `docs/HARDWARE_PINOUT.md`.
 
 ---

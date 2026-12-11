@@ -17,7 +17,7 @@
     - all 5 command groups and every contract "value" token,
     - the TLS / credential provisioning path (WiFiClientSecure, CA cert, NTP
       time gate, guarded secrets.h include, 8883 example port),
-    - that secrets.h is absent from the checkout and ignored by Git,
+    - that secrets.h is untracked and ignored by Git,
     - that no IPv4 literal or obvious real secret is committed.
 
   Exit code 0 = all checks passed, 1 = at least one check failed.
@@ -75,9 +75,8 @@ $COMMANDS = [ordered]@{
 
 $inoPath       = Join-Path $RepoRoot '1-firmware-esp32\SmartHome_ESP32_WiFi_MQTT\SmartHome_ESP32_WiFi_MQTT.ino'
 $examplePath   = Join-Path $RepoRoot '1-firmware-esp32\SmartHome_ESP32_WiFi_MQTT\secrets.example.h'
-$secretsPath   = Join-Path $RepoRoot '1-firmware-esp32\SmartHome_ESP32_WiFi_MQTT\secrets.h'
+$secretsPath   = '1-firmware-esp32/SmartHome_ESP32_WiFi_MQTT/secrets.h'
 $contractPath  = Join-Path $RepoRoot 'docs\MQTT_API_CONTRACT.md'
-$gitignorePath = Join-Path $RepoRoot '.gitignore'
 
 Write-Output '=============================================================='
 Write-Output ' Smart Home ESP32 firmware - STATIC MQTT/TLS contract check'
@@ -142,13 +141,10 @@ Check 'Example has device username/password'         (($example -match 'SMARTHOM
 Check 'Example uses placeholders (no real secret)'   ([bool](($example -match 'CHANGE_ME') -or ($example -match 'YOUR_')))
 
 # ---------- 5. Secret hygiene ----------
-Check 'secrets.h is NOT committed in checkout' (-not (Test-Path -LiteralPath $secretsPath))
-if (Test-Path -LiteralPath $gitignorePath) {
-  $gi = Read-Text $gitignorePath
-  Check '.gitignore ignores firmware secrets.h' ([bool]($gi -match 'SmartHome_ESP32_WiFi_MQTT/secrets\.h'))
-} else {
-  Check '.gitignore present' $false
-}
+$trackedSecrets = @(git -C $RepoRoot ls-files -- $secretsPath)
+Check 'secrets.h is untracked' ($LASTEXITCODE -eq 0 -and $trackedSecrets.Count -eq 0)
+git -C $RepoRoot check-ignore --quiet -- $secretsPath
+Check 'Git ignores firmware secrets.h' ($LASTEXITCODE -eq 0)
 
 $ipRegex = '\b\d{1,3}(\.\d{1,3}){3}\b'
 $inoIps      = @([regex]::Matches($ino, $ipRegex) | ForEach-Object { $_.Value })
