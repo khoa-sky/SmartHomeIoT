@@ -3,7 +3,7 @@
 // Đồng bộ 100% hợp đồng API với 3-frontend-react/src/services/apiClient.js
 // =========================================================================
 
-import { NativeModules } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 import {
   extractServerHost,
   joinServerPath,
@@ -26,7 +26,10 @@ function detectExpoHostIp() {
   return '192.168.1.119';
 }
 
-export const DEFAULT_SERVER_IP = detectExpoHostIp();
+export const REQUIRES_HTTPS = Platform.OS === 'android' && !__DEV__;
+const STAGE6_SERVER_URL = 'https://smarthome-4ae.duckdns.org';
+
+export const DEFAULT_SERVER_IP = REQUIRES_HTTPS ? STAGE6_SERVER_URL : detectExpoHostIp();
 export const DEFAULT_SERVER_PORT = '5000';
 export const MOBILE_EXPORT_CSV_FILE_NAME = 'smarthome-report.csv';
 const REQUEST_TIMEOUT_MS = 5000;
@@ -43,7 +46,8 @@ export async function loginMobile(serverIp, username, password) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password })
-    }
+    },
+    false
   );
   if (!data?.accessToken) throw new Error('Server không trả về mã đăng nhập.');
   return data;
@@ -58,7 +62,11 @@ export function extractHostOnly(rawInput = DEFAULT_SERVER_IP) {
 }
 
 export function buildBaseUrl(serverIp = DEFAULT_SERVER_IP) {
-  return normalizeServerUrl(serverIp, DEFAULT_SERVER_IP);
+  const baseUrl = normalizeServerInput(serverIp);
+  if (REQUIRES_HTTPS && !baseUrl.startsWith('https://')) {
+    throw new Error('Nhập địa chỉ máy chủ bắt đầu bằng https://.');
+  }
+  return baseUrl;
 }
 
 export function buildSignalRUrl(serverIp = DEFAULT_SERVER_IP) {
@@ -69,16 +77,17 @@ export function getMobileExportCsvUrl(serverIp = DEFAULT_SERVER_IP) {
   return joinServerPath(buildBaseUrl(serverIp), '/api/analytics/export-csv');
 }
 
-async function requestWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
+async function requestWithTimeout(url, options = {}, authenticated = true) {
+  const requestToken = authenticated ? accessToken : '';
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
     const res = await fetch(url, {
       ...options,
       headers: {
         ...(options.headers || {}),
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+        ...(requestToken ? { Authorization: `Bearer ${requestToken}` } : {})
       },
       signal: controller.signal
     });
@@ -92,8 +101,8 @@ async function requestWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT
     }
 
     if (!res.ok) {
-      if (res.status === 401) {
-        if (accessToken) setMobileAccessToken('');
+      if (res.status === 401 && authenticated && requestToken === accessToken) {
+        setMobileAccessToken('');
         onUnauthorized?.();
       }
       const msg = data?.error || data?.message || `HTTP ${res.status}`;
@@ -115,24 +124,28 @@ async function requestWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT
   }
 }
 
-async function fetchJsonWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
-  const { data } = await requestWithTimeout(url, options, timeoutMs);
+async function fetchJsonWithTimeout(url, options = {}, authenticated = true) {
+  const { data } = await requestWithTimeout(url, options, authenticated);
   return data;
 }
 
 export async function fetchServerRootInfo(serverIp) {
   try {
-    return await fetchJsonWithTimeout(joinServerPath(buildBaseUrl(serverIp), '/api/system/info'));
+    return await fetchJsonWithTimeout(
+      joinServerPath(buildBaseUrl(serverIp), '/api/system/info'),
+      {},
+      false
+    );
   } catch {
     return null;
   }
 }
 
 export function resolveServerAuthState(root) {
-  if (!root || typeof root !== 'object') {
+  if (typeof root?.authRequired !== 'boolean') {
     return { reachable: false, authRequired: null };
   }
-  return { reachable: true, authRequired: Boolean(root.authRequired) };
+  return { reachable: true, authRequired: root.authRequired };
 }
 
 export async function fetchMobileExportCsv(serverIp = DEFAULT_SERVER_IP) {

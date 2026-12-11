@@ -17,6 +17,26 @@ npx expo start
 
 Dùng Expo Go/dev client tương thích project; cấu hình URL backend mà điện thoại truy cập được. IP Metro và IP backend có thể là hai máy khác nhau. Expo tunnel không tự public backend.
 
+## APK Android để dùng thử nội bộ
+
+Từ thư mục `4-mobile-react-native`, dùng Node.js, JDK 21 và Android SDK đã đặt trong `ANDROID_HOME`. Cài SDK Platform 37, Build Tools 37.0.0, NDK 27.1.12297006 và CMake 3.31.6. CMake này đi kèm phiên bản Ninja hỗ trợ đường dẫn dài trên Windows khi hệ thống bật `LongPathsEnabled`. [Hướng dẫn của Expo về đường dẫn dài](https://docs.expo.dev/troubleshooting/windows-long-paths/).
+
+```powershell
+npm ci
+npx expo prebuild --platform android --no-install
+Push-Location android
+.\gradlew.bat :app:assembleRelease "-PreactNativeArchitectures=arm64-v8a,x86_64" "-Pandroid.enableMinifyInReleaseBuilds=false" "-Pandroid.cmakeVersion=3.31.6"
+Pop-Location
+```
+
+APK tại `android/app/build/outputs/apk/release/app-release.apk` chứa sẵn bundle JavaScript và chạy độc lập với Metro. Hai ABI trong lệnh hỗ trợ điện thoại ARM64 và máy ảo x86-64. Bản build cục bộ dùng chữ ký preview của template Expo để cài thử trực tiếp.
+
+```powershell
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+```
+
+APK điền sẵn `https://smarthome-4ae.duckdns.org`. Nếu dùng máy chủ khác, nhập địa chỉ HTTPS của API rồi bấm **Kiểm tra địa chỉ này** trước khi đăng nhập. Token JWT được giữ trong bộ nhớ, vì vậy người dùng đăng nhập lại sau khi đóng hẳn ứng dụng hoặc khi phiên hết hạn.
+
 ## Remote HTTPS / 4G
 
 [Checklist thử điện thoại 4G](REMOTE_4G_TEST_CHECKLIST.md) hướng dẫn nhập endpoint HTTPS công khai, đăng nhập, thử REST/SignalR, reconnect (máy bay/restart backend), lệnh, CSV và rung báo cháy. Kết quả review helper layer và export/test tại repo này nằm trong [evidence remote-review-2026-12-07](evidence-mobile-device/remote-review-2026-12-07/report.md).

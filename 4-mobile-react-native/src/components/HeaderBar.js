@@ -8,7 +8,7 @@ import {
   StyleSheet
 } from 'react-native';
 import { CARD_SHADOW, TABULAR_NUMS } from '../theme/tokens';
-import { normalizeServerInput } from '../services/mobileApi';
+import { normalizeServerInput, REQUIRES_HTTPS } from '../services/mobileApi';
 
 export const NAV_META = {
   overview: {
@@ -33,7 +33,7 @@ export const NAV_META = {
   },
   settings: {
     viLabel: 'Cấu hình hệ thống',
-    subtitle: 'Mạng LAN, MQTT Broker & Giao diện'
+    subtitle: 'Máy chủ, MQTT Broker & Giao diện'
   }
 };
 
@@ -249,7 +249,7 @@ function HeaderBar({
           onPress={onToggleIpEditor}
           activeOpacity={0.75}
           accessibilityRole="button"
-          accessibilityLabel="Mở hoặc thu gọn cấu hình IP LAN Server C#"
+          accessibilityLabel="Mở hoặc thu gọn cấu hình máy chủ"
           style={[
             styles.statusPill,
             styles.ipStatusPill,
@@ -267,7 +267,7 @@ function HeaderBar({
             ]}
             numberOfLines={1}
           >
-            LAN: {activeAddress}
+            {activeAddress}
           </Text>
           <Text style={[styles.changeIpHint, { color: theme.oliveGreen }]}>
             {ipEditorOpen ? 'Ẩn' : 'Đổi'}
@@ -363,14 +363,14 @@ function HeaderBar({
               ]}
               value={serverIp}
               onChangeText={onChangeServerIp}
-              placeholder="URL Server C# hoặc IP LAN (VD: https://host:8443/smarthome)…"
+              placeholder="VD: https://home.example.com…"
               placeholderTextColor={theme.textMuted}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
               returnKeyType="done"
               onSubmitEditing={onSubmitIp}
-              accessibilityLabel="Địa chỉ URL hoặc IP LAN của máy tính chạy Backend C#"
+              accessibilityLabel="Địa chỉ máy chủ"
             />
             <TouchableOpacity
               onPress={onSubmitIp}
@@ -399,7 +399,9 @@ function HeaderBar({
             </TouchableOpacity>
           </View>
           <Text style={[styles.helperText, { color: theme.textSecondary }]}>
-            LAN: IP + cổng 5000. 4G: URL HTTPS public đầy đủ scheme/port/path. Máy ảo Android: 10.0.2.2.
+            {REQUIRES_HTTPS
+              ? 'Nhập URL HTTPS công khai của máy chủ.'
+              : 'LAN dùng IP và cổng 5000. Qua 4G, nhập URL HTTPS công khai. Máy ảo Android dùng 10.0.2.2.'}
           </Text>
         </View>
       ) : null}

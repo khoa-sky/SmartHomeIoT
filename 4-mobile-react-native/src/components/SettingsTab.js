@@ -9,10 +9,12 @@ import {
   StyleSheet
 } from 'react-native';
 import { CARD_SHADOW, TABULAR_NUMS } from '../theme/tokens';
-import { buildBaseUrl } from '../services/mobileApi';
+import { buildBaseUrl, DEFAULT_SERVER_IP, REQUIRES_HTTPS } from '../services/mobileApi';
 import { exportMobileCsv } from '../services/csvExport';
 
-const IP_PRESETS = [
+const IP_PRESETS = REQUIRES_HTTPS ? [
+  { label: 'Máy chủ trực tuyến', value: DEFAULT_SERVER_IP }
+] : [
   { label: 'LAN mặc định (192.168.1.31)', value: '192.168.1.31' },
   { label: 'Android Emulator (10.0.2.2)', value: '10.0.2.2' },
   { label: 'Localhost (127.0.0.1)', value: '127.0.0.1' }
@@ -48,6 +50,7 @@ function SettingsTab({
   onRequestClearLogs
 }) {
   const [exporting, setExporting] = useState(false);
+  const serverBaseUrl = buildBaseUrl(activeIp);
 
   const handleDownloadCsv = async () => {
     if (exporting) return;
@@ -184,7 +187,7 @@ function SettingsTab({
       {/* GROUP 2: KẾT NỐI MẠNG NỘI BỘ LAN & BACKEND C# */}
       <View style={styles.groupSection}>
         <Text style={[styles.groupEyebrow, { color: theme.textSecondary }]}>
-          Kết nối mạng nội bộ (LAN) &amp; Backend C#
+          Kết nối máy chủ
         </Text>
 
         <View
@@ -195,10 +198,12 @@ function SettingsTab({
           ]}
         >
           <Text style={[styles.cardTitle, { color: theme.textPrimary }]}>
-            Địa chỉ Server C# (URL đầy đủ hoặc IP LAN)
+            Địa chỉ máy chủ
           </Text>
           <Text style={[styles.cardSub, { color: theme.textSecondary }]}>
-            Nhập URL đầy đủ scheme/port/path (VD: https://host:8443/smarthome) hoặc IP LAN cũ (VD: 192.168.1.31) để đồng bộ thời gian thực qua SignalR.
+            {REQUIRES_HTTPS
+              ? 'Nhập URL HTTPS của máy chủ, ví dụ https://home.example.com.'
+              : 'Nhập URL HTTPS của máy chủ hoặc IP LAN để kết nối qua SignalR.'}
           </Text>
 
           <View style={styles.inputRow}>
@@ -219,14 +224,14 @@ function SettingsTab({
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
-              accessibilityLabel="Địa chỉ URL hoặc IP Server Backend C#"
+              accessibilityLabel="Địa chỉ máy chủ"
             />
             <TouchableOpacity
               onPress={onSubmitIp}
               disabled={connecting}
               activeOpacity={0.82}
               accessibilityRole="button"
-              accessibilityLabel="Áp dụng và kết nối IP Server"
+              accessibilityLabel="Kết nối tới địa chỉ máy chủ"
               style={[
                 styles.saveBtn,
                 {
@@ -245,7 +250,7 @@ function SettingsTab({
 
           <View style={styles.presetRow}>
             {IP_PRESETS.map((preset) => {
-              const selected = activeIp === preset.value;
+              const selected = serverBaseUrl === buildBaseUrl(preset.value);
               return (
                 <TouchableOpacity
                   key={preset.value}
@@ -307,7 +312,7 @@ function SettingsTab({
                   { color: theme.textPrimary }
                 ]}
               >
-                {buildBaseUrl(activeIp)}
+                {serverBaseUrl}
               </Text>
             </View>
 

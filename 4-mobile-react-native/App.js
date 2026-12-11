@@ -17,6 +17,7 @@ import {
 import * as signalR from '@microsoft/signalr';
 import {
   DEFAULT_SERVER_IP,
+  buildBaseUrl,
   buildSignalRUrl,
   clearMobileEventLogs,
   fetchMobileAnalyticsSummary,
@@ -158,14 +159,9 @@ export default function App() {
   const prevTelemetryRef = useRef(null);
   const lastPacketAtRef = useRef(null);
   const toastTimerRef = useRef(null);
-  const authenticatedIpRef = useRef(null);
 
   useEffect(() => {
     let active = true;
-    if (authenticatedIpRef.current !== activeIp) {
-      setMobileAccessToken('');
-      updateAccessToken('');
-    }
     setAuthRequired(null);
     setServerCheckError('');
     fetchServerRootInfo(activeIp).then((root) => {
@@ -188,22 +184,19 @@ export default function App() {
   }, [activeIp, reconnectTick]);
 
   const handleLogin = useCallback(async () => {
-    const target = normalizeServerInput(serverIp);
     setLoggingIn(true);
     setLoginError('');
     try {
-      const result = await loginMobile(target, loginUser.trim(), loginPassword);
+      const result = await loginMobile(activeIp, loginUser.trim(), loginPassword);
       setMobileAccessToken(result.accessToken);
       updateAccessToken(result.accessToken);
-      authenticatedIpRef.current = target;
       setLoginPassword('');
-      if (target !== activeIp) setActiveIp(target);
     } catch (error) {
       setLoginError(error.message || 'Đăng nhập thất bại');
     } finally {
       setLoggingIn(false);
     }
-  }, [serverIp, activeIp, loginUser, loginPassword]);
+  }, [activeIp, loginUser, loginPassword]);
 
   const showToast = useCallback((message, tone = 'info') => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -532,21 +525,33 @@ export default function App() {
     };
   }, []);
 
-  const handleSubmitIp = useCallback(() => {
-    const normalized = normalizeServerInput(serverIp);
+  const applyServerAddress = useCallback((input) => {
+    let normalized;
+    try {
+      normalized = buildBaseUrl(input);
+    } catch (error) {
+      setServerCheckError(error.message);
+      showToast(error.message, 'warning');
+      return;
+    }
     setServerIp(normalized);
+    setServerCheckError('');
     if (normalized === activeIp) {
       setReconnectTick((t) => t + 1);
     } else {
+      setMobileAccessToken('');
+      updateAccessToken('');
+      setAuthRequired(null);
+      setLoginUser('');
+      setLoginPassword('');
+      setLoginError('');
       setActiveIp(normalized);
     }
-  }, [serverIp, activeIp]);
+  }, [activeIp, showToast]);
 
-  const handleSelectPresetIp = useCallback((ip) => {
-    const normalized = normalizeServerInput(ip);
-    setServerIp(normalized);
-    setActiveIp(normalized);
-  }, []);
+  const handleSubmitIp = useCallback(() => {
+    applyServerAddress(serverIp);
+  }, [applyServerAddress, serverIp]);
 
   // Đồng bộ commit 6960190: Kiểm tra brokerDelivered === false
   const handleCommand = useCallback(
@@ -664,20 +669,21 @@ export default function App() {
     [logs]
   );
 
+  const serverAddressEdited = serverIp !== activeIp;
   if (authRequired === null || (authRequired && !accessToken)) return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.bgMain, justifyContent: 'center', padding: 24 }]}>
       <View style={{ gap: 16, padding: 24, borderRadius: 22, backgroundColor: theme.bgCard || '#fff' }}>
         <Text style={{ fontSize: 25, fontWeight: '700', color: theme.textPrimary || '#273027' }}>Aura Home</Text>
         <Text style={{ color: theme.textPrimary || '#273027' }}>{authRequired === null ? (serverCheckError ? 'Chưa kết nối được máy chủ' : 'Đang kiểm tra máy chủ…') : 'Đăng nhập để xem và điều khiển thiết bị'}</Text>
         {serverCheckError ? <Text accessibilityRole="alert" style={{ color: '#b91c1c' }}>{serverCheckError}</Text> : null}
-        <TextInput accessibilityLabel="Địa chỉ máy chủ" autoCapitalize="none" value={serverIp} onChangeText={setServerIp} placeholder="https://api.example.com" style={{ borderWidth: 1, borderColor: '#9daa96', borderRadius: 10, padding: 12, color: '#273027' }} />
-        {authRequired && <>
+        <TextInput accessibilityLabel="Địa chỉ máy chủ" autoCapitalize="none" autoCorrect={false} keyboardType="url" editable={!loggingIn} value={serverIp} onChangeText={setServerIp} placeholder="https://api.example.com" style={{ borderWidth: 1, borderColor: '#9daa96', borderRadius: 10, padding: 12, color: '#273027' }} />
+        {authRequired && !serverAddressEdited && <>
           <TextInput accessibilityLabel="Tên đăng nhập" autoCapitalize="none" value={loginUser} onChangeText={setLoginUser} placeholder="Tên đăng nhập" style={{ borderWidth: 1, borderColor: '#9daa96', borderRadius: 10, padding: 12, color: '#273027' }} />
           <TextInput accessibilityLabel="Mật khẩu" secureTextEntry value={loginPassword} onChangeText={setLoginPassword} placeholder="Mật khẩu" style={{ borderWidth: 1, borderColor: '#9daa96', borderRadius: 10, padding: 12, color: '#273027' }} />
           {loginError ? <Text accessibilityRole="alert" style={{ color: '#b91c1c' }}>{loginError}</Text> : null}
           <TouchableOpacity accessibilityRole="button" disabled={loggingIn} onPress={handleLogin} style={{ backgroundColor: '#425b3a', borderRadius: 12, minHeight: 48, justifyContent: 'center', alignItems: 'center' }}><Text style={{ color: '#fff', fontWeight: '700' }}>{loggingIn ? 'Đang đăng nhập…' : 'Đăng nhập'}</Text></TouchableOpacity>
         </>}
-        {authRequired === null && <TouchableOpacity accessibilityRole="button" onPress={() => { const target = normalizeServerInput(serverIp); if (target === activeIp) setReconnectTick((tick) => tick + 1); else setActiveIp(target); }} style={{ minHeight: 48, justifyContent: 'center', alignItems: 'center' }}><Text style={{ color: '#425b3a' }}>Kiểm tra địa chỉ này</Text></TouchableOpacity>}
+        {(authRequired === null || serverAddressEdited) && <TouchableOpacity accessibilityRole="button" onPress={handleSubmitIp} style={{ minHeight: 48, justifyContent: 'center', alignItems: 'center' }}><Text style={{ color: '#425b3a' }}>Kiểm tra địa chỉ này</Text></TouchableOpacity>}
       </View>
     </SafeAreaView>
   );
@@ -1195,7 +1201,7 @@ export default function App() {
               connMeta={connMeta}
               vibrationEnabled={vibrationEnabled}
               onChangeServerIp={setServerIp}
-              onSelectPresetIp={handleSelectPresetIp}
+              onSelectPresetIp={applyServerAddress}
               onSubmitIp={handleSubmitIp}
               onToggleVibration={setVibrationEnabled}
               onToggleTheme={handleToggleTheme}
