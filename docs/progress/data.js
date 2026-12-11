@@ -203,11 +203,11 @@
 
     task('OPS-002', 'Đưa Backend lên server công khai có HTTPS & WebSocket', 'Nhóm trưởng / Vận hành', 'P0', 'doing',
       'Triển khai server có tên miền HTTPS, chạy ổn định SignalR thời gian thực để điện thoại dùng 4G điều khiển được.', {
-        revision: 5, updated: '2026-12-08', branch: 'khoa-sky/stage6-integration-20261207',
-        scope: 'DNS/SSH đã xác minh và Docker 29.10.1/Compose 5.8.1 đang chạy trên VPS; chưa triển khai stack',
+        revision: 6, updated: '2026-12-11', branch: 'khoa-sky/stage6-integration-20261207',
+        scope: 'DNS/SSH đã xác minh; Docker 29.10.1/Compose 5.8.1 đã cài trên VPS nhưng chưa có container ứng dụng',
         milestones: { code: true, testedBranch: false, integrated: false, accepted: false },
-        evidence: [{ label: 'Cấu hình và bước triển khai', href: '../../deploy/README.md' }, { label: 'Kết quả config Compose', href: 'evidence/stage6-preparation-2026-12-05.md' }],
-        testLevel: 'verified', testResult: 'docker compose config --quiet và build --pull API/Web image đạt; chưa chạy stack Production.',
+        evidence: [{ label: 'Cấu hình và bước triển khai', href: '../../deploy/README.md' }, { label: 'Kết quả config Compose', href: 'evidence/stage6-preparation-2026-12-05.md' }, { label: 'Kiểm tra VPS 11/12', href: 'evidence/vps-check-2026-12-11.md' }],
+        testLevel: 'verified', testResult: 'SSH khóa và DNS đạt; docker ps trống, ss chỉ có cổng 22. Compose config/build đã đạt ở lần kiểm tra trước; chưa chạy stack Production.',
         dependencies: ['API-003', 'FW-001', 'INT-002'],
         limits: 'Chưa có secret Production hoặc lần chạy stack công khai; HTTPS/WSS/4G chưa thử.'
       }),
@@ -403,10 +403,10 @@
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-08.1',
-    updatedAt: "2026-12-08T22:13:00+07:00",
-    today: '2026-12-07',
-    note: 'Đã tạo nhánh tích hợp từ Stage6 và giao bốn worktree OpenCode free. Người dùng báo VPS/DuckDNS sẵn sàng; chờ SSH key, broker, review và kiểm thử. Chưa deploy/4G hoặc nghiệm thu mạch thật.',
+    revision: '2026-12-11.1',
+    updatedAt: "2026-12-11T10:28:00+07:00",
+    today: '2026-12-11',
+    note: 'SSH khóa tới VPS và DNS đã kiểm tra đạt; Docker/Compose có sẵn nhưng không có container ứng dụng hoặc cổng 80/443/8883. Nhánh tích hợp có Web/Mobile/DB/broker; deploy-hardening và firmware-ready còn đứng riêng. Chưa deploy, chưa thử 4G hoặc nghiệm thu mạch thật.',
     components: [
       { name: '1. Firmware ESP32', code: 'Đã thêm tùy chọn TLS/CA/tài khoản trên stage6', tests: 'Arduino compile đạt; người dùng báo mạch thường hoạt động', integrated: 'Chưa gộp stage6 vào master', accepted: 'Chưa nạp bản TLS hoặc thử broker riêng' },
       { name: '2. Backend & DB', code: 'PostgreSQL, JWT và MQTT TLS trên stage6', tests: '38/38 API; auth local 401/403/200; TLS8883 kết nối', integrated: 'Chưa gộp stage6 vào master', accepted: 'Chưa chạy Production/4G' },
@@ -457,10 +457,16 @@
         title: 'Hoàn thiện phần mềm Stage6 khi chưa có mạch',
         note: 'Web/DB đã có commit nhánh, Mobile và Firmware do model free tiếp tục; reviewer free rà soát trước khi điều phối tích hợp. Chưa tick nghiệm thu.',
         taskIds: ['WEB-002', 'OPS-003', 'OPS-004', 'MOB-004', 'FW-001', 'OPS-002']
+      },
+      {
+        date: '2026-12-11',
+        title: 'Tích hợp Stage6 và triển khai thử lên VPS',
+        note: 'Ưu tiên review hai nhánh còn lại, kiểm thử bản gộp, tạo secret riêng trên VPS, chạy stack và thử HTTPS/Web/Mobile qua mạng khác. Mạch servo đang cần kiểm tra nguồn/dây; không tick nghiệm thu phần cứng trước khi có bằng chứng.',
+        taskIds: ['FW-001', 'OPS-003', 'OPS-004', 'OPS-002', 'WEB-002', 'MOB-004', 'E2E-001', 'E2E-002']
       }
     ],
     blockers: [
-      { id: 'B-04', priority: 'P0', title: 'Broker và backend chưa triển khai, kiểm chứng cùng nhau trên VPS', owner: 'Nhóm trưởng / Vận hành', tasks: ['OPS-002','OPS-004','FW-001','E2E-002'], detail: 'SSH key đã kiểm tra và SSH mật khẩu đã tắt. Có commit broker 1bea091 và DB 0e15abc trên nhánh riêng; cần review/tích hợp rồi cài Docker, secret, TLS, ACL và thử VPS. Chưa có lần deploy công khai.' },
+      { id: 'B-04', priority: 'P0', title: 'Broker và backend chưa triển khai, kiểm chứng cùng nhau trên VPS', owner: 'Nhóm trưởng / Vận hành', tasks: ['OPS-002','OPS-004','FW-001','E2E-002'], detail: 'Ngày 11/12 SSH khóa và DNS đạt; Docker/Compose đã cài nhưng docker ps trống, chỉ cổng SSH lắng nghe. Cần review/tích hợp deploy-hardening và firmware-ready, tạo secret/TLS/ACL rồi chạy stack. Chưa có lần deploy công khai.' },
       { id: 'B-03', priority: 'P0', title: 'Chưa nghiệm thu toàn luồng và chưa gộp stage6 vào master', owner: 'Cả nhóm / Reviewer', tasks: ['FW-002','E2E-001','INT-003','OPS-003'], detail: 'Người dùng báo thiết bị bình thường; log LAN xác nhận một phần telemetry/LIGHT. Chưa có Web/Mobile thật, đủ 5 lệnh, video, backup/restore hay review merge master.' }
     ],
     nextActions: [
@@ -685,6 +691,14 @@
         taskIds: ['OPS-002', 'OPS-003', 'OPS-004', 'WEB-002', 'MOB-004'],
         snapshot: 'Mã đã có trên nhánh tích hợp để review, chưa vào master. Chưa triển khai stack, TLS/ACL public, 4G hoặc mạch thật; không tick nghiệm thu.',
         evidence: [{ label: 'Review độc lập', href: 'evidence/stage6-readonly-review-2026-12-08.md' }]
+      },
+      {
+        at: '2026-12-11T10:28:00+07:00',
+        title: 'Kiểm tra VPS và chốt việc ưu tiên trong ngày',
+        result: 'SSH khóa vào VPS 103.211.207.219 đạt; DuckDNS trỏ đúng IP. Docker 29.10.1/Compose 5.8.1 có sẵn, docker ps trống, ss chỉ thấy SSH lắng nghe. Deploy-hardening 968546c và firmware-ready 5052bd1 chưa gộp vào nhánh tích hợp a38260a.',
+        taskIds: ['OPS-002', 'OPS-004', 'FW-001', 'E2E-002'],
+        snapshot: 'VPS truy cập được nhưng chưa có ứng dụng công khai. Chưa xác nhận Web/Mobile 4G, broker TLS hoặc nghiệm thu servo; không tick thêm mốc.',
+        evidence: [{ label: 'Kiểm tra VPS 11/12 và giới hạn', href: 'evidence/vps-check-2026-12-11.md' }]
       }
     ]
   };
