@@ -19,13 +19,13 @@ Dùng Expo Go/dev client tương thích project; cấu hình URL backend mà đi
 
 ## APK Android để dùng thử nội bộ
 
-Từ thư mục `4-mobile-react-native`, dùng Node.js, JDK 21 và Android SDK đã đặt trong `ANDROID_HOME`. Gradle in các phiên bản SDK, Build Tools và NDK cần dùng khi cấu hình dự án.
+Từ thư mục `4-mobile-react-native`, dùng Node.js, JDK 21 và Android SDK đã đặt trong `ANDROID_HOME`. Cài SDK Platform 37, Build Tools 37.0.0, NDK 27.1.12297006 và CMake 3.31.6. CMake này đi kèm phiên bản Ninja hỗ trợ đường dẫn dài trên Windows khi hệ thống bật `LongPathsEnabled`. [Hướng dẫn của Expo về đường dẫn dài](https://docs.expo.dev/troubleshooting/windows-long-paths/).
 
 ```powershell
 npm ci
 npx expo prebuild --platform android --no-install
 Push-Location android
-.\gradlew.bat :app:assembleRelease "-PreactNativeArchitectures=arm64-v8a,x86_64" "-Pandroid.enableMinifyInReleaseBuilds=false"
+.\gradlew.bat :app:assembleRelease "-PreactNativeArchitectures=arm64-v8a,x86_64" "-Pandroid.enableMinifyInReleaseBuilds=false" "-Pandroid.cmakeVersion=3.31.6"
 Pop-Location
 ```
 

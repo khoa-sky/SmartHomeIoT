@@ -531,7 +531,7 @@ export default function App() {
       normalized = buildBaseUrl(input);
     } catch (error) {
       setServerCheckError(error.message);
-      showToast(error.message, 'error');
+      showToast(error.message, 'warning');
       return;
     }
     setServerIp(normalized);
