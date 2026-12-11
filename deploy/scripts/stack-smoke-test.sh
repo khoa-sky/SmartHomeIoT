@@ -96,23 +96,26 @@ else
   fail "missing generated Mosquitto files in $GEN_DIR"
 fi
 
-if dc port db 5432 >/dev/null 2>&1; then
-  fail "db port 5432 must NOT be published on host"
-else
-  pass "db is internal only (5432 not published)"
-fi
-
-if dc port api 8080 >/dev/null 2>&1; then
-  fail "api port 8080 must NOT be published on host"
-else
-  pass "api is internal only (8080 not published)"
-fi
-
-if dc port mosquitto 1883 >/dev/null 2>&1; then
-  fail "mosquitto plaintext port 1883 must NOT be published"
-else
-  pass "mosquitto plaintext 1883 not published"
-fi
+check_private_port() {
+  local service="$1" port="$2" container_id result template
+  if ! container_id="$(dc ps -q "$service")" || [ -z "$container_id" ]; then
+    fail "cannot find running $service container to inspect TCP $port"
+    return
+  fi
+  # Compose can print :0 with exit 0 for an unpublished port. Inspect the
+  # running container's actual IPv4/IPv6 binding list instead.
+  template="{{if .State.Running}}{{if index .NetworkSettings.Ports \"$port/tcp\"}}published{{else}}private{{end}}{{else}}stopped{{end}}"
+  if ! result="$(docker inspect --type container --format "$template" "$container_id")"; then
+    fail "cannot inspect $service TCP $port"
+  elif [ "$result" = private ]; then
+    pass "$service TCP $port is not published"
+  else
+    fail "$service TCP $port isolation check returned '$result'"
+  fi
+}
+check_private_port db 5432
+check_private_port api 8080
+check_private_port mosquitto 1883
 
 if dc exec -T mosquitto test -e /mosquitto/certs/ca.key 2>/dev/null; then
   fail "ca.key must NOT be mounted inside mosquitto container"
