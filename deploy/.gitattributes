@@ -1,5 +1,7 @@
 # Keep deploy artifacts byte-compatible with the Linux VPS.
 *.sh text eol=lf
+Caddyfile text eol=lf
+.env.example text eol=lf
 mosquitto/mosquitto.conf text eol=lf
 mosquitto/acl.template text eol=lf
 *.ps1 text eol=crlf

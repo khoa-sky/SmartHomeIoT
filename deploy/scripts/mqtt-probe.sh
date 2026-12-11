@@ -1,6 +1,6 @@
 #!/bin/sh
 # MQTT TLS/ACL probe matrix. Runs INSIDE the eclipse-mosquitto container
-# (busybox sh) against 127.0.0.1:8883, using the broker's own CA and accounts.
+# (busybox sh) against localhost:8883, using the broker's own CA and accounts.
 #
 # Expected env: BU, BP, DU, DP, TEL, CMD. Certs mounted at /mosquitto/certs.
 # No hardware is involved; this proves the broker accepts/denies the exact
@@ -66,13 +66,17 @@ roundtrip "device -> broker -> backend telemetry" \
 roundtrip "backend -> broker -> device command" \
     "$DU" "$DP" "$CMD" "$BU" "$BP" "$CMD" '{"cmd":"LIGHT","value":"ON"}'
 
-echo "== Denied: cross-role topic access =="
+echo "== Denied: cross-role and foreign topic access =="
 no_message "backend cannot publish telemetry" \
     "$BU" "$BP" "$TEL" "$BU" "$BP" "$TEL" '{"temp":99}'
 no_message "device cannot publish command" \
     "$DU" "$DP" "$CMD" "$DU" "$DP" "$CMD" '{"cmd":"PUMP","value":"START"}'
 no_message "device cannot subscribe telemetry" \
     "$DU" "$DP" "$TEL" "$DU" "$DP" "$TEL" '{"temp":31}'
+no_message "backend cannot subscribe command" \
+    "$BU" "$BP" "$CMD" "$BU" "$BP" "$CMD" '{"cmd":"LIGHT","value":"OFF"}'
+no_message "device cannot access foreign topic" \
+    "$BU" "$BP" "smarthome/unauthorized/probe" "$DU" "$DP" "smarthome/unauthorized/probe" 'denied'
 
 echo "== Denied: connection security =="
 expect_reject "anonymous connection rejected" \

@@ -1,0 +1,7 @@
+**
+!2-backend-csharp/SmartHome.Api/**
+**/bin
+**/obj
+**/.env
+**/.env.*
+**/*.local

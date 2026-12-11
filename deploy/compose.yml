@@ -1,7 +1,20 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    pids_limit: 128
+    logging: *default-logging
+    networks:
+      - backend
     environment:
       POSTGRES_DB: smarthome
       POSTGRES_USER: smarthome
@@ -17,36 +30,65 @@ services:
   # Private Mosquitto broker on the same VPS. TLS-only on 8883, no anonymous
   # clients, per-role accounts and topic ACLs (see mosquitto/acl.template).
   # Certificate, password and ACL files are produced by scripts/setup-mosquitto.*.
+  # Only ca.crt, server.crt and server.key are mounted; ca.key stays on the host.
   mosquitto:
     image: eclipse-mosquitto:2
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 64
+    logging: *default-logging
+    networks:
+      - public
+      - backend
     ports:
       - "8883:8883"
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - ./mosquitto/generated/acl:/mosquitto/config/acl:ro
       - ./mosquitto/generated/passwd:/mosquitto/config/passwd:ro
-      - ./mosquitto/generated/certs:/mosquitto/certs:ro
+      - ./mosquitto/generated/certs/ca.crt:/mosquitto/certs/ca.crt:ro
+      - ./mosquitto/generated/certs/server.crt:/mosquitto/certs/server.crt:ro
+      - ./mosquitto/generated/certs/server.key:/mosquitto/certs/server.key:ro
       - mosquitto_data:/mosquitto/data
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8883 || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
 
   api:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.api
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    pids_limit: 128
+    logging: *default-logging
+    networks:
+      - backend
     depends_on:
       db:
         condition: service_healthy
       mosquitto:
-        condition: service_started
+        condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
+      # API is strictly internal (reachable only from Caddy on the internal
+      # backend network), so trusting X-Forwarded-For/Proto from the reverse
+      # proxy enables per-client IP rate limiting on /api/auth/login.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       Public__BaseUrl: https://${DOMAIN:?Set DOMAIN}
       Storage__Provider: Postgres
       ConnectionStrings__SmartHome: Host=db;Port=5432;Database=smarthome;Username=smarthome;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       Auth__OperatorUser: ${AUTH_OPERATOR_USER:?Set AUTH_OPERATOR_USER}
       Auth__OperatorPassword: ${AUTH_OPERATOR_PASSWORD:?Set AUTH_OPERATOR_PASSWORD}
+      Auth__ViewerUser: ${AUTH_VIEWER_USER:-}
+      Auth__ViewerPassword: ${AUTH_VIEWER_PASSWORD:-}
       Auth__SigningKey: ${AUTH_SIGNING_KEY:?Set AUTH_SIGNING_KEY}
       Auth__Issuer: SmartHomeIoT
       Auth__Audience: SmartHomeIoTClients
@@ -65,14 +107,33 @@ services:
       SSL_CERT_FILE: /etc/smarthome/mqtt-ca.crt
     volumes:
       - ./mosquitto/generated/certs/ca.crt:/etc/smarthome/mqtt-ca.crt:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /api/system/info HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
 
   web:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.web
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 64
+    logging: *default-logging
+    networks:
+      - public
+      - backend
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     environment:
       DOMAIN: ${DOMAIN:?Set DOMAIN}
     ports:
@@ -81,6 +142,18 @@ services:
     volumes:
       - caddy_data:/data
       - caddy_config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:2019/config/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+
+networks:
+  public:
+    driver: bridge
+  backend:
+    driver: bridge
+    internal: true
 
 volumes:
   postgres_data:
