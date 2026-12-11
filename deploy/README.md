@@ -207,3 +207,9 @@ sudo crontab -e
 - **Lưu ý bảo mật đã ghi nhận ngoài `deploy/`:**
   - `Program.cs` hiện chưa cấu hình `KnownIPNetworks` cho Docker bridge trong `ForwardedHeadersOptions`; `compose.yml` đã bật `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` (an toàn vì `api` nằm trên mạng `backend` nội bộ chỉ Caddy truy cập được) để rate-limit `/api/auth/login` hoạt động theo IP thật của client. Khuyến nghị backend bổ sung cấu hình `KnownIPNetworks` tường minh ở đợt sau.
   - Mỗi Dockerfile có danh sách build context riêng. Khóa CA và mật khẩu broker nằm ngoài context của cả hai image.
+
+### Phát hành bản Android thử nghiệm
+
+Chép APK đã kiểm thử vào `deploy/downloads/SmartHome-Stage6-Android-Preview.apk` trên VPS, đối chiếu SHA-256 với bản build, rồi chạy `docker compose --env-file deploy/.env -f deploy/compose.yml up -d web`. Caddy phục vụ tệp tại `https://<DOMAIN>/downloads/SmartHome-Stage6-Android-Preview.apk`; đường dẫn không tồn tại trả 404. Thư mục `downloads` được mount chỉ đọc và APK không được đưa vào Git.
+
+Đây là APK preview ký bằng khóa Android debug để cài trực tiếp trên Android. Trước khi phát hành rộng rãi hoặc cập nhật qua Play Store, tạo khóa phát hành riêng và quy trình ký, lưu khóa an toàn, rồi phát hành bản mới với cùng application ID.
