@@ -209,10 +209,10 @@
 
     task('OPS-002', 'Đưa Backend lên server công khai có HTTPS & WebSocket', 'Nhóm trưởng / Vận hành', 'P0', 'doing',
       'Triển khai server có tên miền HTTPS, chạy ổn định SignalR thời gian thực để điện thoại dùng 4G điều khiển được.', {
-        revision: 7, updated: '2026-12-11', branch: 'khoa-sky/stage6-integration-20261207',
+        revision: 8, updated: '2026-12-11', branch: 'khoa-sky/stage6-integration-20261207',
         scope: 'VPS công khai chạy Web/API/PostgreSQL/MQTT; ESP32 và máy ảo Android đã kết nối; chờ điện thoại 4G',
         milestones: { code: true, testedBranch: true, integrated: false, accepted: false },
-        evidence: [{ label: 'Bằng chứng Stage 6 chạy thật', href: 'evidence/stage6-live-2026-12-11.md' }, { label: 'Cấu hình và bước triển khai', href: '../../deploy/README.md' }],
+        evidence: [{ label: 'Bằng chứng Stage 6 chạy thật', href: 'evidence/stage6-live-2026-12-11.md' }, { label: 'Cấu hình và bước triển khai', href: '../../deploy/README.md' }, { label: 'Đổi mật khẩu operator an toàn', href: '../../deploy/scripts/change-operator-password.sh' }],
         testLevel: 'verified', testResult: 'HTTPS 200/TLS, WSS 101, 4 container healthy; smoke 23/23, Android emulator SignalR Online, ESP32 COM7 MQTT TLS/telemetry/lệnh đạt.',
         dependencies: ['API-003', 'FW-001', 'INT-002'],
         limits: 'Chưa thử điện thoại thật trên 4G và phục hồi Wi-Fi; chưa merge master.'
@@ -410,8 +410,8 @@
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-11.2',
-    updatedAt: "2026-12-11T11:50:00+07:00",
+    revision: '2026-12-11.3',
+    updatedAt: "2026-12-11T12:05:00+07:00",
     today: '2026-12-11',
     note: 'VPS HTTPS chạy Web/API/PostgreSQL/MQTT; ESP32 COM7 đã nạp TLS và gửi dữ liệu thật, đủ 5 loại lệnh có telemetry phản hồi. APK Android tải qua HTTPS và máy ảo đăng nhập SignalR đạt. Chưa nghiệm thu điện thoại thật qua 4G hoặc mọi tình huống cảm biến; Stage 6 chưa vào master.',
     components: [
@@ -714,6 +714,14 @@
         taskIds: ['FW-001', 'FW-002', 'OPS-002', 'OPS-003', 'MOB-003', 'E2E-002'],
         snapshot: 'Tại thời điểm báo cáo: chưa thử điện thoại thật qua 4G, chưa quan sát cơ cấu bằng mắt hoặc thử mất Wi-Fi/cảm biến tự động; Stage 6 chưa vào master.',
         evidence: [{ label: 'Bằng chứng Stage 6 chạy thật', href: 'evidence/stage6-live-2026-12-11.md' }]
+      },
+      {
+        at: '2026-12-11T12:05:00+07:00',
+        title: 'Chuẩn bị đổi mật khẩu operator qua console VPS',
+        result: 'Thêm script nhập kín và kiểm tra mật khẩu 12+ ký tự, chờ API healthy, phục hồi .env nếu khởi động thất bại; đã kiểm tra bash -n trên VPS.',
+        taskIds: ['OPS-002'],
+        snapshot: 'Mật khẩu chưa đổi; chủ VPS cần tự nhập qua console. Nghiệm thu 4G và toàn luồng vẫn mở.',
+        evidence: [{ label: 'Script đổi mật khẩu', href: '../../deploy/scripts/change-operator-password.sh' }]
       }
     ]
   };
