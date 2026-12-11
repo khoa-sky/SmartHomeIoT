@@ -523,7 +523,7 @@ export default function App() {
   if (authRequired && !accessToken) return (
     <main className="min-h-screen grid place-items-center bg-[#f3f5f1] px-4 text-[#273027]">
       <form onSubmit={handleLogin} className="w-full max-w-sm rounded-3xl bg-white p-7 shadow-lg space-y-5">
-        <div><p className="text-sm text-[#697668]">Aura Home</p><h1 className="text-2xl font-semibold">Đăng nhập điều khiển</h1></div>
+        <div><p className="text-sm text-[#697668]">Sora Home</p><h1 className="text-2xl font-semibold">Đăng nhập điều khiển</h1></div>
         <label className="block text-sm">Tên đăng nhập<input className="mt-2 w-full rounded-xl border border-[#bdc9b8] p-3" autoComplete="username" value={loginUser} onChange={(e) => setLoginUser(e.target.value)} required /></label>
         <label className="block text-sm">Mật khẩu<input className="mt-2 w-full rounded-xl border border-[#bdc9b8] p-3" type="password" autoComplete="current-password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} required /></label>
         {loginError && <p role="alert" className="text-sm text-red-700">{loginError}</p>}
@@ -573,7 +573,7 @@ export default function App() {
                  - Main 12-Col Bento Grid:
                      * Left (5 cols): Scandinavian LivingRoomCard + Sage AnalyticsCard
                      * Center (4 cols): 270° CircularGauge (Soil Moisture & Pump)
-                     * Right (3 cols): SmartDeviceList ("Smart Devices" + "View all devices")
+                     * Right (3 cols): SmartDeviceList ("Thiết bị trong nhà" + "Xem tất cả thiết bị")
                  - Bottom Row: 4 Studio 3D Matte Clay Device Visual Cards
               ================================================================ */}
           {activeNav === 'overview' ? (
@@ -609,7 +609,7 @@ export default function App() {
                   />
                 </div>
 
-                {/* Right 3 Columns: Smart Devices Directory */}
+                {/* Right 3 Columns: Thiết bị trong nhà Directory */}
                 <div className="lg:col-span-3">
                   <SmartDeviceList
                     telemetry={telemetry}
@@ -670,7 +670,7 @@ export default function App() {
                       style={{ color: 'var(--text-primary)' }}
                       className="text-[16px] font-semibold"
                     >
-                      Danh mục thiết bị thông minh (Smart Devices)
+                      Danh mục thiết bị thông minh (Thiết bị trong nhà)
                     </h2>
                     <p style={{ color: 'var(--text-secondary)' }} className="text-[12px]">
                       Đồng bộ hai chiều qua MQTT Topic{' '}

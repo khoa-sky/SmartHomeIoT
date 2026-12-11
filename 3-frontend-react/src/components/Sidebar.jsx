@@ -8,80 +8,55 @@ import {
   Settings,
   X
 } from 'lucide-react';
+import SoraLogo from './SoraLogo';
 
 export const NAV_ITEMS = [
   {
     id: 'overview',
-    label: 'Overview',
-    viLabel: 'Tổng quan hệ thống',
-    subtitle: 'Intelligent living, naturally.',
+    label: 'Tổng quan',
+    viLabel: 'Tổng quan ngôi nhà',
+    subtitle: 'Điều khiển & theo dõi thời gian thực',
     icon: LayoutGrid
   },
   {
     id: 'devices',
-    label: 'Devices',
-    viLabel: 'Thiết bị thông minh',
+    label: 'Thiết bị',
+    viLabel: 'Thiết bị trong nhà',
     subtitle: 'Chiếu sáng & Giàn phơi tự động',
     icon: SlidersHorizontal
   },
   {
     id: 'garden',
-    label: 'Garden',
-    viLabel: 'Tưới tiêu & Độ ẩm đất',
-    subtitle: 'Giám sát LM393 & Bảo vệ máy bơm',
+    label: 'Khu vườn',
+    viLabel: 'Khu vườn & Tưới cây',
+    subtitle: 'Độ ẩm đất & Bảo vệ máy bơm',
     icon: Sprout
   },
   {
     id: 'security',
-    label: 'Security',
+    label: 'An ninh',
     viLabel: 'An ninh & Báo cháy',
-    subtitle: 'Cảm biến lửa IO34, Buzzer & PIR',
+    subtitle: 'Cảnh báo cháy, còi & cảm biến người',
     icon: ShieldCheck
   },
   {
     id: 'analytics',
-    label: 'Analytics',
-    viLabel: 'Phân tích & Nhật ký',
+    label: 'Thống kê',
+    viLabel: 'Thống kê & Nhật ký',
     subtitle: 'Biểu đồ lịch sử & Xuất báo cáo CSV',
     icon: BarChart2
   },
   {
     id: 'settings',
-    label: 'Settings',
-    viLabel: 'Cấu hình hệ thống',
-    subtitle: 'Mạng LAN, MQTT Broker & Giao diện',
+    label: 'Cài đặt',
+    viLabel: 'Cài đặt hệ thống',
+    subtitle: 'Kết nối & giao diện',
     icon: Settings
   }
 ];
 
-/** Minimalist Scandinavian Aura Monogram Mark */
 function AuraSignatureLogo() {
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <path
-        d="M4 11.2L12 4.2L20 11.2"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M6.5 10.2V19.2H17.5V10.2"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="12" cy="14.5" r="2.2" fill="currentColor" />
-    </svg>
-  );
+  return <SoraLogo size={22} className="shrink-0" />;
 }
 
 /**
@@ -130,7 +105,7 @@ const Sidebar = memo(function CompactSidebar({
 
       {/* Compact 88px Desktop Rail / 248px Mobile Drawer */}
       <aside
-        aria-label="Thanh điều hướng Aura Smart Home"
+        aria-label="Thanh điều hướng Sora Home"
         style={{
           backgroundColor: 'var(--bg-sidebar)',
           borderColor: 'var(--border-color)'
@@ -147,7 +122,7 @@ const Sidebar = memo(function CompactSidebar({
               onSelectNav('overview');
               onCloseMobile();
             }}
-            title="Aura Smart Home — Signature Edition"
+            title="Sora Home — Signature Edition"
             style={{
               backgroundColor: 'var(--olive-green)',
               color: 'var(--bg-card)'
@@ -164,7 +139,7 @@ const Sidebar = memo(function CompactSidebar({
                 style={{ color: 'var(--text-primary)' }}
                 className="text-[14px] font-semibold truncate"
               >
-                AURA HOME
+                SORA HOME
               </p>
               <p
                 style={{ color: 'var(--text-secondary)' }}

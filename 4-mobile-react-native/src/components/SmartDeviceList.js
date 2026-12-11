@@ -10,9 +10,9 @@ import { CARD_SHADOW, TABULAR_NUMS } from '../theme/tokens';
 /**
  * SmartDeviceList — 6 Hardware Subsystems Directory Card
  * Synchronized 100% with 3-frontend-react/src/components/SmartDeviceList.jsx:
- * - Lists all 6 real hardware subsystems of Aura Smart Home (Vietduino ESP32)
+ * - Lists all 6 real hardware subsystems of Sora Home (Vietduino ESP32)
  * - Live status text, indicator dot, and navigation to the corresponding screen
- * - Bottom dark olive button: "View all devices →"
+ * - Bottom dark olive button: "Xem tất cả thiết bị →"
  */
 function SmartDeviceList({ theme, telemetry, onSelectTab }) {
   const isLightOn = Boolean(telemetry.lightOn);
@@ -120,7 +120,7 @@ function SmartDeviceList({ theme, telemetry, onSelectTab }) {
       <View style={styles.headerRow}>
         <View>
           <Text style={[styles.title, { color: theme.textPrimary }]}>
-            Smart Devices
+            Thiết bị trong nhà
           </Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
             6 phân hệ phần cứng Vietduino ESP32
@@ -208,7 +208,7 @@ function SmartDeviceList({ theme, telemetry, onSelectTab }) {
         ))}
       </View>
 
-      {/* Bottom Olive Button: View all devices */}
+      {/* Bottom Olive Button: Xem tất cả thiết bị */}
       <TouchableOpacity
         onPress={() => onSelectTab && onSelectTab('devices')}
         activeOpacity={0.82}
@@ -219,7 +219,7 @@ function SmartDeviceList({ theme, telemetry, onSelectTab }) {
           { backgroundColor: theme.oliveGreen }
         ]}
       >
-        <Text style={styles.viewAllText}>View all devices →</Text>
+        <Text style={styles.viewAllText}>Xem tất cả thiết bị →</Text>
       </TouchableOpacity>
     </View>
   );

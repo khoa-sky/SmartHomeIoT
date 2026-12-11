@@ -232,7 +232,7 @@ export const ClotheslineControlCard = memo(function ClotheslineControlCard({
   const MODES = [
     {
       id: 'AUTO',
-      label: 'Auto',
+      label: 'Tự động',
       toast: 'Đã bật chế độ giàn phơi tự động theo mưa'
     },
     {
@@ -448,7 +448,7 @@ export const GardenControlCard = memo(function GardenControlCard({
           className="py-2 px-3 rounded-[11px] text-[11px] font-semibold flex items-center justify-center gap-1.5 aura-btn"
         >
           <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-          <span>{isPumpLocked ? 'Mở khóa bơm' : 'Reset 0/5'}</span>
+          <span>{isPumpLocked ? 'Mở khóa bơm' : 'Đặt lại 0/5'}</span>
         </button>
       </div>
     </article>
@@ -573,7 +573,7 @@ export const SecurityControlCard = memo(function SecurityControlCard({
           className="py-2 px-2.5 rounded-[11px] text-[11px] font-semibold flex items-center justify-center gap-1.5 aura-btn"
         >
           <Bell className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
-          <span>Test còi (2s)</span>
+          <span>Thử còi (2s)</span>
         </button>
 
         <button
@@ -589,7 +589,7 @@ export const SecurityControlCard = memo(function SecurityControlCard({
           className="py-2 px-2.5 rounded-[11px] text-[11px] font-semibold flex items-center justify-center gap-1.5 aura-btn"
         >
           <BellOff className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-          <span>Tắt test</span>
+          <span>Tắt còi</span>
         </button>
       </div>
     </article>

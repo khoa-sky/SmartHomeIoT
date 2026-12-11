@@ -64,7 +64,7 @@ function SettingsTab({
 
   return (
     <View style={styles.stack}>
-      {/* TOP BANNER: AURA SMART HOME 2.0 — LUXURY EDITION */}
+      {/* TOP BANNER: SORA HOME */}
       <View
         style={[
           styles.card,
@@ -85,7 +85,7 @@ function SettingsTab({
           </View>
           <View style={styles.bannerTitleWrap}>
             <Text style={[styles.bannerTitle, { color: theme.textPrimary }]}>
-              AURA SMART HOME 2.0 — LUXURY EDITION
+              SORA HOME
             </Text>
             <Text style={[styles.bannerSub, { color: theme.textSecondary }]}>
               Vietduino ESP32 (N16) • ASP.NET Core 8.0 SignalR • React Native Expo

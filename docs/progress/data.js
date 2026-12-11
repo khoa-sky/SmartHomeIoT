@@ -410,8 +410,8 @@
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-11.4',
-    updatedAt: "2026-12-11T13:25:00+07:00",
+    revision: '2026-12-11.5',
+    updatedAt: "2026-12-11T13:34:00+07:00",
     today: '2026-12-11',
     note: 'VPS HTTPS chạy Web/API/PostgreSQL/MQTT; ESP32 COM7 đã nạp TLS và gửi dữ liệu thật, đủ 5 loại lệnh có telemetry phản hồi. APK Android tải qua HTTPS và máy ảo đăng nhập SignalR đạt. Chưa nghiệm thu điện thoại thật qua 4G hoặc mọi tình huống cảm biến; Stage 6 chưa vào master.',
     components: [
@@ -730,6 +730,14 @@
         taskIds: ['WEB-001', 'MOB-001'],
         snapshot: 'Đã đồng bộ lên master và origin/master; chờ rebuild bản Web trên VPS và build lại APK Android nếu muốn cập nhật ảnh mới lên file cài điện thoại.',
         evidence: [{ label: 'Thẻ điều khiển Web', href: '../../3-frontend-react/src/components/DeviceControlPanels.jsx' }, { label: 'Thẻ điều khiển Mobile', href: '../../4-mobile-react-native/src/components/DeviceControlPanels.js' }]
+      },
+      {
+        at: '2026-12-11T13:34:00+07:00',
+        title: 'Đổi thương hiệu sang Sora Home & gắn logo Tabler Icons (MIT)',
+        result: 'Đổi toàn bộ thương hiệu sang Sora Home trên Web và Mobile, gắn logo vector mở home-eco.svg (Tabler Icons, MIT) cho favicon/Sidebar, thống nhất tiếng Việt cho nút điều khiển. Web build đạt, Web test 24/24, Mobile test 29/29.',
+        taskIds: ['WEB-001', 'MOB-001'],
+        snapshot: 'Đã đồng bộ lên master và origin/master; sẵn sàng để team pull về làm tiếp hoặc deploy lên VPS.',
+        evidence: [{ label: 'Logo Sora Home (MIT)', href: '../../3-frontend-react/public/favicon.svg' }, { label: 'Component SoraLogo', href: '../../3-frontend-react/src/components/SoraLogo.jsx' }]
       }
     ]
   };

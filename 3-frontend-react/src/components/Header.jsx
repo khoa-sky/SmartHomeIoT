@@ -402,7 +402,7 @@ const Header = memo(function DashboardHeader({
           <button
             type="button"
             onClick={() => onSelectNav('settings')}
-            title="Quản trị viên Aura Home"
+            title="Quản trị viên Sora Home"
             style={{
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border-color)'

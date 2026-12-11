@@ -246,7 +246,7 @@ export const ClotheslineControlCard = memo(function ClotheslineControlCard({
   const MODES = [
     {
       id: 'AUTO',
-      label: 'Auto',
+      label: 'Tự động',
       toast: 'Đã bật chế độ giàn phơi tự động theo mưa'
     },
     {
@@ -566,7 +566,7 @@ export const GardenControlCard = memo(function GardenControlCard({
           disabled={pendingCmd === 'PUMP:UNLOCK'}
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel={isPumpLocked ? 'Mở khóa bơm' : 'Reset 0/5'}
+          accessibilityLabel={isPumpLocked ? 'Mở khóa bơm' : 'Đặt lại 0/5'}
           style={[
             styles.cardBtn,
             {
@@ -585,7 +585,7 @@ export const GardenControlCard = memo(function GardenControlCard({
               }
             ]}
           >
-            {isPumpLocked ? 'Mở khóa bơm' : 'Reset 0/5'}
+            {isPumpLocked ? 'Mở khóa bơm' : 'Đặt lại 0/5'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -758,7 +758,7 @@ export const SecurityControlCard = memo(function SecurityControlCard({
           ]}
         >
           <Text style={[styles.cardBtnText, { color: '#FAFCF9' }]}>
-            Test còi (2s)
+            Thử còi (2s)
           </Text>
         </TouchableOpacity>
 
@@ -779,7 +779,7 @@ export const SecurityControlCard = memo(function SecurityControlCard({
           ]}
         >
           <Text style={[styles.cardBtnText, { color: theme.oliveGreen }]}>
-            Tắt test
+            Tắt còi
           </Text>
         </TouchableOpacity>
       </View>

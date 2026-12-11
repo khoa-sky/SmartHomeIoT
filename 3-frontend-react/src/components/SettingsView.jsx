@@ -14,7 +14,7 @@ import {
 import { downloadCsvReport, getWebAccessUrl } from '../services/apiClient';
 
 /**
- * Apple-Settings-style Grouped Configuration Page for Aura Smart Home 2.0
+ * Apple-Settings-style Grouped Configuration Page for Sora Home 2.0
  */
 const SettingsView = memo(function SettingsView({
   theme,
@@ -28,7 +28,7 @@ const SettingsView = memo(function SettingsView({
 }) {
   return (
     <div className="space-y-6 max-w-4xl aura-page-enter">
-      {/* Top Banner: Aura Smart Home 2.0 Edition Card */}
+      {/* Top Banner: Sora Home 2.0 Edition Card */}
       <div className="aura-card p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div
@@ -46,7 +46,7 @@ const SettingsView = memo(function SettingsView({
                 style={{ color: 'var(--text-primary)' }}
                 className="text-[18px] font-semibold"
               >
-                AURA SMART HOME 2.0 — LUXURY EDITION
+                SORA HOME
               </h2>
             </div>
             <p style={{ color: 'var(--text-secondary)' }} className="text-[12px] mt-0.5">

@@ -50,7 +50,7 @@ function LivingRoomCard({ theme, telemetry, pendingCmd, onCommand }) {
       <View style={styles.headerRow}>
         <View style={styles.titleBlock}>
           <Text style={[styles.title, { color: theme.textPrimary }]}>
-            Living Room Sanctuary
+            Không gian phòng khách
           </Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
             Không gian phòng khách • Đèn IO32 &amp; Cảm biến PIR IO27
@@ -126,7 +126,7 @@ function LivingRoomCard({ theme, telemetry, pendingCmd, onCommand }) {
           source={livingRoomPhoto}
           resizeMode="cover"
           style={styles.roomImage}
-          accessibilityLabel="Không gian phòng khách Scandinavian Aura Smart Home"
+          accessibilityLabel="Không gian phòng khách Scandinavian Sora Home"
         />
 
         {/* Natural Dusk Dimming when Light is OFF vs Warm Golden Halo when Light is ON */}

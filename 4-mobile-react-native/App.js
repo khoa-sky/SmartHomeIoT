@@ -123,7 +123,7 @@ function formatShortTime(ts) {
 }
 
 export default function App() {
-  // Mặc định Signature Light Mode theo 3-frontend-react Aura Smart Home Signature Edition
+  // Mặc định Signature Light Mode theo 3-frontend-react Sora Home Signature Edition
   const [themeMode, setThemeMode] = useState('light');
   const theme = themeMode === 'dark' ? DARK_THEME : LIGHT_THEME;
 
@@ -390,7 +390,7 @@ export default function App() {
         setIpEditorOpen(false);
         if (reachable) {
           showToast(
-            `Đã kết nối Aura Home Server (${normalizeServerInput(ip)})`,
+            `Đã kết nối Sora Home Server (${normalizeServerInput(ip)})`,
             'success'
           );
         }
@@ -673,7 +673,7 @@ export default function App() {
   if (authRequired === null || (authRequired && !accessToken)) return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.bgMain, justifyContent: 'center', padding: 24 }]}>
       <View style={{ gap: 16, padding: 24, borderRadius: 22, backgroundColor: theme.bgCard || '#fff' }}>
-        <Text style={{ fontSize: 25, fontWeight: '700', color: theme.textPrimary || '#273027' }}>Aura Home</Text>
+        <Text style={{ fontSize: 25, fontWeight: '700', color: theme.textPrimary || '#273027' }}>Sora Home</Text>
         <Text style={{ color: theme.textPrimary || '#273027' }}>{authRequired === null ? (serverCheckError ? 'Chưa kết nối được máy chủ' : 'Đang kiểm tra máy chủ…') : 'Đăng nhập để xem và điều khiển thiết bị'}</Text>
         {serverCheckError ? <Text accessibilityRole="alert" style={{ color: '#b91c1c' }}>{serverCheckError}</Text> : null}
         <TextInput accessibilityLabel="Địa chỉ máy chủ" autoCapitalize="none" autoCorrect={false} keyboardType="url" editable={!loggingIn} value={serverIp} onChangeText={setServerIp} placeholder="https://api.example.com" style={{ borderWidth: 1, borderColor: '#9daa96', borderRadius: 10, padding: 12, color: '#273027' }} />
@@ -727,7 +727,7 @@ export default function App() {
             />
           }
         >
-          {/* HEADER AURA SMART HOME SIGNATURE EDITION */}
+          {/* HEADER SORA HOME SIGNATURE EDITION */}
           <HeaderBar
             theme={theme}
             activeTab={activeTab}
@@ -858,7 +858,7 @@ export default function App() {
                         { color: theme.textPrimary }
                       ]}
                     >
-                      Danh mục thiết bị thông minh (Smart Devices)
+                      Danh mục thiết bị thông minh (Thiết bị trong nhà)
                     </Text>
                     <Text
                       style={[

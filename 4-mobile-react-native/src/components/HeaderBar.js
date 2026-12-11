@@ -85,19 +85,19 @@ function HeaderBar({
           onPress={() => onSelectTab && onSelectTab('overview')}
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel="Aura Smart Home — Về trang Tổng quan"
+          accessibilityLabel="Sora Home — Về trang Tổng quan"
           style={[
             styles.logoBadge,
             { backgroundColor: theme.oliveGreen }
           ]}
         >
-          <Text style={[styles.logoText, { color: theme.bgCard }]}>AH</Text>
+          <Text style={[styles.logoText, { color: theme.bgCard }]}>SH</Text>
         </TouchableOpacity>
 
         <View style={styles.titleBlock}>
           <View style={styles.brandEyebrowRow}>
             <Text style={[styles.brandEyebrow, { color: theme.oliveGreen }]}>
-              AURA HOME
+              SORA HOME
             </Text>
             <Text style={[styles.dotSep, { color: theme.textMuted }]}>•</Text>
             <Text
