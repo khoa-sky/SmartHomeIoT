@@ -88,7 +88,7 @@ test('4G entry forms resolve to HTTPS for public hosts and keep LAN default port
   assert.equal(api.normalizeServerInput('192.168.1.31'), api.normalizeServerInput('http://192.168.1.31:5000'));
 });
 
-test('unreachable system info is not the same as authRequired=false', () => {
+test('system info must return a boolean authRequired flag to activate the app', () => {
   assert.deepEqual(api.resolveServerAuthState(null), {
     reachable: false,
     authRequired: null
@@ -98,6 +98,14 @@ test('unreachable system info is not the same as authRequired=false', () => {
     authRequired: null
   });
   assert.deepEqual(api.resolveServerAuthState({}), {
+    reachable: false,
+    authRequired: null
+  });
+  assert.deepEqual(api.resolveServerAuthState({ authRequired: 'false' }), {
+    reachable: false,
+    authRequired: null
+  });
+  assert.deepEqual(api.resolveServerAuthState({ authRequired: false }), {
     reachable: true,
     authRequired: false
   });
@@ -105,6 +113,47 @@ test('unreachable system info is not the same as authRequired=false', () => {
     reachable: true,
     authRequired: true
   });
+});
+
+test('Android release starts at the public HTTPS backend and refuses HTTP before fetch', async () => {
+  const release = await loadMobileApi({
+    SourceCode: { scriptURL: 'file:///android_asset/index.android.bundle' }
+  }, { dev: false });
+  assert.equal(release.buildBaseUrl(), 'https://smarthome-4ae.duckdns.org');
+  assert.equal(release.buildSignalRUrl('test.example.com'), 'https://test.example.com/hubs/smarthome');
+  assert.throws(() => release.buildSignalRUrl('192.168.1.31'), /https:\/\//);
+
+  const previousFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  globalThis.fetch = async () => { fetchCalls++; };
+  try {
+    await assert.rejects(() => release.loginMobile('http://test.example.com', 'viewer', 'fixture'), /https:\/\//);
+    assert.equal(fetchCalls, 0);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test('public auth requests omit a session token and failed login preserves it', async () => {
+  const previousFetch = globalThis.fetch;
+  const authHeaders = [];
+  globalThis.fetch = async (url, options) => {
+    authHeaders.push(options.headers.Authorization);
+    return String(url).endsWith('/login')
+      ? { ok: false, status: 401, text: async () => '{}' }
+      : { ok: true, text: async () => '{"authRequired":true}' };
+  };
+
+  api.setMobileAccessToken('first-server-session');
+  try {
+    await api.fetchServerRootInfo(REMOTE_BASE);
+    await assert.rejects(() => api.loginMobile(REMOTE_BASE, 'viewer', 'fixture'), { status: 401 });
+    assert.deepEqual(authHeaders, [undefined, undefined]);
+    assert.equal(api.getMobileAccessToken(), 'first-server-session');
+  } finally {
+    api.setMobileAccessToken('');
+    globalThis.fetch = previousFetch;
+  }
 });
 
 test('CSV export downloads protected bytes with Bearer header and no token in URL', async () => {

@@ -9,10 +9,12 @@ import {
   StyleSheet
 } from 'react-native';
 import { CARD_SHADOW, TABULAR_NUMS } from '../theme/tokens';
-import { buildBaseUrl } from '../services/mobileApi';
+import { buildBaseUrl, DEFAULT_SERVER_IP, REQUIRES_HTTPS } from '../services/mobileApi';
 import { exportMobileCsv } from '../services/csvExport';
 
-const IP_PRESETS = [
+const IP_PRESETS = REQUIRES_HTTPS ? [
+  { label: 'Máy chủ trực tuyến', value: DEFAULT_SERVER_IP }
+] : [
   { label: 'LAN mặc định (192.168.1.31)', value: '192.168.1.31' },
   { label: 'Android Emulator (10.0.2.2)', value: '10.0.2.2' },
   { label: 'Localhost (127.0.0.1)', value: '127.0.0.1' }
@@ -245,7 +247,7 @@ function SettingsTab({
 
           <View style={styles.presetRow}>
             {IP_PRESETS.map((preset) => {
-              const selected = activeIp === preset.value;
+              const selected = buildBaseUrl(activeIp) === buildBaseUrl(preset.value);
               return (
                 <TouchableOpacity
                   key={preset.value}
