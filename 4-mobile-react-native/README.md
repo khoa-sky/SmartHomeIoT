@@ -25,7 +25,7 @@ Từ thư mục `4-mobile-react-native`, dùng Node.js, JDK 21 và Android SDK �
 npm ci
 npx expo prebuild --platform android --no-install
 Push-Location android
-.\gradlew.bat :app:assembleRelease "-PreactNativeArchitectures=arm64-v8a,x86_64" -Pandroid.enableMinifyInReleaseBuilds=false
+.\gradlew.bat :app:assembleRelease "-PreactNativeArchitectures=arm64-v8a,x86_64" "-Pandroid.enableMinifyInReleaseBuilds=false"
 Pop-Location
 ```
 
