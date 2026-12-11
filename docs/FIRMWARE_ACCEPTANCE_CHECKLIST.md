@@ -22,9 +22,9 @@
 | 🔮 **FUTURE** | Hạng mục tương lai, chưa thuộc phạm vi nghiệm thu hiện tại |
 
 **Điều kiện tiên quyết để chạy runtime (hiện chưa thực hiện):**
-- [ ] Điền `WIFI_SSID` / `WIFI_PASSWORD` thật (băng tần 2.4 GHz) — hiện vẫn là placeholder `TEN_WIFI_CUA_BAN` / `MAT_KHAU_WIFI_CUA_BAN` (`SmartHome_ESP32_WiFi_MQTT.ino:14-15`).
-- [ ] Nạp firmware xuống Vietduino ESP32.
-- [ ] Mở Serial Monitor `115200 baud` và MQTTX kết nối `broker.emqx.io:1883`.
+- [ ] Cấu hình Wi-Fi 2.4 GHz, broker riêng TLS `8883` và tài khoản ESP32 trong `secrets.h` theo [hướng dẫn nạp firmware](../1-firmware-esp32/HANDOFF_CHECKLIST.md).
+- [ ] Nạp bản build đã cấu hình xuống Vietduino ESP32.
+- [ ] Mở Serial Monitor `115200 baud`. Dùng backend hoặc MQTTX với tài khoản kiểm thử có quyền đọc telemetry và gửi lệnh.
 - [ ] Chuẩn bị đủ 6 cảm biến + 5 cơ cấu chấp hành theo `docs/HARDWARE_PINOUT.md`.
 
 ---
@@ -192,20 +192,20 @@
 
 ---
 
-## 5. TLS — Hạng mục tương lai 🔮
+## 5. TLS — Đã triển khai (kiểm chứng tĩnh + compile, runtime chưa chạy)
 
-**Hiện trạng:** Firmware dùng `WiFiClient` + cổng `1883` dạng plaintext (`:18`, `:59`, `:628`). **Chưa có TLS**, chưa dùng `WiFiClientSecure`, chưa cấu hình CA certificate.
+**Hiện trạng:** Firmware dùng `WiFiClientSecure` khi `SMARTHOME_MQTT_USE_TLS=true`, nạp CA qua `setCACert`, và chỉ kết nối TLS khi đã có NTP hợp lệ, CA khác rỗng và đủ user/password. Cấu hình mặc định khi **không có** `secrets.h` vẫn là plaintext `broker.emqx.io:1883` cho kiểm thử cục bộ; triển khai VPS công khai **phải** dùng `secrets.h` với TLS `8883`.
 
-Các mục dưới đây **không thuộc phạm vi nghiệm thu hiện tại** và **chưa triển khai**:
+Đã kiểm chứng trong Stage 6 (chưa nạp mạch):
+- [x] TĨNH: có `#include <WiFiClientSecure.h>`, `secureClient.setCACert`, `secureClient.connect`, cổng mẫu `8883`, `configTime` cùng `time(nullptr)`.
+- [x] COMPILE: `1-firmware-esp32/compile_firmware.ps1 -TlsProbe` PASS (fallback + TLS probe) với `arduino-cli 1.6.0`, `esp32:esp32 3.3.12`.
+- [x] VỆ SINH: `secrets.h` bị Git ignore, `secrets.example.h` chỉ chứa placeholder, không hardcode IPv4/credential.
+- [ ] CHƯA CHẠY: bắt tay TLS thật tới broker VPS, đo thời gian, reconnect khi mất mạng.
+- [ ] CHƯA CHẠY: xác nhận ACL hai tài khoản (ESP32/backend) trên broker thật.
 
-- [ ] 🔮 Chuyển sang `WiFiClientSecure` + cổng `8883`.
-- [ ] 🔮 Nạp CA certificate của broker (hoặc pin fingerprint có kiểm soát).
-- [ ] 🔮 Không hard-code mật khẩu/khóa bí mật trong mã nguồn công khai.
-- [ ] 🔮 Kiểm thử mất kết nối TLS và tự reconnect.
-- [ ] 🔮 Đo thời gian bắt tay TLS, xác nhận không ảnh hưởng vòng lặp điều khiển.
-- [ ] 🔮 Cập nhật `docs/MQTT_API_CONTRACT.md` (khi được phép) để phản ánh cổng/bảo mật mới.
+Quy trình cấp phát CA/tài khoản và checklist COM/phần cứng: `1-firmware-esp32/HANDOFF_CHECKLIST.md`. Kiểm tra tĩnh tái lập: `1-firmware-esp32/verify_firmware_contract.ps1`.
 
-**Trạng thái:** 🔮 FUTURE — chưa triển khai, không tính là PASS nghiệm thu.
+**Trạng thái:** đã triển khai và compile-verified; **runtime TLS vẫn phải thử trên hạ tầng thật**, không tính là PASS nghiệm thu thiết bị.
 
 ---
 
@@ -230,6 +230,6 @@ Các mục dưới đây **không thuộc phạm vi nghiệm thu hiện tại** 
 | Tưới `2.5s` / nghỉ `12s` / khóa `5` đợt | ✅ Có logic tĩnh; ⬜ chưa chạy thực tế |
 | PIR / nút bấm / mưa / servo | ✅ Có logic tĩnh; ⬜ chưa chạy thực tế |
 | Offline-First & reconnect | ✅ Có logic tĩnh; ⬜ chưa chạy thực tế |
-| TLS | 🔮 Chưa triển khai — hạng mục tương lai |
+| TLS | ✅ Có trong mã + compile-verified; ⬜ chưa chạy runtime |
 
 **Kết luận:** Firmware **đạt yêu cầu đối chiếu tĩnh** với hợp đồng MQTT và đặc tả chức năng. **Chưa thể kết luận PASS nghiệm thu runtime** vì chưa nạp firmware, chưa có Wi-Fi thật và chưa gửi/nhận MQTT. Cần thực hiện đầy đủ các mục `⬜ CHƯA CHẠY` ở trên trong buổi kiểm thử phần cứng để chuyển trạng thái sang PASS/FAIL.
