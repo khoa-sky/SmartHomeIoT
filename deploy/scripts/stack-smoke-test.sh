@@ -255,12 +255,26 @@ else
   fail "API reports brokerConnected!=true ($conn_json)"
 fi
 
-SMOKE_PAYLOAD='{"temp":30.5,"hum":65.0,"soil":52,"flame":4095,"fireAlert":false,"pir":false,"pirLocked":false,"rain":false,"servoAngle":15,"servoMode":"AUTO","lightOn":false,"redLedOn":false,"pumpOn":false,"pumpLocked":false,"pumpCount":0}'
+reading_id() {
+  dc exec -T db psql -XAt -v ON_ERROR_STOP=1 -U smarthome -d smarthome -c \
+    'SELECT COALESCE(MAX("Id"),0) FROM "Readings" WHERE "Temp"=30.5 AND "Soil"=52 AND "Flame"=45;'
+}
+previous_id="$(reading_id)"
+SMOKE_PAYLOAD='{"temp":30.5,"hum":65.0,"soil":52,"flame":45,"fireAlert":false,"pir":false,"pirLocked":false,"rain":false,"servoAngle":15,"servoMode":"AUTO","lightOn":false,"redLedOn":false,"pumpOn":false,"pumpLocked":false,"pumpCount":0}'
 dc exec -T \
   -e "DU=$MQTT_DEVICE_USER" -e "DP=$MQTT_DEVICE_PASSWORD" \
   -e "TEL=$MQTT_TELEMETRY_TOPIC" -e "MSG=$SMOKE_PAYLOAD" \
   mosquitto sh -c 'mosquitto_pub -h localhost -p 8883 --cafile /mosquitto/certs/ca.crt -u "$DU" -P "$DP" -t "$TEL" -m "$MSG"'
-sleep 1
+for _ in $(seq 1 10); do
+  current_id="$(reading_id)"
+  [ "$current_id" -gt "$previous_id" ] && break
+  sleep 0.25
+done
+if [ "$current_id" -gt "$previous_id" ]; then
+  pass "PostgreSQL stored a new matching sensor reading (id=$current_id)"
+else
+  fail "PostgreSQL did not store a new matching sensor reading"
+fi
 
 status_json="$(curl -sS -H "Authorization: Bearer $OP_TOKEN" "$BASE_URL/api/device/status")"
 if [ "$(printf '%s' "$status_json" | json_get online)" = "true" ] && \

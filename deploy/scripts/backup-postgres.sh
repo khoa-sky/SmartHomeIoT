@@ -6,6 +6,7 @@
 #   sudo deploy/scripts/backup-postgres.sh
 #   BACKUP_DIR=/tmp/sh-backup RETENTION_DAYS=7 deploy/scripts/backup-postgres.sh
 set -euo pipefail
+umask 077
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEPLOY_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -25,8 +26,8 @@ mkdir -p "$BACKUP_DIR"
 chmod 700 "$BACKUP_DIR"
 
 ts="$(date -u +%Y%m%dT%H%M%SZ)"
-dump_file="$BACKUP_DIR/smarthome-${ts}.dump"
-tmp_file="${dump_file}.tmp"
+tmp_file="$(mktemp "$BACKUP_DIR/smarthome-${ts}-XXXXXXXX.tmp")"
+dump_file="${tmp_file%.tmp}.dump"
 trap 'rm -f "$tmp_file"' EXIT
 
 echo "[backup] dumping PostgreSQL database 'smarthome' -> $dump_file" >&2

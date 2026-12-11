@@ -63,9 +63,13 @@ if ($backendPass.Length -lt 12 -or $devicePass.Length -lt 12) { Die "MQTT passwo
 if ($backendUser -eq $deviceUser) { Die "backend and device must use different accounts." }
 if (($telemetry + $command) -match "YOUR_PRIVATE_ID|REPLACE") { Die "MQTT topics still contain placeholders; set private topics first." }
 if ($telemetry -eq $command) { Die "MQTT_TELEMETRY_TOPIC and MQTT_COMMAND_TOPIC must be distinct." }
+if ($telemetry -match '[+#\s]' -or $command -match '[+#\s]') { Die "MQTT ACLs require literal topics without whitespace or wildcards." }
 
 $certsDir = Join-Path $OutDir "certs"
 New-Item -ItemType Directory -Force -Path $certsDir | Out-Null
+if ((Test-Path (Join-Path $certsDir 'ca.crt') -PathType Leaf) -xor (Test-Path (Join-Path $certsDir 'ca.key') -PathType Leaf)) {
+    Die "Incomplete CA pair; recover the missing CA file before issuing certificates."
+}
 
 # --- 1-2. CA + server certificate, generated inside an Alpine container ----
 Write-Host "[setup] issuing CA/server certificates for $mqttHost (SAN also: $internalHost, localhost, 127.0.0.1)"

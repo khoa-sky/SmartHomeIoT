@@ -65,6 +65,9 @@ case "$MQTT_TELEMETRY_TOPIC$MQTT_COMMAND_TOPIC" in
   *YOUR_PRIVATE_ID*|*REPLACE*) die "MQTT topics still contain placeholder values; set private topics first." ;;
 esac
 [ "$MQTT_TELEMETRY_TOPIC" != "$MQTT_COMMAND_TOPIC" ] || die "MQTT_TELEMETRY_TOPIC and MQTT_COMMAND_TOPIC must be distinct."
+for topic in "$MQTT_TELEMETRY_TOPIC" "$MQTT_COMMAND_TOPIC"; do
+  case "$topic" in *'+'*|*'#'*|*[[:space:]]*) die "MQTT ACLs require literal topics without whitespace or wildcards." ;; esac
+done
 
 # Guard against Docker accidentally creating directories if compose up ran before setup.
 for p in "$OUT_DIR/acl" "$OUT_DIR/passwd" "$CERTS_DIR/ca.crt" "$CERTS_DIR/server.crt" "$CERTS_DIR/server.key"; do
@@ -74,7 +77,11 @@ done
 mkdir -p "$CERTS_DIR"
 
 # --- 1. Private root CA (kept stable so existing devices stay trusted) ----
-if [ ! -f "$CERTS_DIR/ca.crt" ] || [ ! -f "$CERTS_DIR/ca.key" ]; then
+if { [ -f "$CERTS_DIR/ca.crt" ] && [ ! -f "$CERTS_DIR/ca.key" ]; } ||
+   { [ ! -f "$CERTS_DIR/ca.crt" ] && [ -f "$CERTS_DIR/ca.key" ]; }; then
+  die "Incomplete CA pair; recover the missing CA file before issuing certificates."
+fi
+if [ ! -f "$CERTS_DIR/ca.crt" ]; then
   echo "[setup] generating private root CA"
   openssl genrsa -out "$CERTS_DIR/ca.key" 4096
   openssl req -x509 -new -key "$CERTS_DIR/ca.key" -sha256 -days 3650 \

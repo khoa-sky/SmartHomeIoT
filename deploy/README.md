@@ -96,8 +96,8 @@ echo "MQTT_DEVICE_PASSWORD=$(openssl rand -hex 18)"
 Điền vào `deploy/.env`:
 - `DOMAIN=smarthome-4ae.duckdns.org`
 - `MQTT_HOST=smarthome-4ae.duckdns.org` *(dùng chung hostname DuckDNS trên cùng VPS; `MQTT_INTERNAL_HOST=mosquitto` giữ nguyên)*
-- `MQTT_TELEMETRY_TOPIC=smarthome/<private-id>/telemetry`
-- `MQTT_COMMAND_TOPIC=smarthome/<private-id>/command`
+- `MQTT_TELEMETRY_TOPIC=smarthome/khoa2026/telemetry`
+- `MQTT_COMMAND_TOPIC=smarthome/khoa2026/command`
 - Tùy chọn: điền `AUTH_VIEWER_USER` + `AUTH_VIEWER_PASSWORD` (>= 12 ký tự) nếu muốn kiểm thử RBAC `viewer` -> `403`.
 
 ### Bước 4 — Sinh chứng chỉ TLS, password hash và ACL cho Mosquitto
@@ -171,7 +171,7 @@ sudo deploy/scripts/restore-postgres.sh --verify "$DUMP_FILE"
 ```
 
 - `backup-postgres.sh` xuất định dạng custom (`pg_dump -Fc`) vào `/var/backups/smarthome/smarthome-<UTC>.dump` (quyền `600`), tạo file `.sha256`, và tự xóa bản cũ quá `14` ngày (`RETENTION_DAYS=14`).
-- `restore-postgres.sh --verify` kiểm tra SHA-256, nạp vào DB tạm `smarthome_restore_verify`, đối chiếu số dòng 4 bảng (`Readings`, `Logs`, `State`, `__EFMigrationsHistory`) với DB live rồi tự xóa DB tạm.
+- `restore-postgres.sh --verify` yêu cầu checksum SHA-256 khớp, nạp vào một DB tạm riêng cho mỗi lần chạy, đếm số dòng 4 bảng (`Readings`, `Logs`, `State`, `__EFMigrationsHistory`) rồi xóa DB tạm. Chế độ `--apply` cũng chạy bước này trước khi dừng API.
 
 ### Khôi phục thảm họa (ghi đè DB live)
 
@@ -206,4 +206,4 @@ sudo crontab -e
 - **Nghiệm thu E2E-002 (phần cứng & 4G):** sau khi nạp `ca.crt` + tài khoản device vào `secrets.h` của ESP32, cần kiểm thử mạch vật lý, 4G, và xác nhận cơ cấu chấp hành thực tế (API trả `202` chỉ xác nhận đã ghi MQTT QoS 0 tới broker, không xác nhận mạch đã thực thi).
 - **Lưu ý bảo mật đã ghi nhận ngoài `deploy/`:**
   - `Program.cs` hiện chưa cấu hình `KnownIPNetworks` cho Docker bridge trong `ForwardedHeadersOptions`; `compose.yml` đã bật `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` (an toàn vì `api` nằm trên mạng `backend` nội bộ chỉ Caddy truy cập được) để rate-limit `/api/auth/login` hoạt động theo IP thật của client. Khuyến nghị backend bổ sung cấu hình `KnownIPNetworks` tường minh ở đợt sau.
-  - `.dockerignore` gốc chưa loại trừ `deploy/mosquitto/generated`; nên bổ sung để không gửi thư mục chứng chỉ vào Docker build context.
+  - Mỗi Dockerfile có danh sách build context riêng. Khóa CA và mật khẩu broker nằm ngoài context của cả hai image.
