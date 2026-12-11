@@ -410,8 +410,8 @@
 
   root.PROGRESS_DATA = {
     schemaVersion: 1,
-    revision: '2026-12-11.3',
-    updatedAt: "2026-12-11T12:05:00+07:00",
+    revision: '2026-12-11.4',
+    updatedAt: "2026-12-11T13:25:00+07:00",
     today: '2026-12-11',
     note: 'VPS HTTPS chạy Web/API/PostgreSQL/MQTT; ESP32 COM7 đã nạp TLS và gửi dữ liệu thật, đủ 5 loại lệnh có telemetry phản hồi. APK Android tải qua HTTPS và máy ảo đăng nhập SignalR đạt. Chưa nghiệm thu điện thoại thật qua 4G hoặc mọi tình huống cảm biến; Stage 6 chưa vào master.',
     components: [
@@ -722,6 +722,14 @@
         taskIds: ['OPS-002'],
         snapshot: 'Mật khẩu chưa đổi; chủ VPS cần tự nhập qua console. Nghiệm thu 4G và toàn luồng vẫn mở.',
         evidence: [{ label: 'Script đổi mật khẩu', href: '../../deploy/scripts/change-operator-password.sh' }]
+      },
+      {
+        at: '2026-12-11T13:25:00+07:00',
+        title: 'Tinh gọn giao diện Web & Mobile đồng bộ 4 ảnh thật',
+        result: 'Thay 4 hình SVG thô bằng 4 ảnh chụp thật miễn phí từ Unsplash, dọn chữ kỹ thuật (IOxx/ADC/MQTT IP), sửa đè chữ đồng hồ độ ẩm đất và cắt chữ danh sách thiết bị. Web build đạt, Web test 24/24, Mobile test 29/29.',
+        taskIds: ['WEB-001', 'MOB-001'],
+        snapshot: 'Đã đồng bộ lên master và origin/master; chờ rebuild bản Web trên VPS và build lại APK Android nếu muốn cập nhật ảnh mới lên file cài điện thoại.',
+        evidence: [{ label: 'Thẻ điều khiển Web', href: '../../3-frontend-react/src/components/DeviceControlPanels.jsx' }, { label: 'Thẻ điều khiển Mobile', href: '../../4-mobile-react-native/src/components/DeviceControlPanels.js' }]
       }
     ]
   };

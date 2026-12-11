@@ -28,35 +28,35 @@ const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
 const SEARCHABLE_TARGETS = [
   {
     id: 'light',
-    title: 'Chiếu sáng phòng khách (Đèn LED IO32)',
-    category: 'Thiết bị • Đèn & PIR',
+    title: 'Chiếu sáng phòng khách',
+    category: 'Thiết bị • Đèn & Cảm biến người',
     nav: 'devices',
     keywords: 'den phong khach light led io32 chieu sang'
   },
   {
     id: 'pir',
-    title: 'Cảm biến chuyển động PIR (IO27)',
+    title: 'Cảm biến chuyển động phòng khách',
     category: 'An ninh • Tự động bật đèn',
     nav: 'security',
     keywords: 'pir chuyen dong khoa ngu io27 motion'
   },
   {
     id: 'clothesline',
-    title: 'Giàn phơi quần áo thông minh (Servo IO33)',
-    category: 'Thiết bị • Cảm biến mưa IO23',
+    title: 'Giàn phơi quần áo thông minh',
+    category: 'Thiết bị • Tự thu khi mưa',
     nav: 'devices',
     keywords: 'gian phoi servo sg90 mua rain io33 io23'
   },
   {
     id: 'pump',
-    title: 'Máy bơm tưới cây & Độ ẩm đất (IO26 / IO35)',
+    title: 'Máy bơm tưới cây & Độ ẩm đất',
     category: 'Khu vườn • Tưới tự động < 30%',
     nav: 'garden',
     keywords: 'may bom tuoi cay do am dat soil pump io26 io35'
   },
   {
     id: 'fire',
-    title: 'Hệ thống báo cháy & Còi Buzzer (IO34 / IO19 / IO14)',
+    title: 'Hệ thống báo cháy & Còi cảnh báo',
     category: 'An ninh • Cảnh báo khẩn cấp',
     nav: 'security',
     keywords: 'bao chay lua coi buzzer den do alarm fire io34 io19 io14'
@@ -70,7 +70,7 @@ const SEARCHABLE_TARGETS = [
   },
   {
     id: 'settings',
-    title: 'Cấu hình mạng LAN & MQTT Broker',
+    title: 'Cài đặt hệ thống & Kết nối',
     category: 'Hệ thống • Kết nối',
     nav: 'settings',
     keywords: 'cai dat cau hinh mqtt lan ip theme dark light settings'
@@ -80,20 +80,20 @@ const SEARCHABLE_TARGETS = [
 function getMqttBadge(hubStatus, online) {
   if (hubStatus !== 'connected') {
     return {
-      label: 'MQTT Offline',
+      label: 'Mất kết nối',
       dot: 'var(--danger)',
       Icon: ServerOff
     };
   }
   if (online) {
     return {
-      label: 'MQTT Online',
+      label: 'Đã kết nối',
       dot: 'var(--success)',
       Icon: Wifi
     };
   }
   return {
-    label: 'Standby MQTT',
+    label: 'Đang chờ thiết bị',
     dot: 'var(--warning)',
     Icon: WifiOff
   };
@@ -166,14 +166,8 @@ const Header = memo(function DashboardHeader({
                 style={{ color: 'var(--text-primary)' }}
                 className="text-[22px] sm:text-[26px] font-semibold tracking-tight leading-tight truncate"
               >
-                {activeNav === 'overview' ? 'Welcome home!' : currentNav.viLabel}
+                {activeNav === 'overview' ? 'Chào mừng về nhà' : currentNav.viLabel}
               </h1>
-              <span
-                style={{ color: 'var(--text-secondary)' }}
-                className="hidden md:inline text-[12px] font-medium"
-              >
-                Intelligent living, naturally.
-              </span>
             </div>
             <p
               style={{ color: 'var(--text-secondary)' }}
@@ -290,18 +284,8 @@ const Header = memo(function DashboardHeader({
               style={{ color: mqttBadge.dot }}
               aria-hidden="true"
             />
-            <span translate="no" style={{ color: 'var(--text-primary)' }} className="font-semibold">
+            <span style={{ color: 'var(--text-primary)' }} className="font-semibold whitespace-nowrap">
               {mqttBadge.label}
-            </span>
-            <span
-              translate="no"
-              style={{
-                color: 'var(--text-secondary)',
-                borderColor: 'var(--border-color)'
-              }}
-              className="hidden sm:inline tabular-nums border-l pl-2"
-            >
-              {lanIp}
             </span>
           </button>
 

@@ -31,10 +31,10 @@ const LivingRoomCard = memo(function LivingRoomCard({
             style={{ color: 'var(--text-primary)' }}
             className="text-[16px] font-semibold leading-tight"
           >
-            Living Room Sanctuary
+            Không gian phòng khách
           </h2>
           <p style={{ color: 'var(--text-secondary)' }} className="text-[12px]">
-            Không gian phòng khách • Đèn IO32 &amp; Cảm biến PIR IO27
+            Đèn trần &amp; Cảm biến chuyển động
           </p>
         </div>
 
@@ -145,8 +145,8 @@ const LivingRoomCard = memo(function LivingRoomCard({
                   ? 'Đèn trần phòng khách đang sáng'
                   : 'Đèn trần phòng khách đang tắt'}
               </p>
-              <p className="text-[11px] text-[#7D827A] dark:text-[#A7B0A4] truncate">
-                Đồng bộ nút vật lý IO25 • {isPirLocked ? 'Khóa PIR' : 'PIR Auto'}
+              <p className="text-[11px] text-[#4E564C] dark:text-[#C4CDC1] truncate">
+                Đồng bộ công tắc tường • {isPirLocked ? 'Đang khóa cảm biến' : 'Tự động theo người'}
               </p>
             </div>
           </div>

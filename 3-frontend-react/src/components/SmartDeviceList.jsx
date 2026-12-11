@@ -36,28 +36,28 @@ const SmartDeviceList = memo(function SmartDeviceList({
   const devices = [
     {
       id: 'light-io32',
-      name: 'Chiếu sáng phòng khách',
-      status: isLightOn ? 'Đang bật sáng (IO32)' : 'Đang tắt (IO32)',
+      name: 'Đèn phòng khách',
+      status: isLightOn ? 'Đang bật sáng' : 'Đang tắt',
       dot: isLightOn ? 'var(--success)' : 'var(--text-muted)',
       Icon: Lightbulb,
       targetNav: 'devices'
     },
     {
       id: 'servo-io33',
-      name: 'Giàn phơi thông minh',
-      status: `${servoAngle > 90 ? 'Thu vào' : 'Đưa ra'} ${servoAngle}° • ${servoMode}`,
+      name: 'Giàn phơi quần áo',
+      status: `${servoAngle > 90 ? 'Đã thu vào' : 'Đang phơi nắng'} • ${servoMode === 'AUTO' ? 'Tự động' : servoMode}`,
       dot: 'var(--success)',
       Icon: isRaining ? CloudRain : Sun,
       targetNav: 'devices'
     },
     {
       id: 'pump-io26',
-      name: 'Máy bơm tưới tiêu',
+      name: 'Máy bơm tưới cây',
       status: isPumpLocked
         ? 'Đã khóa bảo vệ (5/5)'
         : isPumpOn
-        ? 'Đang bơm tưới (2.5s)'
-        : `Chờ tự động (${telemetry.pumpCount || 0}/5)`,
+        ? 'Đang tưới nước'
+        : `Tự động (${telemetry.pumpCount || 0}/5 đợt)`,
       dot: isPumpLocked
         ? 'var(--danger)'
         : isPumpOn
@@ -68,12 +68,12 @@ const SmartDeviceList = memo(function SmartDeviceList({
     },
     {
       id: 'pir-io27',
-      name: 'Cảm biến chuyển động PIR',
+      name: 'Cảm biến chuyển động',
       status: isPirLocked
-        ? 'Đã khóa (Chế độ ngủ)'
+        ? 'Đang khóa (Chế độ ngủ)'
         : hasMotion
-        ? 'Phát hiện có người (IO27)'
-        : 'Trực canh tự động (Auto)',
+        ? 'Phát hiện có người'
+        : 'Trực canh tự động',
       dot: isPirLocked
         ? 'var(--warning)'
         : hasMotion
@@ -84,24 +84,24 @@ const SmartDeviceList = memo(function SmartDeviceList({
     },
     {
       id: 'alarm-io19',
-      name: 'Hệ thống báo động',
+      name: 'Báo cháy & Còi',
       status: isFire
-        ? 'Báo cháy khẩn cấp!'
+        ? 'Cảnh báo cháy khẩn cấp!'
         : isRedLed
         ? 'Đèn cảnh báo đang nháy'
-        : `An toàn (ADC lửa: ${telemetry.flame ?? '—'})`,
+        : 'An toàn • Đang trực canh',
       dot: isFire || isRedLed ? 'var(--danger)' : 'var(--success)',
       Icon: isFire ? ShieldAlert : ShieldCheck,
       targetNav: 'security'
     },
     {
       id: 'rain-io23',
-      name: 'Cảm biến mưa & Khí hậu',
+      name: 'Thời tiết & Mưa',
       status: isRaining
-        ? 'Phát hiện trời mưa (IO23)'
+        ? 'Phát hiện trời mưa'
         : telemetry.temp !== null && telemetry.temp !== undefined && Number.isFinite(Number(telemetry.temp))
         ? `Khô ráo • ${Number(telemetry.temp).toFixed(1)}°C`
-        : 'Khô ráo • Chờ dữ liệu nhiệt độ',
+        : 'Khô ráo • Đang cập nhật',
       dot: isRaining ? 'var(--warning)' : 'var(--success)',
       Icon: Cloudy,
       targetNav: 'garden'
@@ -111,16 +111,16 @@ const SmartDeviceList = memo(function SmartDeviceList({
   return (
     <article className="aura-card p-5 sm:p-6 flex flex-col justify-between h-full space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div>
           <h2
             style={{ color: 'var(--text-primary)' }}
             className="text-[16px] font-semibold leading-tight"
           >
-            Smart Devices
+            Thiết bị trong nhà
           </h2>
           <p style={{ color: 'var(--text-secondary)' }} className="text-[12px]">
-            6 phân hệ phần cứng Vietduino ESP32
+            6 khu vực đang kết nối
           </p>
         </div>
         <span
@@ -128,9 +128,9 @@ const SmartDeviceList = memo(function SmartDeviceList({
             backgroundColor: 'var(--soft-green)',
             color: 'var(--olive-green)'
           }}
-          className="px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums"
+          className="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0"
         >
-          {telemetry.online ? 'Online' : 'Standby'}
+          {telemetry.online ? 'Trực tuyến' : 'Đang chờ'}
         </span>
       </div>
 
@@ -198,7 +198,7 @@ const SmartDeviceList = memo(function SmartDeviceList({
         }}
         className="w-full py-3 px-4 aura-btn text-[13px] font-semibold flex items-center justify-center gap-2 shadow-sm hover:opacity-95"
       >
-        <span>View all devices</span>
+        <span>Xem tất cả thiết bị</span>
         <ArrowRight className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
       </button>
     </article>

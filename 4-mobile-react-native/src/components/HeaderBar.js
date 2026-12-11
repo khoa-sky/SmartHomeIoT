@@ -12,28 +12,28 @@ import { normalizeServerInput, REQUIRES_HTTPS } from '../services/mobileApi';
 
 export const NAV_META = {
   overview: {
-    viLabel: 'Tổng quan hệ thống',
-    subtitle: 'Intelligent living, naturally.'
+    viLabel: 'Tổng quan ngôi nhà',
+    subtitle: 'Điều khiển & theo dõi thời gian thực'
   },
   devices: {
-    viLabel: 'Thiết bị thông minh',
+    viLabel: 'Thiết bị trong nhà',
     subtitle: 'Chiếu sáng & Giàn phơi tự động'
   },
   garden: {
-    viLabel: 'Tưới tiêu & Độ ẩm đất',
-    subtitle: 'Giám sát LM393 & Bảo vệ máy bơm'
+    viLabel: 'Khu vườn & Tưới cây',
+    subtitle: 'Độ ẩm đất & Bảo vệ máy bơm'
   },
   security: {
     viLabel: 'An ninh & Báo cháy',
-    subtitle: 'Cảm biến lửa IO34, Buzzer & PIR'
+    subtitle: 'Cảnh báo cháy, còi & cảm biến người'
   },
   analytics: {
-    viLabel: 'Phân tích & Nhật ký',
+    viLabel: 'Thống kê & Nhật ký',
     subtitle: 'Biểu đồ lịch sử & Xuất báo cáo CSV'
   },
   settings: {
-    viLabel: 'Cấu hình hệ thống',
-    subtitle: 'Máy chủ, MQTT Broker & Giao diện'
+    viLabel: 'Cài đặt hệ thống',
+    subtitle: 'Máy chủ, kết nối & giao diện'
   }
 };
 

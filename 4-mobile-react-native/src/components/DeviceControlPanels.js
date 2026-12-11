@@ -2,11 +2,17 @@ import React, { memo } from 'react';
 import {
   View,
   Text,
+  Image,
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet
 } from 'react-native';
 import { CARD_SHADOW, TABULAR_NUMS } from '../theme/tokens';
+
+const DEVICE_LIGHTING_PHOTO = require('../assets/device-lighting.jpg');
+const DEVICE_BALCONY_PHOTO = require('../assets/device-balcony.jpg');
+const DEVICE_GARDEN_PHOTO = require('../assets/device-garden.jpg');
+const DEVICE_SECURITY_PHOTO = require('../assets/device-security.jpg');
 
 /**
  * Reusable Apple/Scandinavian SmartToggle Component
@@ -83,7 +89,7 @@ export const LightingControlCard = memo(function LightingControlCard({
             Chiếu sáng phòng khách
           </Text>
           <Text style={[styles.cardSub, { color: theme.textSecondary }]}>
-            {isLightOn ? 'Đang bật sáng • IO32' : 'Đang tắt • IO32'}
+            {isLightOn ? 'Đang bật sáng' : 'Đang tắt'}
           </Text>
         </View>
 
@@ -106,60 +112,61 @@ export const LightingControlCard = memo(function LightingControlCard({
         />
       </View>
 
-      {/* Studio 3D Matte Clay Pendant Lamp Render */}
+      {/* Editorial Scandinavian Living Room Lighting Photo */}
       <View
         accessible
         accessibilityLabel={
           isLightOn
-            ? 'Mô hình 3D đèn treo phòng khách đang tỏa ánh sáng vàng ấm'
-            : 'Mô hình 3D đèn treo phòng khách màu trắng kem'
+            ? 'Phòng khách tối giản với đèn trần đang bật sáng ấm áp'
+            : 'Phòng khách tối giản khi đèn đang tắt'
         }
         style={[
           styles.studioStage,
           {
             backgroundColor: theme.bgElevated,
-            borderColor: theme.borderSubtle
+            borderColor: theme.borderSubtle,
+            padding: 0
           }
         ]}
       >
-        {/* Warm Light Halo when confirmed lightOn === true */}
-        {isLightOn ? <View style={styles.lampWarmHalo} /> : null}
-
-        {/* Ceiling Canopy & Cord */}
-        <View style={styles.lampCanopy} />
-        <View style={styles.lampCord} />
-        <View style={[styles.lampFinial, { backgroundColor: '#394438' }]} />
-
-        {/* 3D Sculpted Matte Dome Shade */}
-        <View style={styles.lampDome}>
-          <View
-            style={[
-              styles.lampInnerRim,
-              { backgroundColor: isLightOn ? '#F5C97B' : '#CFD4CC' }
-            ]}
-          />
-        </View>
-
-        {/* 3D Frosted Glass Bulb Sphere */}
-        <View
-          style={[
-            styles.lampBulbSphere,
-            { backgroundColor: isLightOn ? '#FFF7DC' : '#E5EBE4' }
-          ]}
+        <Image
+          source={DEVICE_LIGHTING_PHOTO}
+          resizeMode="cover"
+          style={StyleSheet.absoluteFillObject}
         />
-
-        {/* Soft Studio Contact Shadow on Floor */}
         <View
           style={[
-            styles.floorShadow,
+            StyleSheet.absoluteFillObject,
             {
-              width: isLightOn ? 92 : 68,
               backgroundColor: isLightOn
-                ? 'rgba(227, 182, 100, 0.34)'
-                : 'rgba(52, 62, 51, 0.12)'
+                ? 'rgba(242, 193, 102, 0.14)'
+                : 'rgba(28, 36, 27, 0.24)'
             }
           ]}
         />
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 10,
+            left: 10,
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: 999,
+            backgroundColor: isLightOn
+              ? 'rgba(250, 252, 249, 0.90)'
+              : 'rgba(28, 36, 27, 0.70)'
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 11,
+              fontWeight: '600',
+              color: isLightOn ? '#2F3E2E' : '#FAFCF9'
+            }}
+          >
+            {isLightOn ? 'Đèn đang sáng' : 'Đèn đang tắt'}
+          </Text>
+        </View>
       </View>
 
       {/* Bottom PIR Sync & Quick Action Row */}
@@ -169,10 +176,10 @@ export const LightingControlCard = memo(function LightingControlCard({
           numberOfLines={1}
         >
           {isPirLocked
-            ? 'PIR: Đã khóa (Chế độ ngủ)'
+            ? 'Cảm biến người: Đang khóa'
             : hasMotion
-            ? 'PIR: Đang có người'
-            : 'PIR: Tự động (IO27)'}
+            ? 'Cảm biến người: Có người'
+            : 'Cảm biến người: Tự động'}
         </Text>
 
         <TouchableOpacity
@@ -299,64 +306,61 @@ export const ClotheslineControlCard = memo(function ClotheslineControlCard({
         </View>
       </View>
 
-      {/* 3D Matte Clothesline Render Container */}
+      {/* Editorial Sunny Balcony Photo Container */}
       <View
         accessible
         accessibilityLabel={
           isRetracted
-            ? 'Mô hình 3D giàn phơi đã thu quần áo vào dưới mái hiên'
-            : 'Mô hình 3D giàn phơi đang đưa quần áo ra ngoài đón nắng'
+            ? 'Ban công sáng với giàn phơi đã thu gọn dưới mái hiên'
+            : 'Ban công đón nắng với giàn phơi đang đưa ra ngoài'
         }
         style={[
           styles.studioStage,
           {
             backgroundColor: theme.bgElevated,
-            borderColor: theme.borderSubtle
+            borderColor: theme.borderSubtle,
+            padding: 0
           }
         ]}
       >
-        {/* Architectural Shelter Canopy & Pillar */}
-        <View style={styles.clotheslineScene}>
-          <View style={styles.shelterPillar} />
-          <View style={[styles.shelterCanopy, { backgroundColor: '#394438' }]} />
-
-          {/* Telescopic Matte Aluminum Rail */}
-          <View
-            style={[
-              styles.telescopicRail,
-              { width: isRetracted ? 56 : 124 }
-            ]}
-          />
-
-          {/* Sliding Garments on Rail */}
-          <View
-            style={[
-              styles.garmentsGroup,
-              { left: isRetracted ? 30 : 82 }
-            ]}
-          >
-            <View style={styles.garmentCream} />
-            <View style={styles.garmentSage} />
-          </View>
-
-          {/* Rain Drops or Warm Studio Sun Sphere */}
-          {isRaining ? (
-            <View style={styles.rainGroup}>
-              <View style={styles.rainDropLine} />
-              <View style={[styles.rainDropLine, { marginTop: 6 }]} />
-              <View style={styles.rainDropLine} />
-            </View>
-          ) : (
-            <View style={styles.sunSphere} />
-          )}
-        </View>
-
+        <Image
+          source={DEVICE_BALCONY_PHOTO}
+          resizeMode="cover"
+          style={StyleSheet.absoluteFillObject}
+        />
         <View
           style={[
-            styles.floorShadow,
-            { width: 112, backgroundColor: 'rgba(52, 62, 51, 0.11)' }
+            StyleSheet.absoluteFillObject,
+            {
+              backgroundColor: isRaining
+                ? 'rgba(28, 36, 27, 0.26)'
+                : 'rgba(28, 36, 27, 0.12)'
+            }
           ]}
         />
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 10,
+            left: 10,
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: 999,
+            backgroundColor: isRaining
+              ? 'rgba(57, 68, 56, 0.86)'
+              : 'rgba(250, 252, 249, 0.90)'
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 11,
+              fontWeight: '600',
+              color: isRaining ? '#FAFCF9' : '#2F3E2E'
+            }}
+          >
+            {isRetracted ? 'Đã thu vào mái hiên' : 'Đang phơi ngoài nắng'}
+          </Text>
+        </View>
       </View>
 
       {/* Segmented Control: Auto / Đưa ra 15° / Thu vào 165° */}
@@ -465,62 +469,63 @@ export const GardenControlCard = memo(function GardenControlCard({
         />
       </View>
 
-      {/* 3D Matte Botanical Planter Container */}
+      {/* Editorial Botanical Garden Photo Container */}
       <View
         accessible
         accessibilityLabel={
           isPumpOn
-            ? 'Mô hình 3D chậu cây đang được vòi nước tưới ẩm'
-            : 'Mô hình 3D chậu cây matte ceramic'
+            ? 'Chậu cây xanh trong nắng sáng đang được tưới nước'
+            : 'Chậu cây xanh tối giản trong ánh nắng tự nhiên'
         }
         style={[
           styles.studioStage,
           {
             backgroundColor: theme.bgElevated,
-            borderColor: theme.borderSubtle
+            borderColor: theme.borderSubtle,
+            padding: 0
           }
         ]}
       >
-        <View style={styles.planterScene}>
-          {/* Overhead Brass/Olive Nozzle */}
-          <View style={styles.nozzlePipe} />
-          <View style={styles.nozzleHead} />
-
-          {/* Water Streams when confirmed pumpOn === true */}
-          {isPumpOn ? (
-            <View style={styles.waterStreamsRow}>
-              <View style={styles.waterStreamLine} />
-              <View style={[styles.waterStreamLine, { height: 28 }]} />
-              <View style={styles.waterStreamLine} />
-            </View>
-          ) : null}
-
-          {/* Botanical Foliage */}
-          <View style={styles.foliageWrap}>
-            <View style={styles.leafLeft} />
-            <View style={styles.leafCenter} />
-            <View style={styles.leafRight} />
-          </View>
-
-          {/* 3D Matte Ceramic Planter Bowl */}
-          <View style={styles.planterBowl}>
-            <View
-              style={[
-                styles.planterRim,
-                {
-                  backgroundColor: isPumpLocked ? '#C85C5C' : '#394438'
-                }
-              ]}
-            />
-          </View>
-        </View>
-
+        <Image
+          source={DEVICE_GARDEN_PHOTO}
+          resizeMode="cover"
+          style={StyleSheet.absoluteFillObject}
+        />
         <View
           style={[
-            styles.floorShadow,
-            { width: 88, backgroundColor: 'rgba(52, 62, 51, 0.12)' }
+            StyleSheet.absoluteFillObject,
+            { backgroundColor: 'rgba(28, 36, 27, 0.14)' }
           ]}
         />
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 10,
+            left: 10,
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: 999,
+            backgroundColor: isPumpLocked
+              ? 'rgba(200, 92, 92, 0.90)'
+              : isPumpOn
+              ? 'rgba(47, 62, 46, 0.88)'
+              : 'rgba(250, 252, 249, 0.90)'
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 11,
+              fontWeight: '600',
+              color: isPumpLocked || isPumpOn ? '#FAFCF9' : '#2F3E2E'
+            }}
+          >
+            {isPumpLocked
+              ? 'Đang khóa bảo vệ'
+              : isPumpOn
+              ? 'Đang tưới nước...'
+              : 'Sẵn sàng tưới'}
+          </Text>
+        </View>
       </View>
 
       {/* Bottom Controls */}
@@ -626,8 +631,11 @@ export const SecurityControlCard = memo(function SecurityControlCard({
               { color: theme.textSecondary }
             ]}
           >
-            Lửa ADC {telemetry.flame ?? '—'} •{' '}
-            {isAlertActive ? 'Còi & Đèn BẬT' : 'Trực canh'}
+            {isFire
+              ? 'Phát hiện nguy cơ cháy!'
+              : isAlertActive
+              ? 'Đang phát còi & đèn báo'
+              : 'An toàn • Đang trực canh'}
           </Text>
         </View>
 
@@ -666,55 +674,65 @@ export const SecurityControlCard = memo(function SecurityControlCard({
         ) : null}
       </View>
 
-      {/* 3D Matte Architectural Home & Security Shield Render */}
+      {/* Editorial Home Entryway & Security Photo */}
       <View
         accessible
         accessibilityLabel={
           isFire
-            ? 'Mô hình 3D khiên an ninh đang phát cảnh báo đỏ khẩn cấp'
-            : 'Mô hình 3D ngôi nhà và khiên bảo vệ an toàn'
+            ? 'Lối vào ngôi nhà đang ở trạng thái cảnh báo cháy khẩn cấp'
+            : 'Lối vào ngôi nhà tối giản đang ở trạng thái an toàn'
         }
         style={[
           styles.studioStage,
           {
             backgroundColor: theme.bgElevated,
-            borderColor: theme.borderSubtle
+            borderColor: theme.borderSubtle,
+            padding: 0
           }
         ]}
       >
-        <View style={styles.securityScene}>
-          {/* 3D Miniature Architectural House Model */}
-          <View style={styles.houseBody}>
-            <View style={styles.houseRoof} />
-            <View style={styles.houseDoor} />
-          </View>
-
-          {/* 3D Overlapping Matte Security Shield Badge */}
-          <View
-            style={[
-              styles.shieldBadge,
-              {
-                backgroundColor: isAlertActive ? '#C85C5C' : '#394438'
-              }
-            ]}
-          >
-            <Text style={styles.shieldCheckMark}>
-              {isAlertActive ? '!' : '✓'}
-            </Text>
-          </View>
-        </View>
-
+        <Image
+          source={DEVICE_SECURITY_PHOTO}
+          resizeMode="cover"
+          style={StyleSheet.absoluteFillObject}
+        />
         <View
           style={[
-            styles.floorShadow,
+            StyleSheet.absoluteFillObject,
             {
-              width: 92,
               backgroundColor: isAlertActive
-                ? 'rgba(200, 92, 92, 0.24)'
-                : 'rgba(52, 62, 51, 0.12)'
+                ? 'rgba(185, 58, 58, 0.34)'
+                : 'rgba(28, 36, 27, 0.14)'
             }
           ]}
         />
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 10,
+            left: 10,
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: 999,
+            backgroundColor: isAlertActive
+              ? 'rgba(200, 92, 92, 0.92)'
+              : 'rgba(250, 252, 249, 0.90)'
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 11,
+              fontWeight: '600',
+              color: isAlertActive ? '#FAFCF9' : '#2F3E2E'
+            }}
+          >
+            {isFire
+              ? 'Cảnh báo cháy!'
+              : isAlertActive
+              ? 'Đang thử báo động'
+              : 'Ngôi nhà an toàn'}
+          </Text>
+        </View>
       </View>
 
       {/* Bottom Alarm Test Controls */}

@@ -9,6 +9,10 @@ import {
   Volume2,
   VolumeX
 } from 'lucide-react';
+import deviceLightingPhoto from '../assets/device-lighting.jpg';
+import deviceBalconyPhoto from '../assets/device-balcony.jpg';
+import deviceGardenPhoto from '../assets/device-garden.jpg';
+import deviceSecurityPhoto from '../assets/device-security.jpg';
 
 /**
  * Reusable Apple/Scandinavian SmartToggle Component
@@ -71,7 +75,7 @@ export const LightingControlCard = memo(function LightingControlCard({
             Chiếu sáng phòng khách
           </h3>
           <p style={{ color: 'var(--text-secondary)' }} className="text-[11px] mt-0.5">
-            {isLightOn ? 'Đang bật sáng • IO32' : 'Đang tắt • IO32'}
+            {isLightOn ? 'Đang bật sáng' : 'Đang tắt'}
           </p>
         </div>
 
@@ -91,119 +95,37 @@ export const LightingControlCard = memo(function LightingControlCard({
         />
       </div>
 
-      {/* Studio 3D Matte Clay Pendant Lamp Render SVG */}
-      <div className="aura-subcard py-3 px-4 flex items-center justify-center relative overflow-hidden h-[138px]">
-        <svg
-          width="160"
-          height="124"
-          viewBox="0 0 160 124"
-          role="img"
-          aria-label={
+      {/* Editorial Scandinavian Living Room Lighting Photo */}
+      <div className="relative overflow-hidden rounded-[16px] h-[138px] bg-[#ECEEE8]">
+        <img
+          src={deviceLightingPhoto}
+          alt={
             isLightOn
-              ? 'Mô hình 3D đèn treo phòng khách đang tỏa ánh sáng vàng ấm'
-              : 'Mô hình 3D đèn treo phòng khách màu trắng kem'
+              ? 'Phòng khách tối giản với đèn trần đang bật sáng ấm áp'
+              : 'Phòng khách tối giản khi đèn đang tắt'
           }
+          loading="lazy"
+          className={`w-full h-full object-cover transition-all duration-500 ${
+            isLightOn ? 'brightness-105 saturate-105' : 'brightness-90 saturate-75'
+          }`}
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: isLightOn
+              ? 'linear-gradient(180deg, rgba(242,193,102,0.16) 0%, rgba(28,36,27,0.34) 100%)'
+              : 'linear-gradient(180deg, rgba(28,36,27,0.08) 0%, rgba(28,36,27,0.38) 100%)'
+          }}
+        />
+        <span
+          className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"
+          style={{
+            backgroundColor: isLightOn ? 'rgba(250, 252, 249, 0.88)' : 'rgba(28, 36, 27, 0.62)',
+            color: isLightOn ? '#2F3E2E' : '#FAFCF9'
+          }}
         >
-          <defs>
-            {/* 3D Matte Clay Dome Gradient */}
-            <linearGradient id="clayLampShade" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="55%" stopColor="#F1EFE8" />
-              <stop offset="100%" stopColor="#D7D9D2" />
-            </linearGradient>
-            <linearGradient id="clayLampInner" x1="0" y1="0" x2="0" y2="1">
-              <stop
-                offset="0%"
-                stopColor={isLightOn ? '#F5C97B' : '#CFD4CC'}
-              />
-              <stop
-                offset="100%"
-                stopColor={isLightOn ? '#FFF3D1' : '#E3E7E0'}
-              />
-            </linearGradient>
-            <radialGradient id="warm3DBulbHalo" cx="50%" cy="55%" r="52%">
-              <stop offset="0%" stopColor="#F2C166" stopOpacity="0.68" />
-              <stop offset="55%" stopColor="#F2C166" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#F2C166" stopOpacity="0.0" />
-            </radialGradient>
-          </defs>
-
-          {/* Soft Studio Contact Shadow on Floor */}
-          <ellipse
-            cx="80"
-            cy="112"
-            rx={isLightOn ? '46' : '34'}
-            ry="6"
-            fill={isLightOn ? '#E3B664' : '#343E33'}
-            fillOpacity={isLightOn ? '0.28' : '0.10'}
-          />
-
-          {/* Warm Light Cone & Halo (Only when confirmed lightOn === true) */}
-          {isLightOn ? (
-            <>
-              <polygon
-                points="44,62 116,62 138,112 22,112"
-                fill="url(#warm3DBulbHalo)"
-              />
-              <circle
-                cx="80"
-                cy="70"
-                r="38"
-                fill="url(#warm3DBulbHalo)"
-              />
-            </>
-          ) : null}
-
-          {/* 3D Matte Ceiling Canopy & Cord */}
-          <ellipse cx="80" cy="10" rx="14" ry="4" fill="#D5DAD2" />
-          <line
-            x1="80"
-            y1="14"
-            x2="80"
-            y2="32"
-            stroke="#929B90"
-            strokeWidth="2"
-          />
-
-          {/* Top Brass/Olive Finial Cap */}
-          <rect
-            x="74"
-            y="28"
-            width="12"
-            height="8"
-            rx="4"
-            fill="#394438"
-          />
-
-          {/* 3D Sculpted Matte Dome Shade */}
-          <path
-            d="M36 60 C36 33, 124 33, 124 60 Z"
-            fill="url(#clayLampShade)"
-          />
-          {/* Underside 3D Rim of Lamp */}
-          <ellipse
-            cx="80"
-            cy="60"
-            rx="44"
-            ry="8"
-            fill="url(#clayLampInner)"
-          />
-
-          {/* 3D Frosted Glass Bulb Sphere */}
-          <circle
-            cx="80"
-            cy="64"
-            r="10"
-            fill={isLightOn ? '#FFF7DC' : '#E5EBE4'}
-          />
-          <circle
-            cx="77"
-            cy="61"
-            r="3"
-            fill="#FFFFFF"
-            fillOpacity="0.85"
-          />
-        </svg>
+          {isLightOn ? 'Đèn đang sáng' : 'Đèn đang tắt'}
+        </span>
       </div>
 
       {/* Bottom PIR Sync & Quick Action Row */}
@@ -211,10 +133,10 @@ export const LightingControlCard = memo(function LightingControlCard({
         <div className="flex items-center justify-between text-[11px]">
           <span style={{ color: 'var(--text-secondary)' }}>
             {isPirLocked
-              ? 'PIR: Đã khóa (Chế độ ngủ)'
+              ? 'Cảm biến người: Đang khóa'
               : hasMotion
-              ? 'PIR: Đang có người'
-              : 'PIR: Tự động (IO27)'}
+              ? 'Cảm biến người: Có người'
+              : 'Cảm biến người: Tự động'}
           </span>
           <button
             type="button"
@@ -262,99 +184,38 @@ export const ClotheslineAnimation = memo(function ClotheslineAnimation({
   isRaining
 }) {
   return (
-    <svg
-      width="172"
-      height="124"
-      viewBox="0 0 172 124"
-      role="img"
-      aria-label={
-        isRetracted
-          ? 'Mô hình 3D giàn phơi đã thu quần áo vào dưới mái hiên'
-          : 'Mô hình 3D giàn phơi đang đưa quần áo ra ngoài đón nắng'
-      }
-    >
-      <defs>
-        <linearGradient id="clayWall3D" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#DCE2DA" />
-        </linearGradient>
-        <linearGradient id="clayGarmentCream" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FAFCF9" />
-          <stop offset="100%" stopColor="#DFDDD4" />
-        </linearGradient>
-        <linearGradient id="clayGarmentSage" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#C5CEC2" />
-          <stop offset="100%" stopColor="#929B90" />
-        </linearGradient>
-      </defs>
-
-      {/* Studio Floor Shadow */}
-      <ellipse
-        cx="86"
-        cy="112"
-        rx="58"
-        ry="6"
-        fill="#343E33"
-        fillOpacity="0.10"
+    <div className="relative w-full h-full overflow-hidden rounded-[16px] bg-[#ECEEE8]">
+      <img
+        src={deviceBalconyPhoto}
+        alt={
+          isRetracted
+            ? 'Ban công sáng với giàn phơi đã thu gọn dưới mái hiên'
+            : 'Ban công đón nắng với giàn phơi đang đưa ra ngoài'
+        }
+        loading="lazy"
+        className={`w-full h-full object-cover transition-all duration-500 ${
+          isRaining ? 'brightness-90 saturate-75' : 'brightness-100'
+        }`}
       />
-
-      {/* 3D Isometric Architectural Shelter Pillar & Canopy */}
-      <rect
-        x="18"
-        y="22"
-        width="18"
-        height="86"
-        rx="6"
-        fill="url(#clayWall3D)"
-      />
-      <path
-        d="M14 18 H84 L74 32 H14 Z"
-        fill="#394438"
-      />
-
-      {/* 3D Telescopic Matte Aluminum Rail */}
-      <rect
-        x="32"
-        y="42"
-        width={isRetracted ? '42' : '112'}
-        height="5"
-        rx="2.5"
-        fill="#929B90"
-        style={{ transition: 'width 360ms cubic-bezier(0.22, 1, 0.36, 1)' }}
-      />
-
-      {/* 3D Neutral-Toned Garments Sliding on Rail */}
-      <g
+      <div
+        className="absolute inset-0 pointer-events-none"
         style={{
-          transform: isRetracted ? 'translateX(0px)' : 'translateX(54px)',
-          transition: 'transform 360ms cubic-bezier(0.22, 1, 0.36, 1)'
+          background:
+            'linear-gradient(180deg, rgba(28,36,27,0.06) 0%, rgba(28,36,27,0.38) 100%)'
+        }}
+      />
+      <span
+        className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"
+        style={{
+          backgroundColor: isRaining
+            ? 'rgba(57, 68, 56, 0.84)'
+            : 'rgba(250, 252, 249, 0.88)',
+          color: isRaining ? '#FAFCF9' : '#2F3E2E'
         }}
       >
-        {/* Garment 1: Cream Linen Shirt */}
-        <circle cx="48" cy="44" r="3" fill="#394438" />
-        <path
-          d="M38 52 C38 49, 58 49, 58 52 L61 84 C61 87, 35 87, 35 84 Z"
-          fill="url(#clayGarmentCream)"
-        />
-        {/* Garment 2: Soft Sage Knit */}
-        <circle cx="66" cy="44" r="3" fill="#394438" />
-        <path
-          d="M57 52 C57 49, 75 49, 75 52 L77 80 C77 83, 55 83, 55 80 Z"
-          fill="url(#clayGarmentSage)"
-        />
-      </g>
-
-      {/* Rain Animation or Warm Studio Sun Sphere */}
-      {isRaining ? (
-        <g stroke="#72A765" strokeWidth="1.8" strokeLinecap="round">
-          <line x1="112" y1="20" x2="107" y2="32" className="aura-rain-drop" />
-          <line x1="130" y1="26" x2="125" y2="38" className="aura-rain-drop" />
-          <line x1="146" y1="18" x2="141" y2="30" className="aura-rain-drop" />
-        </g>
-      ) : (
-        <circle cx="138" cy="26" r="10" fill="#E6B86A" fillOpacity="0.55" />
-      )}
-    </svg>
+        {isRetracted ? 'Đã thu vào mái hiên' : 'Đang phơi ngoài nắng'}
+      </span>
+    </div>
   );
 });
 
@@ -412,8 +273,8 @@ export const ClotheslineControlCard = memo(function ClotheslineControlCard({
         </span>
       </div>
 
-      {/* 3D Matte Clothesline Render Container */}
-      <div className="aura-subcard py-3 px-4 flex items-center justify-center relative overflow-hidden h-[138px]">
+      {/* Editorial Sunny Balcony Photo Container */}
+      <div className="relative overflow-hidden h-[138px]">
         <ClotheslineAnimation isRetracted={isRetracted} isRaining={isRaining} />
       </div>
 
@@ -455,94 +316,44 @@ export const IrrigationAnimation = memo(function IrrigationAnimation({
   isPumpLocked
 }) {
   return (
-    <svg
-      width="160"
-      height="124"
-      viewBox="0 0 160 124"
-      role="img"
-      aria-label={
-        isPumpOn
-          ? 'Mô hình 3D chậu cây đang được vòi nước tưới ẩm'
-          : 'Mô hình 3D chậu cây matte ceramic'
-      }
-    >
-      <defs>
-        <linearGradient id="clayPlanterPot" x1="0.1" y1="0" x2="0.9" y2="1">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="60%" stopColor="#EAE8E0" />
-          <stop offset="100%" stopColor="#CFCBC0" />
-        </linearGradient>
-        <linearGradient id="clayLeafOlive" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#72A765" />
-          <stop offset="100%" stopColor="#394438" />
-        </linearGradient>
-      </defs>
-
-      {/* Studio Floor Contact Shadow */}
-      <ellipse
-        cx="84"
-        cy="112"
-        rx="44"
-        ry="6"
-        fill="#343E33"
-        fillOpacity="0.12"
+    <div className="relative w-full h-full overflow-hidden rounded-[16px] bg-[#ECEEE8]">
+      <img
+        src={deviceGardenPhoto}
+        alt={
+          isPumpOn
+            ? 'Chậu cây xanh trong nắng sáng đang được tưới nước'
+            : 'Chậu cây xanh tối giản trong ánh nắng tự nhiên'
+        }
+        loading="lazy"
+        className={`w-full h-full object-cover transition-all duration-500 ${
+          isPumpOn ? 'scale-[1.03] saturate-110' : 'scale-100'
+        }`}
       />
-
-      {/* 3D Matte Brass/Olive Overhead Irrigation Nozzle */}
-      <path
-        d="M22 20 H58 C64 20, 66 24, 66 30"
-        fill="none"
-        stroke="#394438"
-        strokeWidth="4"
-        strokeLinecap="round"
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(28,36,27,0.06) 0%, rgba(28,36,27,0.38) 100%)'
+        }}
       />
-      <rect x="61" y="29" width="10" height="5" rx="2" fill="#929B90" />
-
-      {/* Animated Water Streams (Only when confirmed pumpOn === true) */}
-      {isPumpOn ? (
-        <g
-          stroke="#72A765"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          className="aura-water-stream"
-        >
-          <line x1="66" y1="36" x2="76" y2="72" />
-          <line x1="63" y1="36" x2="66" y2="72" />
-          <line x1="69" y1="36" x2="88" y2="72" />
-        </g>
-      ) : null}
-
-      {/* 3D Sculpted Botanical Foliage */}
-      <path
-        d="M84 74 V42"
-        stroke="#394438"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M84 60 C84 46, 62 42, 58 51 C58 61, 72 64, 84 60 Z"
-        fill="url(#clayLeafOlive)"
-      />
-      <path
-        d="M84 52 C84 38, 108 34, 112 43 C112 53, 96 56, 84 52 Z"
-        fill="url(#clayLeafOlive)"
-      />
-      <circle cx="84" cy="38" r="9" fill="#72A765" />
-
-      {/* 3D Matte Ceramic Planter Bowl */}
-      <path
-        d="M54 72 H114 L106 106 C105 109, 101 111, 97 111 H71 C67 111, 63 109, 62 106 Z"
-        fill="url(#clayPlanterPot)"
-      />
-      <ellipse
-        cx="84"
-        cy="72"
-        rx="30"
-        ry="5"
-        fill={isPumpLocked ? '#C85C5C' : '#394438'}
-        fillOpacity="0.75"
-      />
-    </svg>
+      <span
+        className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"
+        style={{
+          backgroundColor: isPumpLocked
+            ? 'rgba(200, 92, 92, 0.88)'
+            : isPumpOn
+            ? 'rgba(47, 62, 46, 0.88)'
+            : 'rgba(250, 252, 249, 0.88)',
+          color: isPumpLocked || isPumpOn ? '#FAFCF9' : '#2F3E2E'
+        }}
+      >
+        {isPumpLocked
+          ? 'Đang khóa bảo vệ'
+          : isPumpOn
+          ? 'Đang tưới nước...'
+          : 'Sẵn sàng tưới'}
+      </span>
+    </div>
   );
 });
 
@@ -591,8 +402,8 @@ export const GardenControlCard = memo(function GardenControlCard({
         />
       </div>
 
-      {/* 3D Matte Botanical Planter Container */}
-      <div className="aura-subcard py-3 px-4 flex items-center justify-center relative overflow-hidden h-[138px]">
+      {/* Editorial Botanical Garden Photo Container */}
+      <div className="relative overflow-hidden h-[138px]">
         <IrrigationAnimation isPumpOn={isPumpOn} isPumpLocked={isPumpLocked} />
       </div>
 
@@ -676,7 +487,11 @@ export const SecurityControlCard = memo(function SecurityControlCard({
             Hệ thống an ninh
           </h3>
           <p style={{ color: 'var(--text-secondary)' }} className="text-[11px] mt-0.5">
-            Lửa ADC {telemetry.flame ?? '—'} • {isAlertActive ? 'Còi & Đèn BẬT' : 'Trực canh'}
+            {isFire
+              ? 'Phát hiện nguy cơ cháy!'
+              : isAlertActive
+              ? 'Đang phát còi & đèn báo'
+              : 'An toàn • Đang trực canh'}
           </p>
         </div>
 
@@ -702,82 +517,41 @@ export const SecurityControlCard = memo(function SecurityControlCard({
         </button>
       </div>
 
-      {/* 3D Matte Architectural Home & Security Shield Render */}
-      <div className="aura-subcard py-3 px-4 flex items-center justify-center relative overflow-hidden h-[138px]">
-        <svg
-          width="160"
-          height="124"
-          viewBox="0 0 160 124"
-          role="img"
-          aria-label={
+      {/* Editorial Home Entryway & Security Photo */}
+      <div className="relative overflow-hidden rounded-[16px] h-[138px] bg-[#ECEEE8]">
+        <img
+          src={deviceSecurityPhoto}
+          alt={
             isFire
-              ? 'Mô hình 3D khiên an ninh đang phát cảnh báo đỏ khẩn cấp'
-              : 'Mô hình 3D ngôi nhà và khiên bảo vệ an toàn'
+              ? 'Lối vào ngôi nhà đang ở trạng thái cảnh báo cháy khẩn cấp'
+              : 'Lối vào ngôi nhà tối giản đang ở trạng thái an toàn'
           }
+          loading="lazy"
+          className="w-full h-full object-cover"
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: isAlertActive
+              ? 'linear-gradient(180deg, rgba(200,92,92,0.22) 0%, rgba(160,45,45,0.52) 100%)'
+              : 'linear-gradient(180deg, rgba(28,36,27,0.06) 0%, rgba(28,36,27,0.38) 100%)'
+          }}
+        />
+        <span
+          className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"
+          style={{
+            backgroundColor: isAlertActive
+              ? 'rgba(200, 92, 92, 0.90)'
+              : 'rgba(250, 252, 249, 0.88)',
+            color: isAlertActive ? '#FAFCF9' : '#2F3E2E'
+          }}
         >
-          <defs>
-            <linearGradient id="clayHomeBlock" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="100%" stopColor="#DCDFD8" />
-            </linearGradient>
-            <linearGradient id="clayShield3D" x1="0" y1="0" x2="1" y2="1">
-              <stop
-                offset="0%"
-                stopColor={isAlertActive ? '#D96B6B' : '#72A765'}
-              />
-              <stop
-                offset="100%"
-                stopColor={isAlertActive ? '#B54848' : '#394438'}
-              />
-            </linearGradient>
-          </defs>
-
-          {/* Studio Floor Shadow */}
-          <ellipse
-            cx="80"
-            cy="112"
-            rx="46"
-            ry="6"
-            fill={isAlertActive ? '#C85C5C' : '#343E33'}
-            fillOpacity={isAlertActive ? '0.24' : '0.12'}
-          />
-
-          {/* 3D Miniature Architectural House Model */}
-          <path
-            d="M36 52 L72 26 L108 52 V98 H36 Z"
-            fill="url(#clayHomeBlock)"
-          />
-          <path
-            d="M32 54 L72 24 L112 54"
-            fill="none"
-            stroke="#394438"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <rect
-            x="58"
-            y="66"
-            width="28"
-            height="32"
-            rx="6"
-            fill="#E5EBE4"
-          />
-
-          {/* 3D Overlapping Matte Security Shield Badge */}
-          <path
-            d="M104 46 L128 54 V74 C128 90, 116 100, 104 105 C92 100, 80 90, 80 74 V54 Z"
-            fill="url(#clayShield3D)"
-          />
-          <path
-            d="M96 75 L102 81 L113 69"
-            fill="none"
-            stroke="#FAFCF9"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+          {isFire
+            ? 'Cảnh báo cháy!'
+            : isAlertActive
+            ? 'Đang thử báo động'
+            : 'Ngôi nhà an toàn'}
+        </span>
       </div>
 
       {/* Bottom Alarm Test Controls */}

@@ -73,7 +73,7 @@ const CircularGauge = memo(function CircularGauge({
             Độ ẩm đất &amp; Tưới tiêu
           </h2>
           <p style={{ color: 'var(--text-secondary)' }} className="text-[12px]">
-            Cảm biến LM393 (IO35) • Bơm (IO26)
+            Tưới tự động theo độ ẩm đất
           </p>
         </div>
 
@@ -153,10 +153,10 @@ const CircularGauge = memo(function CircularGauge({
             }}
           />
 
-          {/* Scale Labels at 0%, 30% (Auto), and 100% */}
+          {/* Scale Labels at 0%, 50%, and 100% */}
           <text
-            x={cx - 64}
-            y={cy + 78}
+            x={cx - 72}
+            y={cy + 88}
             textAnchor="middle"
             fontSize="10"
             fontWeight="600"
@@ -175,8 +175,8 @@ const CircularGauge = memo(function CircularGauge({
             50%
           </text>
           <text
-            x={cx + 64}
-            y={cy + 78}
+            x={cx + 72}
+            y={cy + 88}
             textAnchor="middle"
             fontSize="10"
             fontWeight="600"
@@ -187,7 +187,7 @@ const CircularGauge = memo(function CircularGauge({
         </svg>
 
         {/* Centered Readout Inside Gauge */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center pt-2 pointer-events-none">
+        <div className="absolute inset-0 flex flex-col items-center justify-center pb-3 pointer-events-none">
           <div
             style={{
               backgroundColor: 'var(--soft-green)',
@@ -200,7 +200,7 @@ const CircularGauge = memo(function CircularGauge({
           <div className="flex items-baseline gap-0.5">
             <span
               style={{ color: 'var(--text-primary)' }}
-              className="text-[38px] font-bold tracking-tight tabular-nums leading-none"
+              className="text-[36px] font-bold tracking-tight tabular-nums leading-none"
             >
               {hasSoil ? <AnimatedNumber value={soilVal} decimals={0} /> : '—'}
             </span>
@@ -217,13 +217,14 @@ const CircularGauge = memo(function CircularGauge({
           >
             {soilState.label}
           </span>
-          <span
-            style={{ color: 'var(--text-secondary)' }}
-            className="text-[10px] mt-0.5"
-          >
-            Tự tưới &lt; 30% • Đủ ẩm ≥ 40%
-          </span>
         </div>
+
+        <p
+          style={{ color: 'var(--text-secondary)' }}
+          className="text-[11px] mt-1 text-center"
+        >
+          Tự tưới &lt; 30% • Đủ ẩm ≥ 40%
+        </p>
       </div>
 
       {/* Pump Cycle Protection Bar (0/5) */}
