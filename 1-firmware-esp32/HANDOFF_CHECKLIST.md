@@ -25,7 +25,7 @@ Dùng sketch `SmartHome_ESP32_WiFi_MQTT` với Vietduino ESP32. Xem [sơ đồ c
 ## Biên dịch và nạp bản đã cấu hình
 
 1. Kiểm tra nối đất chung, nguồn riêng phù hợp cho servo/bơm và chân COM/NO của relay theo sơ đồ. Ngắt nguồn khi đổi dây. Xác nhận COM của đúng ESP32 trong Device Manager, rồi đóng Serial Monitor đang giữ cổng.
-2. Ví dụ bên dưới dùng Vietduino ESP32 N16 với flash 16 MB. Điền COM đã xác nhận trước khi chạy `upload`. Dùng Arduino CLI, core `esp32:esp32` và thư viện `DHT20`, `LiquidCrystal I2C`.
+2. Biên dịch và lưu SHA256 của binary. Ví dụ dùng Vietduino ESP32 N16 với flash 16 MB, Arduino CLI, core `esp32:esp32` và thư viện `DHT20`, `LiquidCrystal I2C`.
 
    ```powershell
    $sketch = '.\1-firmware-esp32\SmartHome_ESP32_WiFi_MQTT'
@@ -35,10 +35,20 @@ Dùng sketch `SmartHome_ESP32_WiFi_MQTT` với Vietduino ESP32. Xem [sơ đồ c
    arduino-cli compile --fqbn $fqbn --build-path $build $sketch
    if ($LASTEXITCODE -ne 0) { throw 'Configured firmware compilation failed' }
    Get-FileHash -Algorithm SHA256 (Join-Path $build 'SmartHome_ESP32_WiFi_MQTT.ino.bin')
+   ```
 
+3. Nếu mạch chỉ có nút RESET và cần vào chế độ nạp thủ công, kiểm tra đúng chân `IO0` (`GPIO0`) và `GND` theo nhãn hoặc sơ đồ của đúng phiên bản mạch. Nếu chữ in chưa rõ, xác minh bằng ảnh cận cảnh trước khi nối. Ngắt nguồn mạch, cắm jumper `GPIO0` → `GND`, cấp nguồn lại và nhấn rồi thả RESET trong khi vẫn giữ jumper. [Hướng dẫn chế độ nạp ESP32 của Espressif](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html#manual-bootloader)
+4. Điền COM đã xác nhận, rồi nạp và kiểm tra bản binary vừa biên dịch.
+
+   ```powershell
    $devicePort = 'COMx' # Replace with the verified device port.
    arduino-cli upload --fqbn $fqbn --port $devicePort --input-dir $build --verify $sketch
    if ($LASTEXITCODE -ne 0) { throw 'Firmware upload or verification failed' }
+   ```
+
+5. Sau khi chương trình nạp báo thành công, ngắt nguồn mạch để tháo jumper nếu đã dùng. Cấp nguồn lại để chạy firmware, xác nhận COM, rồi mở Serial Monitor.
+
+   ```powershell
    arduino-cli monitor --port $devicePort --config baudrate=115200
    ```
 
