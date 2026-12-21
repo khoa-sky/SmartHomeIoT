@@ -34,10 +34,6 @@ export function LoginStudioFrame({ children }) {
                 Chiếu sáng, sân vườn &amp; an ninh gia đình
               </span>
             </div>
-            <span className="login-status-pill">
-              <span className="login-status-dot" />
-              Kết nối bảo mật
-            </span>
           </div>
         </div>
 
@@ -78,7 +74,7 @@ export default function LoginScreen({
           {status === 'error' ? (
             <>
               <p className="login-subtitle">
-                Kiểm tra lại kết nối mạng Wi-Fi hoặc 4G rồi thử kết nối lại.
+                Kiểm tra mạng rồi thử lại.
               </p>
               <div className="login-alert" role="alert">
                 <WifiOff size={17} aria-hidden="true" />
@@ -91,17 +87,13 @@ export default function LoginScreen({
             </>
           ) : (
             <p className="login-subtitle">
-              Đang kiểm tra trạng thái bảo mật của ngôi nhà…
+              Vui lòng chờ trong giây lát.
             </p>
           )}
         </div>
       ) : (
         <form onSubmit={onSubmit} aria-busy={busy}>
           <h1 id="login-title">Chào mừng về nhà</h1>
-          <p className="login-subtitle">
-            Đăng nhập để theo dõi không gian sống và điều khiển thiết bị trong nhà.
-          </p>
-
           <div className="login-fields">
             <div className="login-field-group">
               <label htmlFor="login-user">Tên đăng nhập</label>
@@ -113,7 +105,7 @@ export default function LoginScreen({
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
-                  placeholder="Nhập tên tài khoản…"
+                  placeholder="Nhập tài khoản"
                   required
                   readOnly={busy}
                 />
@@ -129,7 +121,7 @@ export default function LoginScreen({
                   name="password"
                   type={visible ? 'text' : 'password'}
                   autoComplete="current-password"
-                  placeholder="Nhập mật khẩu của bạn…"
+                  placeholder="Nhập mật khẩu"
                   required
                   readOnly={busy}
                 />
@@ -152,12 +144,12 @@ export default function LoginScreen({
                   name="remember"
                   type="checkbox"
                   value="true"
-                  defaultChecked
+                  disabled={busy}
                 />
                 <span className="login-check-box" aria-hidden="true">
                   <Check size={13} strokeWidth={3} />
                 </span>
-                <span>Ghi nhớ đăng nhập</span>
+                <span>Ghi nhớ</span>
               </label>
               <button
                 type="button"
@@ -178,14 +170,14 @@ export default function LoginScreen({
           )}
 
           <button className="login-submit" type="submit" disabled={busy}>
-            {busy ? 'Đang đăng nhập…' : 'Đăng nhập vào nhà'}
+            {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
           </button>
 
           {onForgot && (
             <div className="login-trust-note">
               <ShieldCheck size={16} aria-hidden="true" />
               <span>
-                Thiết bị mới của Chủ nhà sẽ hiển thị mã 6 số để Quản trị viên xác nhận.
+                Thiết bị mới của Chủ nhà cần Admin duyệt.
               </span>
             </div>
           )}

@@ -61,6 +61,7 @@ export default function AccountLogin({ onSession, emailRecoveryEnabled = true })
       move('mfa');
     } else if (result.status === 'pending') {
       pending.current = { ...result, remember: input.remember };
+      setNowMs(Date.now());
       move('pending');
     } else if (result.status === 'change_required') {
       pending.current = { ticket: result.ticket, username: input.username };
@@ -164,7 +165,7 @@ export default function AccountLogin({ onSession, emailRecoveryEnabled = true })
       {stage === 'help' ? (
         <>
           <p className="login-subtitle">
-            Hệ thống đang dùng chế độ bảo mật nội bộ gia đình (khôi phục qua email đang tắt).
+            Khôi phục qua email đang tắt.
           </p>
 
           <div className="login-role-cards">
@@ -200,7 +201,7 @@ export default function AccountLogin({ onSession, emailRecoveryEnabled = true })
       ) : stage === 'pending' ? (
         <>
           <p className="login-subtitle">
-            Đọc mã đối chiếu 6 số bên dưới cho Admin để xác nhận đúng thiết bị của bạn.
+            Đọc mã này cho Admin để duyệt thiết bị.
           </p>
 
           <div className="login-code-card">
@@ -212,7 +213,7 @@ export default function AccountLogin({ onSession, emailRecoveryEnabled = true })
               {formatCodeSpaced(entry.code)}
             </strong>
             <span className="login-code-timer tabular-nums">
-              Tự động kiểm tra mỗi 4 giây · Còn {countdown}
+              Tự kiểm tra mỗi 4 giây · Còn {countdown}
             </span>
           </div>
 
@@ -271,6 +272,7 @@ export default function AccountLogin({ onSession, emailRecoveryEnabled = true })
                     id="recovery-username"
                     required
                     name="username"
+                    autoCapitalize="none"
                     autoComplete="username"
                     spellCheck={false}
                     placeholder="Nhập tên tài khoản…"
@@ -290,6 +292,8 @@ export default function AccountLogin({ onSession, emailRecoveryEnabled = true })
                     id="security-code"
                     required
                     name="code"
+                    inputMode={stage === 'verify' ? 'numeric' : 'text'}
+                    autoCapitalize="none"
                     autoComplete="one-time-code"
                     spellCheck={false}
                     placeholder={
@@ -310,6 +314,7 @@ export default function AccountLogin({ onSession, emailRecoveryEnabled = true })
                       id={`pwd-${k}`}
                       required
                       minLength={12}
+                      maxLength={256}
                       name={k}
                       type="password"
                       autoComplete="new-password"
