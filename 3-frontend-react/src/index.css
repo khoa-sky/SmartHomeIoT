@@ -3,54 +3,54 @@
 @tailwind utilities;
 
 /* ============================================================================
-   AURA SMART HOME — SIGNATURE EDITION
+   SORA HOME — WARM BEIGE
    Tagline: "Intelligent living, naturally."
    Scandinavian Soft UI & Asymmetric Bento Grid Design Tokens
    ============================================================================ */
 :root {
   color-scheme: light;
-  /* Reference Palette — Signature Light */
-  --bg-main: #F3F5F1;
-  --bg-sidebar: #FAFCF9;
-  --bg-card: #FAFCF9;
-  --bg-elevated: #E5EBE4;
-  --bg-subtle: #EDF1EC;
-  --soft-green: #E5EBE4;
-  --sage-green: #A4ADA2;
-  --sage-surface: #C5CEC2;
-  --olive-green: #394438;
-  --dark-olive: #303B2F;
+  /* Reference Palette — Warm Beige */
+  --bg-main: #F8F7F4;
+  --bg-sidebar: #FAF8F4;
+  --bg-card: #F2ECE3;
+  --bg-elevated: #EADFCA;
+  --bg-subtle: #F6F2EB;
+  --soft-green: #EADFCA;
+  --sage-green: #9D8F72;
+  --sage-surface: #B2AB9C;
+  --olive-green: #5C5449;
+  --dark-olive: #15120F;
 
   /* Typography */
-  --text-primary: #343E33;
-  --text-secondary: #929B90;
-  --text-muted: #A4ADA2;
+  --text-primary: #15120F;
+  --text-secondary: #5C5449;
+  --text-muted: #5C5449;
 
   /* Borders & Dividers */
-  --border-color: #E0E5DE;
-  --border-subtle: rgba(52, 62, 51, 0.06);
+  --border-color: #DBD3C5;
+  --border-subtle: rgba(92, 84, 73, 0.06);
 
   /* Semantic Accents */
-  --accent: #394438;
-  --accent-strong: #303B2F;
-  --accent-soft: #E5EBE4;
-  --olive-soft: rgba(57, 68, 56, 0.1);
-  --warm-lamp: #E6B86A;
+  --accent: #15120F;
+  --accent-strong: #15120F;
+  --accent-soft: #EADFCA;
+  --olive-soft: rgba(92, 84, 73, 0.1);
+  --warm-lamp: #9D8F72;
 
-  --success: #72A765;
-  --success-soft: rgba(114, 167, 101, 0.14);
-  --warning: #C99649;
+  --success: #28734B;
+  --success-soft: rgba(40, 115, 75, 0.14);
+  --warning: #996300;
   --warning-soft: rgba(201, 150, 73, 0.15);
-  --danger: #C85C5C;
-  --danger-soft: rgba(200, 92, 92, 0.14);
+  --danger: #B42332;
+  --danger-soft: rgba(180, 35, 50, 0.14);
 
   /* Soft Architectural Elevation */
   --card-shadow:
-    0 1px 2px rgba(48, 59, 47, 0.025),
-    0 10px 26px -8px rgba(48, 59, 47, 0.045);
+    0 1px 2px rgba(92, 84, 73, 0.025),
+    0 10px 26px -8px rgba(92, 84, 73, 0.045);
   --card-shadow-hover:
-    0 4px 12px rgba(48, 59, 47, 0.04),
-    0 18px 34px -10px rgba(48, 59, 47, 0.075);
+    0 4px 12px rgba(92, 84, 73, 0.04),
+    0 18px 34px -10px rgba(92, 84, 73, 0.075);
 
   --radius-card: 24px;
   --radius-subcard: 16px;
@@ -58,39 +58,39 @@
 }
 
 /* ============================================================================
-   LUXURY DARK MODE — SIGNATURE BOTANICAL DARK (#1C221C / #272F27 / #323C31)
+   CHARCOAL DARK (#060606 / #211B16 / #15120F)
    ============================================================================ */
 html.dark {
   color-scheme: dark;
-  --bg-main: #1C221C;
-  --bg-sidebar: #222922;
-  --bg-card: #272F27;
-  --bg-elevated: #323C31;
-  --bg-subtle: #2B342B;
-  --soft-green: #323C31;
-  --sage-green: #7A8778;
-  --sage-surface: #343F34;
-  --olive-green: #9EAE98;
-  --dark-olive: #394438;
+  --bg-main: #060606;
+  --bg-sidebar: #191511;
+  --bg-card: #211B16;
+  --bg-elevated: #252525;
+  --bg-subtle: #2D251E;
+  --soft-green: #252525;
+  --sage-green: #A69B91;
+  --sage-surface: #523F2E;
+  --olive-green: #FF962F;
+  --dark-olive: #523F2E;
 
-  --text-primary: #F0F3ED;
-  --text-secondary: #A7B0A4;
-  --text-muted: #7F897D;
+  --text-primary: #E7E7E7;
+  --text-secondary: #C4D4B7;
+  --text-muted: #BDB3A8;
 
-  --border-color: #353F35;
+  --border-color: #523F2E;
   --border-subtle: rgba(240, 243, 237, 0.07);
 
-  --accent: #9EAE98;
-  --accent-strong: #B4C3AE;
-  --accent-soft: rgba(158, 174, 152, 0.16);
-  --olive-soft: rgba(158, 174, 152, 0.15);
-  --warm-lamp: #E8BE74;
+  --accent: #FF962F;
+  --accent-strong: #FFB65D;
+  --accent-soft: rgba(255, 150, 47, 0.16);
+  --olive-soft: rgba(255, 150, 47, 0.15);
+  --warm-lamp: #FF962F;
 
-  --success: #82B675;
-  --success-soft: rgba(130, 182, 117, 0.16);
-  --warning: #D5A45A;
+  --success: #C4D4B7;
+  --success-soft: rgba(196, 212, 183, 0.16);
+  --warning: #FFB65D;
   --warning-soft: rgba(213, 164, 90, 0.16);
-  --danger: #D46A6A;
+  --danger: #FF8989;
   --danger-soft: rgba(212, 106, 106, 0.18);
 
   --card-shadow:
@@ -267,4 +267,77 @@ html.dark {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Warm Beige sign-in */
+.sora-login {
+  color-scheme: light;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 60px);
+  color: #15120F;
+  background: radial-gradient(ellipse at top left, #EADFCA, transparent 60%), #F6F4EF;
+}
+.sora-login section {
+  display: grid;
+  grid-template-columns: 1.08fr minmax(420px, 1fr);
+  width: min(100%, 1040px);
+  background: #FFFEFB;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 24px 74px #5C54491A, 0 0 0 1px #5C544914;
+}
+.login-room {
+  width: 100%;
+  height: 100%;
+  min-height: 560px;
+  object-fit: cover;
+  object-position: center 55%;
+}
+.login-panel {
+  padding: clamp(32px, 4.5vw, 62px);
+  align-self: center;
+}
+.login-brand, .login-field, .login-submit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.login-brand { font-size: 21px; font-weight: 700; letter-spacing: -.7px; margin-bottom: 42px; }
+.login-panel h1 { font-size: clamp(25px, 2.45vw, 32px); line-height: 1.3; font-weight: 600; letter-spacing: -.045em; }
+.login-panel p { color: #5C5449; font-size: 14px; margin-top: 9px; }
+.login-panel p[role=alert] { color: #A52D28; margin-top: 16px; }
+.login-panel label { display: block; margin: 21px 0 8px; font-size: 14px; font-weight: 500; }
+.login-field {
+  padding: 0 3px 0 15px;
+  border: 1px solid #B2AB9C;
+  border-radius: 13px;
+  background: #FFF;
+  color: #5C5449;
+}
+.login-field:focus-within { border-color: #5C5449; box-shadow: 0 0 0 3px #EADFCA; }
+.login-field input { flex: 1; width: 0; min-width: 0; height: 50px; color: #15120F; background: transparent; outline: none; }
+.login-field button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; }
+.login-submit {
+  width: 100%;
+  justify-content: center;
+  margin-top: 28px;
+  border-radius: 13px;
+  background: #15120F;
+  color: #FFFEFB;
+  font-weight: 600;
+  min-height: 52px;
+}
+.login-submit:hover { background: #5C5449; }
+.login-submit:disabled { opacity: .75; cursor: wait; }
+.login-panel button:focus-visible { outline: 2px solid #5C5449; outline-offset: 3px; }
+@media (max-width: 790px) {
+  .sora-login section { grid-template-columns: 1fr; max-width: 470px; border-radius: 22px; }
+  .login-room { min-height: 0; height: clamp(105px, 23vh, 186px); object-position: center 57%; }
+  .login-panel { padding: 24px clamp(18px, 6vw, 32px) 30px; }
+  .login-brand { margin-bottom: 20px; font-size: 18px; }
+  .login-panel label { margin-top: 16px; }
+  .login-submit { margin-top: 22px; }
 }

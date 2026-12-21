@@ -24,7 +24,7 @@ const METRIC_TABS = [
  * inspired by the Sage Green rounded bar chart card in the reference image.
  * - Uses 100% real sensor history (`history` array from Backend C# / SignalR)
  * - Sage green surface (`aura-sage-card`)
- * - Rounded cream bars (`#FAFCF9`) with the active/selected bar in dark olive (`#394438`)
+ * - Rounded cream bars (`#FFFFFF`) with the active/selected bar in dark olive (`#523F2E`)
  * - Minimal tooltip and metric switcher (Độ ẩm đất / Nhiệt độ / Độ ẩm khí)
  */
 const AnalyticsCard = memo(function AnalyticsCard({
@@ -96,7 +96,7 @@ const AnalyticsCard = memo(function AnalyticsCard({
 
         {/* Metric Switcher */}
         <div
-          style={{ backgroundColor: 'rgba(250, 252, 249, 0.55)' }}
+          style={{ backgroundColor: 'var(--bg-card)' }}
           className="p-1 rounded-[12px] flex items-center gap-1 backdrop-blur-sm"
         >
           {METRIC_TABS.map((tab) => {
@@ -110,8 +110,8 @@ const AnalyticsCard = memo(function AnalyticsCard({
                   setSelectedIndex(null);
                 }}
                 style={{
-                  backgroundColor: active ? '#394438' : 'transparent',
-                  color: active ? '#FAFCF9' : '#343E33'
+                  backgroundColor: active ? 'var(--accent)' : 'transparent',
+                  color: active ? 'var(--bg-card)' : 'var(--text-primary)'
                 }}
                 className="px-2.5 py-1 rounded-[9px] text-[11px] font-semibold transition-colors"
               >
@@ -171,8 +171,8 @@ const AnalyticsCard = memo(function AnalyticsCard({
                   {isSelected ? (
                     <span
                       style={{
-                        backgroundColor: '#394438',
-                        color: '#FAFCF9'
+                        backgroundColor: '#523F2E',
+                        color: '#FFFFFF'
                       }}
                       className="absolute -top-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold tabular-nums shadow-sm whitespace-nowrap z-10"
                     >
@@ -186,7 +186,7 @@ const AnalyticsCard = memo(function AnalyticsCard({
                   <div
                     style={{
                       height: `${bar.heightPercent}%`,
-                      backgroundColor: isSelected ? '#394438' : '#FAFCF9'
+                      backgroundColor: isSelected ? 'var(--accent)' : 'var(--sage-surface)'
                     }}
                     className="w-full max-w-[26px] rounded-t-[10px] rounded-b-[4px] transition-all duration-300 shadow-sm group-hover:opacity-95"
                   />

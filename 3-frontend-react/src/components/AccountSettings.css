@@ -1,0 +1,113 @@
+.sora-accounts {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 26px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.sora-accounts article,
+.sora-accounts dialog {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  padding: 22px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+}
+.sora-accounts h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.sora-accounts .ac-line,
+.sora-accounts summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sora-accounts summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.sora-accounts .ac-line div {
+  margin-right: auto;
+}
+.sora-accounts article .ac-line {
+  padding: 12px 0;
+}
+.sora-accounts article .ac-line + .ac-line {
+  border-top: 1px solid var(--border-color);
+}
+.sora-accounts button {
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-main);
+}
+.sora-accounts button:hover {
+  background: var(--bg-elevated);
+}
+.sora-accounts button[aria-pressed='true'],
+.sora-accounts button[type='submit'] {
+  background: var(--text-primary);
+  color: var(--bg-main);
+}
+.sora-accounts b {
+  font-size: 21px;
+  letter-spacing: 3px;
+}
+.sora-accounts small {
+  display: block;
+  color: var(--text-secondary);
+  margin-top: 5px;
+}
+.sora-accounts dialog {
+  margin: auto;
+  width: min(94vw, 430px);
+}
+.sora-accounts dialog::backdrop {
+  background: #15120f80;
+}
+.sora-accounts dialog :is(p, label, strong) {
+  display: block;
+  margin: 14px 0;
+}
+.sora-accounts input:not([type='checkbox']) {
+  display: block;
+  padding: 12px;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid var(--sage-green);
+  border-radius: 12px;
+  background: var(--bg-main);
+}
+.sora-accounts [role='alert'] {
+  color: var(--danger);
+}
+
+.sora-accounts .ac-request {
+  border-radius: 14px;
+  background: var(--bg-main);
+  padding: 16px;
+  margin-top: 12px;
+}
+.sora-accounts .ac-request b {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sora-accounts .ac-approve {
+  background: var(--text-primary);
+  color: var(--bg-main);
+}
+.sora-accounts .ac-approve:hover {
+  background: var(--text-secondary);
+}
+.sora-accounts .ac-lock,
+.sora-accounts .ac-devices-revoke {
+  color: var(--danger);
+}
+.sora-accounts button:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}

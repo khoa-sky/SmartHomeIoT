@@ -76,7 +76,7 @@ const LivingRoomCard = memo(function LivingRoomCard({
       </div>
 
       {/* Scandinavian Interior Visual Container */}
-      <div className="relative rounded-[20px] overflow-hidden aspect-[16/10] bg-[#E5EBE4]">
+      <div className="relative rounded-[20px] overflow-hidden aspect-[16/10] bg-[#E7E7E7]">
         <img
           src={livingRoomPhoto}
           alt="Không gian phòng khách Scandinavian Aura Smart Home"
@@ -109,16 +109,16 @@ const LivingRoomCard = memo(function LivingRoomCard({
 
         {/* Top-Left Environment Tag Overlay */}
         <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-2">
-          <span className="px-3 py-1.5 rounded-full text-[11px] font-semibold backdrop-blur-md bg-white/80 text-[#343E33] flex items-center gap-1.5 shadow-sm">
-            <Thermometer className="w-3.5 h-3.5 text-[#394438]" aria-hidden="true" />
+          <span className="px-3 py-1.5 rounded-full text-[11px] font-semibold backdrop-blur-md bg-white/80 text-[#252525] flex items-center gap-1.5 shadow-sm">
+            <Thermometer className="w-3.5 h-3.5 text-[#C45621]" aria-hidden="true" />
             <span className="tabular-nums">
               {telemetry.temp !== null && telemetry.temp !== undefined && Number.isFinite(Number(telemetry.temp))
                 ? `${Number(telemetry.temp).toFixed(1)}°C`
                 : 'Chờ dữ liệu'}
             </span>
           </span>
-          <span className="px-3 py-1.5 rounded-full text-[11px] font-semibold backdrop-blur-md bg-white/80 text-[#343E33] flex items-center gap-1.5 shadow-sm">
-            <Droplets className="w-3.5 h-3.5 text-[#394438]" aria-hidden="true" />
+          <span className="px-3 py-1.5 rounded-full text-[11px] font-semibold backdrop-blur-md bg-white/80 text-[#252525] flex items-center gap-1.5 shadow-sm">
+            <Droplets className="w-3.5 h-3.5 text-[#2563B8]" aria-hidden="true" />
             <span className="tabular-nums">
               {telemetry.hum !== null && telemetry.hum !== undefined && Number.isFinite(Number(telemetry.hum))
                 ? `${Number(telemetry.hum).toFixed(0)}%`
@@ -128,19 +128,19 @@ const LivingRoomCard = memo(function LivingRoomCard({
         </div>
 
         {/* Bottom Floating Lighting Control Bar over Interior Image */}
-        <div className="absolute inset-x-3.5 bottom-3.5 flex items-center justify-between gap-3 px-4 py-2.5 rounded-[16px] backdrop-blur-md bg-white/88 dark:bg-[#272F27]/90 border border-white/40 shadow-md">
+        <div className="absolute inset-x-3.5 bottom-3.5 flex items-center justify-between gap-3 px-4 py-2.5 rounded-[16px] backdrop-blur-md bg-white/90 dark:bg-[#252525]/95 border border-white/40 shadow-md">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
               style={{
-                backgroundColor: isLightOn ? '#394438' : '#E5EBE4',
-                color: isLightOn ? '#FAFCF9' : '#343E33'
+                backgroundColor: isLightOn ? 'var(--warm-lamp)' : '#EADFCA',
+                color: '#15120F'
               }}
               className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 transition-colors duration-300"
             >
               <Lightbulb className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold text-[#343E33] dark:text-[#F0F3ED] truncate">
+              <p className="text-[12px] font-semibold text-[#252525] dark:text-[#E7E7E7] truncate">
                 {isLightOn
                   ? 'Đèn trần phòng khách đang sáng'
                   : 'Đèn trần phòng khách đang tắt'}
@@ -164,8 +164,8 @@ const LivingRoomCard = memo(function LivingRoomCard({
               )
             }
             style={{
-              backgroundColor: isLightOn ? '#394438' : '#E5EBE4',
-              color: isLightOn ? '#FAFCF9' : '#343E33'
+              backgroundColor: isLightOn ? 'var(--warm-lamp)' : '#EADFCA',
+              color: '#15120F'
             }}
             className="px-3.5 py-1.5 rounded-[12px] text-[12px] font-semibold shrink-0 aura-btn"
           >

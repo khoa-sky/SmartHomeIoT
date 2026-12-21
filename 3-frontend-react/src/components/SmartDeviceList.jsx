@@ -16,7 +16,7 @@ import {
  * SmartDeviceList — Right 3-column card inspired by the "Rooms" list in the reference image.
  * Lists all 6 real hardware subsystems of Aura Smart Home (Vietduino ESP32)
  * with live status, status indicator dot, and navigation to the corresponding management screen.
- * Bottom button: "View all devices" in dark olive (#394438).
+ * Bottom button: "View all devices" in dark olive (#523F2E).
  */
 const SmartDeviceList = memo(function SmartDeviceList({
   telemetry,
@@ -194,7 +194,7 @@ const SmartDeviceList = memo(function SmartDeviceList({
         onClick={() => onSelectNav('devices')}
         style={{
           backgroundColor: 'var(--olive-green)',
-          color: '#FAFCF9'
+          color: 'var(--bg-card)'
         }}
         className="w-full py-3 px-4 aura-btn text-[13px] font-semibold flex items-center justify-center gap-2 shadow-sm hover:opacity-95"
       >

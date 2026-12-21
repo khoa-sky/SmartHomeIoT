@@ -35,11 +35,11 @@ export const SmartToggle = memo(function SmartToggle({
         backgroundColor: checked ? 'var(--olive-green)' : 'var(--soft-green)',
         borderColor: checked ? 'var(--olive-green)' : 'var(--border-color)'
       }}
-      className="relative w-12 h-7 rounded-full border p-0.5 flex items-center transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#394438] disabled:opacity-60 shrink-0"
+      className="relative w-12 h-7 rounded-full border p-0.5 flex items-center transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-60 shrink-0"
     >
       <span
         style={{
-          backgroundColor: '#FAFCF9',
+          backgroundColor: '#FFFFFF',
           transform: checked ? 'translateX(20px)' : 'translateX(0px)'
         }}
         className="w-5 h-5 rounded-full shadow-md transition-transform duration-300 ease-out"
@@ -96,7 +96,7 @@ export const LightingControlCard = memo(function LightingControlCard({
       </div>
 
       {/* Editorial Scandinavian Living Room Lighting Photo */}
-      <div className="relative overflow-hidden rounded-[16px] h-[138px] bg-[#ECEEE8]">
+      <div className="relative overflow-hidden rounded-[16px] h-[138px] bg-[#252525]">
         <img
           src={deviceLightingPhoto}
           alt={
@@ -121,7 +121,7 @@ export const LightingControlCard = memo(function LightingControlCard({
           className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"
           style={{
             backgroundColor: isLightOn ? 'rgba(250, 252, 249, 0.88)' : 'rgba(28, 36, 27, 0.62)',
-            color: isLightOn ? '#2F3E2E' : '#FAFCF9'
+            color: isLightOn ? '#252525' : '#FFFFFF'
           }}
         >
           {isLightOn ? 'Đèn đang sáng' : 'Đèn đang tắt'}
@@ -184,7 +184,7 @@ export const ClotheslineAnimation = memo(function ClotheslineAnimation({
   isRaining
 }) {
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-[16px] bg-[#ECEEE8]">
+    <div className="relative w-full h-full overflow-hidden rounded-[16px] bg-[#252525]">
       <img
         src={deviceBalconyPhoto}
         alt={
@@ -210,7 +210,7 @@ export const ClotheslineAnimation = memo(function ClotheslineAnimation({
           backgroundColor: isRaining
             ? 'rgba(57, 68, 56, 0.84)'
             : 'rgba(250, 252, 249, 0.88)',
-          color: isRaining ? '#FAFCF9' : '#2F3E2E'
+          color: isRaining ? '#FFFFFF' : '#252525'
         }}
       >
         {isRetracted ? 'Đã thu vào mái hiên' : 'Đang phơi ngoài nắng'}
@@ -295,7 +295,7 @@ export const ClotheslineControlCard = memo(function ClotheslineControlCard({
               onClick={() => onCommand('SERVO', m.id, m.toast)}
               style={{
                 backgroundColor: active ? 'var(--olive-green)' : 'transparent',
-                color: active ? '#FAFCF9' : 'var(--text-primary)'
+                color: active ? 'var(--bg-card)' : 'var(--text-primary)'
               }}
               className="py-1.5 px-2 rounded-[10px] text-[11px] font-semibold transition-colors"
             >
@@ -316,7 +316,7 @@ export const IrrigationAnimation = memo(function IrrigationAnimation({
   isPumpLocked
 }) {
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-[16px] bg-[#ECEEE8]">
+    <div className="relative w-full h-full overflow-hidden rounded-[16px] bg-[#252525]">
       <img
         src={deviceGardenPhoto}
         alt={
@@ -344,7 +344,7 @@ export const IrrigationAnimation = memo(function IrrigationAnimation({
             : isPumpOn
             ? 'rgba(47, 62, 46, 0.88)'
             : 'rgba(250, 252, 249, 0.88)',
-          color: isPumpLocked || isPumpOn ? '#FAFCF9' : '#2F3E2E'
+          color: isPumpLocked || isPumpOn ? '#FFFFFF' : '#252525'
         }}
       >
         {isPumpLocked
@@ -421,7 +421,7 @@ export const GardenControlCard = memo(function GardenControlCard({
           }
           style={{
             backgroundColor: 'var(--olive-green)',
-            color: '#FAFCF9'
+            color: 'var(--bg-card)'
           }}
           className="py-2 px-3 rounded-[11px] text-[11px] font-semibold flex items-center justify-center gap-1.5 aura-btn"
         >
@@ -518,7 +518,7 @@ export const SecurityControlCard = memo(function SecurityControlCard({
       </div>
 
       {/* Editorial Home Entryway & Security Photo */}
-      <div className="relative overflow-hidden rounded-[16px] h-[138px] bg-[#ECEEE8]">
+      <div className="relative overflow-hidden rounded-[16px] h-[138px] bg-[#252525]">
         <img
           src={deviceSecurityPhoto}
           alt={
@@ -543,7 +543,7 @@ export const SecurityControlCard = memo(function SecurityControlCard({
             backgroundColor: isAlertActive
               ? 'rgba(200, 92, 92, 0.90)'
               : 'rgba(250, 252, 249, 0.88)',
-            color: isAlertActive ? '#FAFCF9' : '#2F3E2E'
+            color: isAlertActive ? '#FFFFFF' : '#252525'
           }}
         >
           {isFire
@@ -568,7 +568,7 @@ export const SecurityControlCard = memo(function SecurityControlCard({
           }
           style={{
             backgroundColor: 'var(--olive-green)',
-            color: '#FAFCF9'
+            color: 'var(--bg-card)'
           }}
           className="py-2 px-2.5 rounded-[11px] text-[11px] font-semibold flex items-center justify-center gap-1.5 aura-btn"
         >

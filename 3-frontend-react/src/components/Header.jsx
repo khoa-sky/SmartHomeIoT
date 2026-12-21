@@ -105,6 +105,7 @@ function getMqttBadge(hubStatus, online) {
  * Center/Right: Functional quick device search, MQTT status pill, notifications, Light/Dark switch, Admin avatar
  */
 const Header = memo(function DashboardHeader({
+  accountName = '',
   activeNav,
   theme,
   onToggleTheme,
@@ -207,7 +208,7 @@ const Header = memo(function DashboardHeader({
                 borderColor: 'var(--border-color)',
                 color: 'var(--text-primary)'
               }}
-              className="w-full pl-9 pr-3 py-2 rounded-[14px] border text-[12px] focus:outline-none focus:ring-2 focus:ring-[#394438]"
+              className="w-full pl-9 pr-3 py-2 rounded-[14px] border text-[12px] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
             />
 
             {searchFocused && query.trim() ? (
@@ -398,11 +399,11 @@ const Header = memo(function DashboardHeader({
             )}
           </button>
 
-          {/* Admin Avatar Pill */}
+          {/* Account avatar */}
           <button
             type="button"
             onClick={() => onSelectNav('settings')}
-            title="Quản trị viên Sora Home"
+            title="Cài đặt Sora Home"
             style={{
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border-color)'
@@ -416,13 +417,13 @@ const Header = memo(function DashboardHeader({
               }}
               className="w-7 h-7 rounded-[10px] flex items-center justify-center text-[11px] font-semibold"
             >
-              AH
+              {accountName.slice(0, 2).toUpperCase() || 'SH'}
             </span>
             <span
               style={{ color: 'var(--text-primary)' }}
-              className="text-[12px] font-semibold"
+              className="max-w-32 truncate text-[12px] font-semibold"
             >
-              Admin
+              {accountName || 'Sora Home'}
             </span>
           </button>
         </div>

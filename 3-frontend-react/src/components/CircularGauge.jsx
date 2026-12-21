@@ -6,7 +6,7 @@ import AnimatedNumber from './AnimatedNumber';
  * CircularGauge — Center 4-column card inspired by the 270-degree circular dial in the reference image.
  * Adapted for Aura Smart Home's real Soil Moisture (LM393 IO35) & Automatic Irrigation (Relay IO26):
  * - 270° horseshoe gauge with thick rounded stroke
- * - Track in soft sage green (#E5EBE4), progress in dark olive (#394438)
+ * - Track in soft sage green (#E7E7E7), progress in dark olive (#523F2E)
  * - Outer tick marks around the 270° arc + highlighted 30% auto-watering threshold tick
  * - Large centered soil moisture percentage + real soil state (Đất khô / Đang ngấm nước / Đủ ẩm)
  * - Real pump status & cycle protection counter (0/5) + genuine PUMP START / STOP / UNLOCK actions
@@ -272,7 +272,7 @@ const CircularGauge = memo(function CircularGauge({
           }
           style={{
             backgroundColor: 'var(--olive-green)',
-            color: '#FAFCF9'
+            color: 'var(--bg-card)'
           }}
           className="py-2.5 px-2.5 aura-btn text-[12px] font-semibold flex items-center justify-center gap-1.5 shadow-sm"
         >

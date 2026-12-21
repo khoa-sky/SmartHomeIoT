@@ -1,0 +1,200 @@
+.sora-access-auth {
+  display: grid;
+  place-items: center;
+  min-height: 85vh;
+  min-height: 85dvh;
+  padding: clamp(16px, 4vw, 52px);
+  color: #15120f;
+  background: #f8f7f4;
+  color-scheme: light;
+  font:
+    14px/1.55 'Be Vietnam Pro',
+    system-ui,
+    sans-serif;
+}
+.sora-access-auth .sa-shell {
+  display: grid;
+  grid-template-columns: 1fr minmax(440px, 49%);
+  width: min(100%, 990px);
+  overflow: hidden;
+  border: 1px solid #dfd7cb;
+  border-radius: 28px;
+  box-shadow: 0 22px 56px #5c544915;
+  background: #fffefb;
+}
+.sora-access-auth .sa-room {
+  width: 100%;
+  height: 100%;
+  min-height: 550px;
+  object-fit: cover;
+  object-position: 50% 55%;
+}
+.sora-access-auth .sa-panel {
+  min-width: 0;
+  padding: clamp(24px, 4vw, 56px);
+  align-self: center;
+  text-align: left;
+}
+.sora-access-auth .sa-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #5c5449;
+  margin-bottom: 32px;
+}
+.sora-access-auth h1 {
+  color: #15120f;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.24;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  margin: 0 0 9px;
+}
+.sora-access-auth p {
+  color: #5c5449;
+  margin: 0;
+}
+.sora-access-auth .sa-field {
+  display: block;
+  margin-top: 20px;
+  font-weight: 500;
+}
+.sora-access-auth input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-top: 7px;
+  border: 1px solid #9d8f72;
+  border-radius: 12px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 16px;
+  color: #15120f;
+  background: white;
+}
+.sora-access-auth .sa-secret {
+  position: relative;
+}
+.sora-access-auth .sa-secret input:not([type='checkbox']) {
+  padding-right: 52px;
+}
+.sora-access-auth .sa-secret button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  color: #5c5449;
+}
+.sora-access-auth .sa-row,
+.sora-access-auth .sa-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sora-access-auth .sa-row {
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.sora-access-auth .sa-row label {
+  min-height: 44px;
+  cursor: pointer;
+}
+.sora-access-auth input[type='checkbox'] {
+  accent-color: #5c5449;
+  width: 17px;
+  height: 17px;
+}
+.sora-access-auth :is(button, input):focus-visible {
+  outline: 2px solid #5c5449;
+  outline-offset: 3px;
+}
+.sora-access-auth button {
+  cursor: pointer;
+}
+.sora-access-auth .sa-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  font-weight: 600;
+  background: #15120f;
+  color: #faf8f4;
+}
+.sora-access-auth .sa-primary:hover {
+  background: #5c5449;
+}
+.sora-access-auth .sa-link {
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: #5c5449;
+}
+.sora-access-auth .sa-link:hover {
+  color: #15120f;
+}
+.sora-access-auth .sa-hint {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: #5c5449;
+  font-size: 12px;
+  background: #f2ece3;
+}
+.sora-access-auth .sa-alert {
+  margin-top: 14px;
+  color: #a31e2f;
+}
+.sora-access-auth .sa-device {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  margin: 24px 0;
+  color: #5c5449;
+  overflow-wrap: anywhere;
+}
+.sora-access-auth .sa-code {
+  display: grid;
+  gap: 5px;
+  border-radius: 16px;
+  background: #eadfca;
+  text-align: center;
+  padding: 18px 4px;
+  font-variant-numeric: tabular-nums;
+}
+.sora-access-auth .sa-code b {
+  font-size: clamp(25px, 5vw, 38px);
+  letter-spacing: 0.15em;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 780px) {
+  .sora-access-auth .sa-shell {
+    display: block;
+    max-width: 470px;
+    border-radius: 21px;
+  }
+  .sora-access-auth .sa-room {
+    min-height: 0;
+    height: clamp(95px, 17vh, 165px);
+  }
+  .sora-access-auth .sa-brand {
+    margin-bottom: 18px;
+  }
+  .sora-access-auth .sa-panel {
+    padding: 24px 20px;
+  }
+}

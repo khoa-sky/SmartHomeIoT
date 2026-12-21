@@ -509,7 +509,7 @@ const AnalyticsView = memo(function AnalyticsView({
           unit="°C"
           data={visibleHistory}
           dataKey="temp"
-          strokeColor="#394438"
+          strokeColor="var(--accent)"
           gradientId="tempChartGrad"
           minDomain={15}
           maxDomain={45}
@@ -521,7 +521,7 @@ const AnalyticsView = memo(function AnalyticsView({
           unit="%"
           data={visibleHistory}
           dataKey="hum"
-          strokeColor="#72A765"
+          strokeColor="#28734B"
           gradientId="humChartGrad"
           minDomain={0}
           maxDomain={100}
@@ -533,13 +533,13 @@ const AnalyticsView = memo(function AnalyticsView({
           unit="%"
           data={visibleHistory}
           dataKey="soil"
-          strokeColor="#303B2F"
+          strokeColor="#0D4D41"
           gradientId="soilChartGrad"
           minDomain={0}
           maxDomain={100}
           thresholds={[
-            { value: 30, label: '30% Tưới', color: '#C85C5C' },
-            { value: 40, label: '40% Ẩm', color: '#72A765' }
+            { value: 30, label: '30% Tưới', color: '#B42332' },
+            { value: 40, label: '40% Ẩm', color: '#28734B' }
           ]}
         />
       </div>

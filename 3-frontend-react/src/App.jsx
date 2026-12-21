@@ -1,3 +1,7 @@
+import AccountLogin from './components/AccountLogin';
+import AccountSettings from './components/AccountSettings';
+import { accountRequest } from './services/accounts';
+import LoginScreen from './components/LoginScreen';
 import React, { useEffect, useState, useRef } from 'react';
 import {
   HUB_EVENTS,
@@ -88,45 +92,94 @@ function playBrowserAlarmBeep() {
 export default function App() {
   const [authRequired, setAuthRequired] = useState(null);
   const [accessToken, updateAccessToken] = useState('');
-  const [loginUser, setLoginUser] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
+  const [accountName, setAccountName] = useState('');
+  const [emailRecoveryEnabled, setEmailRecoveryEnabled] = useState(true);
+  const [accounts,setAccounts] = useState(false);
+  const [session,setSession] = useState(null);
+  const renew = useRef(null);
+  function accept(result) {
+    if (!result.accessToken || !['admin','user'].includes(result.role)) return;
+    setSession(result);
+    setAccountName(result.username);
+    setAccessToken(result.accessToken);
+    updateAccessToken(result.accessToken);
+  }
+  function signOut() {
+    setAccessToken('');
+    window.location.reload();
+  }
+  const [attempt, setAttempt] = useState(0);
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
 
   useEffect(() => {
     let active = true;
-    fetchServerRootInfo().then((root) => {
+    const timeout = setTimeout(() => { if (active) setAuthRequired('error'); }, 12000);
+    fetchServerRootInfo().then(async (root) => {
+      clearTimeout(timeout);
       if (!active) return;
-      if (root) setAuthRequired(Boolean(root.authRequired));
-      else setAuthRequired((prev) => (prev === null ? false : prev));
+      setEmailRecoveryEnabled(root?.emailRecoveryEnabled !== false);
+      if(root?.accountAccess===true) {
+        setAccounts(true);
+        try {
+          renew.current ??= accountRequest('auth/refresh', {});
+          const restored = await renew.current;
+          if(active) accept(restored);
+        } catch { /* No remembered session */ }
+        if (!active) return;
+      }
+      setAuthRequired(typeof root?.authRequired === 'boolean' ? root.authRequired : 'error');
     });
     const unauthorized = () => {
+      if (renew.current) return signOut();
+      setAccessToken('');
+      setAccountName('');
       updateAccessToken('');
       setAuthRequired(true);
     };
     window.addEventListener('smarthome:unauthorized', unauthorized);
-    return () => { active = false; window.removeEventListener('smarthome:unauthorized', unauthorized); };
-  }, []);
+    return () => { active = false; clearTimeout(timeout); window.removeEventListener('smarthome:unauthorized', unauthorized); };
+  }, [attempt]);
+
+  useEffect(() => {
+    if (!session) return;
+    let live=true;
+    const verify=async()=>{
+      if(document.hidden)return;
+      try{ await accountRequest('auth/me'); }
+      catch(e){if(live&&e.status===401)signOut();}
+    };
+    const timer=setTimeout(async()=>{
+      try{const next=await accountRequest('auth/refresh',{}); if(live)accept(next);}
+      catch{if(live)signOut();}
+    },Math.max(0,Date.parse(session.expiresAt)-Date.now()-15000));
+    window.addEventListener('online',verify);
+    document.addEventListener('visibilitychange',verify);
+    return ()=>{live=false;clearTimeout(timer);window.removeEventListener('online',verify);document.removeEventListener('visibilitychange',verify)};
+  },[session]);
 
   async function handleLogin(event) {
     event.preventDefault();
+    if (loggingIn) return;
+    const data = new FormData(event.currentTarget);
+    const username = data.get('username').trim();
     setLoggingIn(true);
     setLoginError('');
     try {
-      const result = await login(loginUser.trim(), loginPassword);
+      const result = await login(username, data.get('password'));
       setAccessToken(result.accessToken);
       updateAccessToken(result.accessToken);
-      setLoginPassword('');
+      setAccountName(username);
     } catch (error) {
       setLoginError(error.message);
     } finally {
       setLoggingIn(false);
     }
   }
-  // Quản lý Light / Dark Mode lưu trong localStorage (mặc định Light Mode theo Aura Signature Edition)
+  // Quản lý Light / Dark Mode lưu trong localStorage (mặc định Warm Beige)
   const [theme, setTheme] = useState(() => {
     try {
-      const saved = window.localStorage.getItem('smarthome_theme');
+      const saved = window.localStorage.getItem('smarthome_theme_beige');
       return saved === 'dark' || saved === 'light' ? saved : 'light';
     } catch {
       return 'light';
@@ -142,10 +195,10 @@ export default function App() {
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#1C221C' : '#F3F5F1');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#060606' : '#F8F7F4');
     }
     try {
-      window.localStorage.setItem('smarthome_theme', theme);
+      window.localStorage.setItem('smarthome_theme_beige', theme);
     } catch {
       // Ignore storage error
     }
@@ -519,18 +572,11 @@ export default function App() {
     .filter((l) => l.category === 'TUOI_CAY' || l.category === 'GIAN_PHOI')
     .slice(0, 5);
 
-  if (authRequired === null) return <main className="min-h-screen grid place-items-center bg-[#f3f5f1] text-[#273027]">Đang kết nối máy chủ…</main>;
-  if (authRequired && !accessToken) return (
-    <main className="min-h-screen grid place-items-center bg-[#f3f5f1] px-4 text-[#273027]">
-      <form onSubmit={handleLogin} className="w-full max-w-sm rounded-3xl bg-white p-7 shadow-lg space-y-5">
-        <div><p className="text-sm text-[#697668]">Sora Home</p><h1 className="text-2xl font-semibold">Đăng nhập điều khiển</h1></div>
-        <label className="block text-sm">Tên đăng nhập<input className="mt-2 w-full rounded-xl border border-[#bdc9b8] p-3" autoComplete="username" value={loginUser} onChange={(e) => setLoginUser(e.target.value)} required /></label>
-        <label className="block text-sm">Mật khẩu<input className="mt-2 w-full rounded-xl border border-[#bdc9b8] p-3" type="password" autoComplete="current-password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} required /></label>
-        {loginError && <p role="alert" className="text-sm text-red-700">{loginError}</p>}
-        <button type="submit" disabled={loggingIn} className="w-full rounded-xl bg-[#425b3a] p-3 text-white disabled:opacity-50">{loggingIn ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
-      </form>
-    </main>
-  );
+  if (authRequired !== false && !accessToken) {
+    if(accounts && authRequired===true) return <AccountLogin emailRecoveryEnabled={emailRecoveryEnabled} onSession={accept}/>;
+    return <LoginScreen status={authRequired} busy={loggingIn} error={loginError}
+      onSubmit={handleLogin} onRetry={() => { setAuthRequired(null); setAttempt(n => n + 1); }} />;
+  }
 
   return (
     <div
@@ -554,6 +600,7 @@ export default function App() {
       {/* MAIN CONTENT AREA */}
       <div className="flex-1 flex flex-col min-w-0">
         <Header
+          accountName={accountName}
           activeNav={activeNav}
           theme={theme}
           onToggleTheme={toggleTheme}
@@ -946,6 +993,7 @@ export default function App() {
           {/* ================================================================
               6. SETTINGS VIEW: APPLE-SETTINGS GROUPED CONFIGURATION
               ================================================================ */}
+          {activeNav === 'settings' && session && <AccountSettings emailRecoveryEnabled={emailRecoveryEnabled} role={session.role} signOut={signOut}/>}
           {activeNav === 'settings' ? (
             <SettingsView
               theme={theme}
@@ -1077,7 +1125,7 @@ export default function App() {
                 onClick={() => setFireDismissed(true)}
                 style={{
                   backgroundColor: 'var(--danger)',
-                  color: '#FFFFFF'
+                  color: 'var(--bg-card)'
                 }}
                 className="flex-1 py-3 px-4 aura-btn text-[12px] font-semibold"
               >
@@ -1183,7 +1231,7 @@ export default function App() {
               onClick={() => setNetworkModalOpen(false)}
               style={{
                 backgroundColor: 'var(--olive-green)',
-                color: '#FAFCF9'
+                color: 'var(--bg-card)'
               }}
               className="w-full py-3 aura-btn text-[12px] font-semibold"
             >
@@ -1246,7 +1294,7 @@ export default function App() {
                 onClick={handleConfirmClearLogs}
                 style={{
                   backgroundColor: 'var(--danger)',
-                  color: '#FFFFFF'
+                  color: 'var(--bg-card)'
                 }}
                 className="flex-1 py-2.5 aura-btn text-[12px] font-semibold"
               >

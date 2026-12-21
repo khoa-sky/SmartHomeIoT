@@ -127,7 +127,7 @@ const Sidebar = memo(function CompactSidebar({
               backgroundColor: 'var(--olive-green)',
               color: 'var(--bg-card)'
             }}
-            className="w-12 h-12 rounded-[18px] flex items-center justify-center shadow-sm aura-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#394438]"
+            className="w-12 h-12 rounded-[18px] flex items-center justify-center shadow-sm aura-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <AuraSignatureLogo />
           </button>
@@ -185,7 +185,7 @@ const Sidebar = memo(function CompactSidebar({
                     backgroundColor: isActive ? 'var(--soft-green)' : 'transparent',
                     color: isActive ? 'var(--olive-green)' : 'var(--text-secondary)'
                   }}
-                  className={`relative flex items-center gap-3 rounded-[16px] aura-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#394438] ${
+                  className={`relative flex items-center gap-3 rounded-[16px] aura-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                     mobileOpen
                       ? 'w-full px-3.5 py-3 justify-start'
                       : 'w-12 h-12 justify-center'
@@ -221,7 +221,7 @@ const Sidebar = memo(function CompactSidebar({
                   role="tooltip"
                   style={{
                     backgroundColor: 'var(--dark-olive)',
-                    color: '#FAFCF9'
+                    color: '#FFFFFF'
                   }}
                   className="pointer-events-none hidden lg:flex items-center gap-2 absolute left-[72px] top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-[10px] text-[12px] font-medium whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shadow-lg z-50"
                 >
@@ -253,7 +253,7 @@ const Sidebar = memo(function CompactSidebar({
                       ? 'var(--olive-green)'
                       : 'var(--text-secondary)'
                 }}
-                className={`relative flex items-center gap-3 rounded-[16px] aura-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#394438] ${
+                className={`relative flex items-center gap-3 rounded-[16px] aura-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   mobileOpen
                     ? 'w-full px-3.5 py-3 justify-start'
                     : 'w-12 h-12 justify-center'
@@ -279,7 +279,7 @@ const Sidebar = memo(function CompactSidebar({
                 role="tooltip"
                 style={{
                   backgroundColor: 'var(--dark-olive)',
-                  color: '#FAFCF9'
+                  color: '#FFFFFF'
                 }}
                 className="pointer-events-none hidden lg:flex items-center gap-2 absolute left-[72px] top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-[10px] text-[12px] font-medium whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shadow-lg z-50"
               >

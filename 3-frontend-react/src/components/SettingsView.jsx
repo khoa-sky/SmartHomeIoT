@@ -178,7 +178,7 @@ const SettingsView = memo(function SettingsView({
                 backgroundColor: soundEnabled
                   ? 'var(--olive-green)'
                   : 'var(--bg-elevated)',
-                color: soundEnabled ? '#FFFFFF' : 'var(--text-secondary)'
+                color: soundEnabled ? 'var(--bg-card)' : 'var(--text-secondary)'
               }}
               className="px-4 py-2.5 aura-btn text-[12px] font-semibold flex items-center gap-2"
             >
@@ -359,7 +359,7 @@ const SettingsView = memo(function SettingsView({
                 onClick={() => downloadCsvReport().catch((error) => window.alert(error.message))}
                 style={{
                   backgroundColor: 'var(--olive-green)',
-                  color: '#FFFFFF'
+                  color: 'var(--bg-card)'
                 }}
                 className="px-4 py-2.5 aura-btn text-[12px] font-semibold flex items-center gap-2 hover:opacity-95"
               >

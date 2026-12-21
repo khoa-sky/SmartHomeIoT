@@ -204,18 +204,18 @@ const HeroBanner = memo(function HeroBanner({
             >
               <defs>
                 <linearGradient id="auraSunLight" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#C5AB6B" stopOpacity="0.32" />
-                  <stop offset="100%" stopColor="#C5AB6B" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor="#FF962F" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#FF962F" stopOpacity="0.0" />
                 </linearGradient>
                 <linearGradient id="auraRoomWarmth" x1="0" y1="0" x2="0" y2="1">
                   <stop
                     offset="0%"
-                    stopColor="#C5AB6B"
+                    stopColor="#FF962F"
                     stopOpacity={isLightOn ? '0.42' : '0.08'}
                   />
                   <stop
                     offset="100%"
-                    stopColor="#C5AB6B"
+                    stopColor="#FF962F"
                     stopOpacity={isLightOn ? '0.12' : '0.02'}
                   />
                 </linearGradient>
@@ -226,7 +226,7 @@ const HeroBanner = memo(function HeroBanner({
                 cx="350"
                 cy="44"
                 r="26"
-                fill="#C5AB6B"
+                fill="#FF962F"
                 fillOpacity={isRaining ? '0.12' : '0.26'}
               />
               {/* Natural Diagonal Sunlight Beam */}
@@ -255,7 +255,7 @@ const HeroBanner = memo(function HeroBanner({
                 rx="6"
                 fill="currentColor"
                 style={{ color: 'var(--bg-card)' }}
-                stroke="#C5AB6B"
+                stroke="#FF962F"
                 strokeWidth="1.5"
               />
 
@@ -266,7 +266,7 @@ const HeroBanner = memo(function HeroBanner({
                 width="274"
                 height="12"
                 rx="4"
-                fill="#596B52"
+                fill="#523F2E"
               />
 
               {/* Interior Living Sanctuary Window */}
@@ -288,19 +288,19 @@ const HeroBanner = memo(function HeroBanner({
                 y1="74"
                 x2="142"
                 y2="96"
-                stroke="#C5AB6B"
+                stroke="#FF962F"
                 strokeWidth="1.5"
               />
               <path
                 d="M130 102 C130 95, 154 95, 154 102 Z"
-                fill={isLightOn ? '#C5AB6B' : '#7D827A'}
+                fill={isLightOn ? '#FF962F' : '#7D827A'}
               />
               {isLightOn ? (
                 <circle
                   cx="142"
                   cy="106"
                   r="18"
-                  fill="#C5AB6B"
+                  fill="#FF962F"
                   fillOpacity="0.28"
                 />
               ) : null}
@@ -312,7 +312,7 @@ const HeroBanner = memo(function HeroBanner({
                 width="76"
                 height="14"
                 rx="4"
-                fill="#596B52"
+                fill="#523F2E"
                 fillOpacity="0.65"
               />
               <rect
@@ -340,7 +340,7 @@ const HeroBanner = memo(function HeroBanner({
                 y1="94"
                 x2={Number(telemetry.servoAngle) > 90 ? '248' : '276'}
                 y2="94"
-                stroke="#C5AB6B"
+                stroke="#FF962F"
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
@@ -354,7 +354,7 @@ const HeroBanner = memo(function HeroBanner({
                   width="34"
                   height="26"
                   rx="5"
-                  fill="#C5AB6B"
+                  fill="#FF962F"
                   fillOpacity="0.75"
                 />
                 {/* Tree Trunk */}
@@ -363,14 +363,14 @@ const HeroBanner = memo(function HeroBanner({
                   y1="148"
                   x2="341"
                   y2="108"
-                  stroke="#596B52"
+                  stroke="#523F2E"
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
                 {/* Olive Foliage Canopy */}
                 <circle cx="341" cy="98" r="22" fill="#789681" fillOpacity="0.85" />
-                <circle cx="326" cy="110" r="15" fill="#596B52" fillOpacity="0.85" />
-                <circle cx="356" cy="112" r="14" fill="#596B52" fillOpacity="0.75" />
+                <circle cx="326" cy="110" r="15" fill="#523F2E" fillOpacity="0.85" />
+                <circle cx="356" cy="112" r="14" fill="#523F2E" fillOpacity="0.75" />
               </g>
             </svg>
 

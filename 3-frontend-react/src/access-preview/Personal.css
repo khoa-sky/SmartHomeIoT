@@ -1,0 +1,208 @@
+.sora-personal {
+  --ink: #15120f;
+  --muted: #5c5449;
+  --line: #ddd5c8;
+  --paper: #fffefa;
+  color: var(--ink);
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.sora-personal
+  :is(header, footer, .ps-profile, .ps-row, .ps-buttons, .ps-verified) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sora-personal header {
+  justify-content: space-between;
+  gap: 8px;
+}
+.sora-personal h1 {
+  font-size: clamp(23px, 3vw, 30px);
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+.sora-personal h2 {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.sora-personal :is(p, time, .ps-copy > span, label span) {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sora-personal .ps-copy {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+.sora-personal .ps-profile {
+  background: linear-gradient(115deg, #eadfca, #f6f2eb);
+  padding: 26px;
+  border-radius: 22px;
+  gap: 20px;
+}
+.sora-personal .ps-profile h2 {
+  font-size: 23px;
+  margin-bottom: 3px;
+}
+.sora-personal .ps-profile .ps-verified {
+  margin-top: 6px;
+  color: #26583f;
+  gap: 5px;
+  font-size: 12px;
+}
+.sora-personal :is(.ps-avatar, .ps-icon) {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #f2ece3;
+  color: var(--muted);
+}
+.sora-personal .ps-avatar {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--paper);
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+.sora-personal button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  background: transparent;
+  border: 1px solid #b2ab9c;
+  border-radius: 12px;
+  padding: 8px 14px;
+  min-height: 44px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.sora-personal button:hover {
+  background: #eadfca;
+}
+.sora-personal .ps-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+.sora-personal .ps-primary:hover {
+  background: var(--muted);
+}
+.sora-personal :is(.ps-danger, [role='alert']) {
+  color: #9b3027;
+}
+.sora-personal .ps-destructive {
+  background: #9b3027;
+  color: white;
+  border-color: #9b3027;
+}
+.sora-personal .ps-destructive:hover {
+  background: #78261e;
+}
+.sora-personal :is(input, button):focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 3px;
+}
+.sora-personal .ps-buttons {
+  gap: 8px;
+}
+.sora-personal .ps-list {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 20px;
+  padding: 20px 24px;
+}
+.sora-personal .ps-list header {
+  margin-bottom: 12px;
+}
+.sora-personal .ps-row {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.sora-personal .ps-row:last-child {
+  padding-bottom: 0;
+}
+.sora-personal [role='status']:empty {
+  display: none;
+}
+.sora-personal [role='status'] {
+  color: #26583f;
+}
+.sora-personal dialog {
+  position: fixed;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 22px;
+  margin: auto;
+  width: min(440px, calc(100vw - 28px));
+  max-height: 90dvh;
+  padding: 22px;
+  overscroll-behavior: contain;
+}
+.sora-personal dialog::backdrop {
+  background: #15120f69;
+}
+.sora-personal dialog :is(form, label) {
+  display: grid;
+  gap: 14px;
+}
+.sora-personal dialog label {
+  gap: 6px;
+}
+.sora-personal dialog header button {
+  padding: 10px;
+  width: 44px;
+  border-color: transparent;
+}
+.sora-personal dialog input {
+  border: 1px solid #9d8f72;
+  border-radius: 12px;
+  background: white;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  font-size: 16px;
+}
+.sora-personal dialog footer {
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.sora-personal .ps-note {
+  background: #f2ece3;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+@container (max-width: 620px) {
+  .sora-personal :is(.ps-list, .ps-profile) {
+    padding: 16px;
+  }
+  .sora-personal .ps-profile {
+    gap: 12px;
+  }
+  .sora-personal .ps-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 18px;
+  }
+  .sora-personal .ps-buttons {
+    flex-basis: 100%;
+  }
+  .sora-personal .ps-buttons button {
+    flex: 1 1 auto;
+    padding-inline: 9px;
+  }
+}
