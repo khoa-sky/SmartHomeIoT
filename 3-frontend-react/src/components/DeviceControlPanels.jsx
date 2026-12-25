@@ -95,27 +95,17 @@ export const LightingControlCard = memo(function LightingControlCard({
         />
       </div>
 
-      {/* Editorial Scandinavian Living Room Lighting Photo */}
-      <div className="relative overflow-hidden rounded-[16px] h-[138px] bg-[#252525]">
+
+      <div className="relative overflow-hidden rounded-[16px] w-full aspect-[3.2] bg-[#252525]">
         <img
           src={deviceLightingPhoto}
-          alt={
-            isLightOn
-              ? 'Phòng khách tối giản với đèn trần đang bật sáng ấm áp'
-              : 'Phòng khách tối giản khi đèn đang tắt'
-          }
+          alt="Đèn thả trần trong phòng khách"
           loading="lazy"
-          className={`w-full h-full object-cover transition-all duration-500 ${
-            isLightOn ? 'brightness-105 saturate-105' : 'brightness-90 saturate-75'
-          }`}
+          className="w-full h-full object-cover"
         />
         <div
           className="absolute inset-0 pointer-events-none"
-          style={{
-            background: isLightOn
-              ? 'linear-gradient(180deg, rgba(242,193,102,0.16) 0%, rgba(28,36,27,0.34) 100%)'
-              : 'linear-gradient(180deg, rgba(28,36,27,0.08) 0%, rgba(28,36,27,0.38) 100%)'
-          }}
+          style={{ backgroundColor: isLightOn ? 'rgba(242,193,102,0.03)' : 'rgba(28,36,27,0.24)' }}
         />
         <span
           className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"
@@ -187,22 +177,13 @@ export const ClotheslineAnimation = memo(function ClotheslineAnimation({
     <div className="relative w-full h-full overflow-hidden rounded-[16px] bg-[#252525]">
       <img
         src={deviceBalconyPhoto}
-        alt={
-          isRetracted
-            ? 'Ban công sáng với giàn phơi đã thu gọn dưới mái hiên'
-            : 'Ban công đón nắng với giàn phơi đang đưa ra ngoài'
-        }
+        alt="Quần áo trên giàn phơi"
         loading="lazy"
-        className={`w-full h-full object-cover transition-all duration-500 ${
-          isRaining ? 'brightness-90 saturate-75' : 'brightness-100'
-        }`}
+        className="w-full h-full object-cover"
       />
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(28,36,27,0.06) 0%, rgba(28,36,27,0.38) 100%)'
-        }}
+        style={{ backgroundColor: isRaining ? 'rgba(28,36,27,0.26)' : 'rgba(28,36,27,0.12)' }}
       />
       <span
         className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"
@@ -273,8 +254,8 @@ export const ClotheslineControlCard = memo(function ClotheslineControlCard({
         </span>
       </div>
 
-      {/* Editorial Sunny Balcony Photo Container */}
-      <div className="relative overflow-hidden h-[138px]">
+
+      <div className="relative overflow-hidden w-full aspect-[3.2]">
         <ClotheslineAnimation isRetracted={isRetracted} isRaining={isRaining} />
       </div>
 
@@ -319,22 +300,13 @@ export const IrrigationAnimation = memo(function IrrigationAnimation({
     <div className="relative w-full h-full overflow-hidden rounded-[16px] bg-[#252525]">
       <img
         src={deviceGardenPhoto}
-        alt={
-          isPumpOn
-            ? 'Chậu cây xanh trong nắng sáng đang được tưới nước'
-            : 'Chậu cây xanh tối giản trong ánh nắng tự nhiên'
-        }
+        alt="Vòi phun tưới vườn"
         loading="lazy"
-        className={`w-full h-full object-cover transition-all duration-500 ${
-          isPumpOn ? 'scale-[1.03] saturate-110' : 'scale-100'
-        }`}
+        className="w-full h-full object-cover"
       />
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(28,36,27,0.06) 0%, rgba(28,36,27,0.38) 100%)'
-        }}
+        style={{ backgroundColor: 'rgba(28,36,27,0.14)' }}
       />
       <span
         className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"
@@ -402,8 +374,8 @@ export const GardenControlCard = memo(function GardenControlCard({
         />
       </div>
 
-      {/* Editorial Botanical Garden Photo Container */}
-      <div className="relative overflow-hidden h-[138px]">
+
+      <div className="relative overflow-hidden w-full aspect-[3.2]">
         <IrrigationAnimation isPumpOn={isPumpOn} isPumpLocked={isPumpLocked} />
       </div>
 
@@ -517,25 +489,17 @@ export const SecurityControlCard = memo(function SecurityControlCard({
         </button>
       </div>
 
-      {/* Editorial Home Entryway & Security Photo */}
-      <div className="relative overflow-hidden rounded-[16px] h-[138px] bg-[#252525]">
+
+      <div className="relative overflow-hidden rounded-[16px] w-full aspect-[3.2] bg-[#252525]">
         <img
           src={deviceSecurityPhoto}
-          alt={
-            isFire
-              ? 'Lối vào ngôi nhà đang ở trạng thái cảnh báo cháy khẩn cấp'
-              : 'Lối vào ngôi nhà tối giản đang ở trạng thái an toàn'
-          }
+          alt="Camera an ninh trong nhà"
           loading="lazy"
           className="w-full h-full object-cover"
         />
         <div
           className="absolute inset-0 pointer-events-none"
-          style={{
-            background: isAlertActive
-              ? 'linear-gradient(180deg, rgba(200,92,92,0.22) 0%, rgba(160,45,45,0.52) 100%)'
-              : 'linear-gradient(180deg, rgba(28,36,27,0.06) 0%, rgba(28,36,27,0.38) 100%)'
-          }}
+          style={{ backgroundColor: isAlertActive ? 'rgba(185,58,58,0.34)' : 'rgba(28,36,27,0.14)' }}
         />
         <span
           className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"

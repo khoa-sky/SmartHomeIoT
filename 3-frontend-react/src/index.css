@@ -763,7 +763,7 @@ html.dark {
   }
   .login-room {
     min-height: 0;
-    object-position: center 55%;
+    object-position: center;
   }
   .login-caption {
     display: none;

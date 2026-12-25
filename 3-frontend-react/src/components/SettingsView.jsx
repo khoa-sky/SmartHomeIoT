@@ -15,7 +15,7 @@ import {
 import { downloadCsvReport, getWebAccessUrl } from '../services/apiClient';
 
 /**
- * Apple-Settings-style Grouped Configuration Page for Sora Home 2.0
+ * Apple-Settings-style Grouped Configuration Page for Sora Home
  */
 const SettingsView = memo(function SettingsView({
   theme,
@@ -31,7 +31,7 @@ const SettingsView = memo(function SettingsView({
 }) {
   return (
     <div className="space-y-6 max-w-4xl aura-page-enter">
-      {/* Top Banner: Sora Home 2.0 Edition Card */}
+      {/* Top Banner: Sora Home Edition Card */}
       <div className="aura-card p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div
@@ -53,7 +53,7 @@ const SettingsView = memo(function SettingsView({
               </h2>
             </div>
             <p style={{ color: 'var(--text-secondary)' }} className="text-[12px] mt-0.5">
-              Vietduino ESP32 (N16) • ASP.NET Core 8.0 SignalR • React &amp; Tailwind Luxury UI
+              Phiên bản 1.1.0 · Vietduino ESP32
             </p>
           </div>
         </div>
