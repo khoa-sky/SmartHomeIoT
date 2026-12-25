@@ -89,7 +89,7 @@ function playBrowserAlarmBeep() {
   }
 }
 
-export default function App() {
+export default function App({ networkTransport = null }) {
   const [authRequired, setAuthRequired] = useState(null);
   const [accessToken, updateAccessToken] = useState('');
   const [accountName, setAccountName] = useState('');
@@ -996,6 +996,8 @@ export default function App() {
           {activeNav === 'settings' && session && <AccountSettings emailRecoveryEnabled={emailRecoveryEnabled} role={session.role} signOut={signOut}/>}
           {activeNav === 'settings' ? (
             <SettingsView
+              session={session}
+              networkTransport={networkTransport}
               theme={theme}
               onToggleTheme={toggleTheme}
               soundEnabled={soundEnabled}

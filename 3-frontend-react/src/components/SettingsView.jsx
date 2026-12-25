@@ -1,3 +1,4 @@
+import NetworkManager from './NetworkManager';
 import React, { memo } from 'react';
 import {
   Wifi,
@@ -18,6 +19,8 @@ import { downloadCsvReport, getWebAccessUrl } from '../services/apiClient';
  */
 const SettingsView = memo(function SettingsView({
   theme,
+  session,
+  networkTransport,
   onToggleTheme,
   soundEnabled,
   onToggleSound,
@@ -70,6 +73,8 @@ const SettingsView = memo(function SettingsView({
           <span>{telemetry.online ? 'ESP32 Trực tuyến' : 'Chế độ chờ MQTT'}</span>
         </span>
       </div>
+
+      <NetworkManager session={session} online={telemetry.online} lastSeen={telemetry.lastUpdated} transport={networkTransport} />
 
       {/* Group 1: Appearance & Audio Alerts (Apple Settings Style) */}
       <section className="space-y-2.5">
