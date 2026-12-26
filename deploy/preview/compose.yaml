@@ -54,6 +54,7 @@ services:
       MqttSettings__TelemetryTopic: preview/telemetry
       MqttSettings__CommandTopic: preview/command
       Push__Simulation: "true"
+      Preview__PasswordOnly: "true"
       Network__Enabled: "false"
       SSL_CERT_FILE: /etc/ssl/preview.crt
   simulator:

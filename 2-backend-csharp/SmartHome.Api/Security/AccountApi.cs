@@ -153,7 +153,15 @@ internal sealed class AccountOperation(HttpContext http,NpgsqlConnection db, Acc
         var devices=await db.Rows("select id from access_v2.devices where role=$1 and proof=$2 and not revoked",role,Hash(Proof(Trust, "deviceToken")));
         var label=Get("device").Trim();
         if(label.Length is <1 or >80)label="Trình duyệt Web";
-        if(role=="admin"&&devices.Count==0){
+        // This opt-in is valid only for the isolated simulator deployment.
+        var previewLogin = !Mobile && (string)a["username"] == "preview"
+            && cfg.GetValue<bool>("Preview:PasswordOnly")
+            && cfg["Public:BaseUrl"] == "https://preview.smarthome-4ae.duckdns.org"
+            && cfg["MqttSettings:Host"] == "preview-broker"
+            && cfg["MqttSettings:CommandTopic"] == "preview/command"
+            && cfg["MqttSettings:TelemetryTopic"] == "preview/telemetry"
+            && cfg["Network:Enabled"] == "false" && cfg.GetValue<bool>("Push:Simulation");
+        if(role=="admin"&&devices.Count==0&&!previewLogin){
             var code=Get("code");
             if(code=="")return Results.Ok(new{status="mfa_required"});
             var totp=new Totp(Base32Encoding.ToBytes(cfg["Accounts:TotpSecret"]!));

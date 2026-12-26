@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { downloadCsvReport } from '../services/apiClient';
 import { getEventLogId } from '../utils/eventLogs';
+import './audit-log.css';
 
 const timeShortFormatter = new Intl.DateTimeFormat('vi-VN', {
   hour: '2-digit',
@@ -656,8 +657,8 @@ const AnalyticsView = memo(function AnalyticsView({
         </div>
       </div>
 
-      {/* Full System Audit Logs Table */}
-      <div className="aura-card p-6 space-y-4">
+      {/* The same event data is laid out as a compact list on phones. */}
+      <div className="audit-log aura-card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3
@@ -671,7 +672,7 @@ const AnalyticsView = memo(function AnalyticsView({
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="audit-actions flex items-center gap-2">
             <button
               type="button"
               onClick={onRefresh}
@@ -702,10 +703,17 @@ const AnalyticsView = memo(function AnalyticsView({
 
         {/* Category Filter Pills & Search Input */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <label className="audit-select">
+            <span className="sr-only">Danh mục sự kiện</span>
+            <select value={logFilter} onChange={e => setLogFilter(e.target.value)}>
+              {LOG_FILTER_TABS.map(tab => <option key={tab.id} value={tab.id}>{tab.id === 'ALL' ? 'Tất cả danh mục' : tab.label}</option>)}
+            </select>
+          </label>
+          <div className="audit-tabs flex flex-wrap items-center gap-1.5">
             {LOG_FILTER_TABS.map((tab) => (
               <button
                 key={tab.id}
+                aria-pressed={logFilter === tab.id}
                 type="button"
                 onClick={() => setLogFilter(tab.id)}
                 style={{
@@ -752,9 +760,9 @@ const AnalyticsView = memo(function AnalyticsView({
         {/* Table */}
         <div
           style={{ borderColor: 'var(--border-color)' }}
-          className="overflow-x-auto max-h-96 overflow-y-auto rounded-[12px] border"
+          className="audit-scroll overflow-x-auto max-h-96 overflow-y-auto rounded-[12px] border"
         >
-          <table className="w-full text-left text-[12px]">
+          <table aria-label="Nhật ký sự kiện" className="w-full text-left text-[12px]">
             <thead
               style={{
                 backgroundColor: 'var(--bg-elevated)',
@@ -815,14 +823,14 @@ const AnalyticsView = memo(function AnalyticsView({
                         }}
                         className="px-2 py-0.5 rounded-[6px] text-[11px] font-medium"
                       >
-                        {item.category}
+                        {LOG_FILTER_TABS.find(tab => tab.id === item.category)?.label || item.category}
                       </span>
                     </td>
                     <td
                       style={{ color: 'var(--text-secondary)' }}
                       className="py-2.5 px-4 whitespace-nowrap"
                     >
-                      {item.source}
+                      <span className="audit-source-label">Nguồn · </span>{item.source}
                     </td>
                     <td
                       style={{ color: 'var(--text-primary)' }}

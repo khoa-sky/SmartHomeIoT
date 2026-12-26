@@ -14,7 +14,7 @@ Bản thử chỉ có dữ liệu mô phỏng, không nối bo thật. Dùng đ�
 
 Từ 3-frontend-react chạy npm ci, npm test. Chỉ khi build mô phỏng mới đặt biến môi trường VITE_SORA_SIMULATION=true trước npm run build. Bản tích hợp thật phải bỏ biến đó hoàn toàn và kiểm tra không có mã preview trong bundle. Không dùng dist còn lại của lần build trước.
 
-Từ deploy/preview chạy `python -B -m unittest test_simulator.py`. Trên máy người phụ trách, `python -B verify_browser.py <thư-mục-riêng>` yêu cầu Playwright, Edge, cryptography và tài khoản thử đã khởi tạo. Lệnh thử đăng nhập, thay đổi đèn giả hai lần, mô phỏng PIR, kiểm tra Wi-Fi và trang ngoại tuyến. Không chạy song song hai lần trong một chu kỳ mã xác thực.
+Từ deploy/preview chạy `python -B -m unittest test_simulator.py`. Trên máy người phụ trách, `python -B verify_browser.py <thư-mục-riêng>` yêu cầu Playwright, Edge và tài khoản thử đã khởi tạo. Lệnh thử đăng nhập bằng mật khẩu, kiểm tra nhật ký ở 6 chiều rộng, thay đổi đèn giả hai lần, mô phỏng PIR, kiểm tra Wi-Fi và trang ngoại tuyến. Chỉ bật Preview__PasswordOnly cho tài khoản web preview trên tên miền thử với broker và topic riêng, Push mô phỏng và Network tắt. Tắt cờ và tạo lại preview-api để yêu cầu OTP trên trình duyệt mới.
 
 ## Tái tạo khi cần môi trường hoàn toàn mới
 

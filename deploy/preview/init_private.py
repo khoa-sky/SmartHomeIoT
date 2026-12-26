@@ -43,6 +43,6 @@ save('Dang-nhap.txt',f"""Sora Home 1.3.0 · Chỉ dành cho môi trường mô p
 https://preview.smarthome-4ae.duckdns.org/
 Tên đăng nhập: preview
 Mật khẩu: {admin}
-Khóa thiết lập ứng dụng xác thực TOTP (nhập thủ công, mã 6 số, 30 giây): {totp}
+Đăng nhập Preview chỉ cần tên và mật khẩu.
 Giữ riêng tệp này. Không dùng thông tin tài khoản nhà thật trên bản thử.
 """)
