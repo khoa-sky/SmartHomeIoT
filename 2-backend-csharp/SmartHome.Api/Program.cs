@@ -12,6 +12,11 @@ var builder = WebApplication.CreateBuilder(args);
 // 1. Đăng ký Controllers, SignalR và bảo vệ API khi chạy Production.
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
+if(AccountStore.Enabled(builder.Configuration)){
+    builder.Services.AddSingleton<AccountStore>();
+    builder.Services.AddSingleton<AccountConnections>();
+    builder.Services.AddSingleton<IAccountMailer,AccountMailer>();
+}
 bool authRequired = builder.AddSmartHomeAuth();
 if (authRequired &&
     (!builder.Configuration.GetValue<bool>("MqttSettings:UseTls") ||
@@ -26,6 +31,12 @@ if (authRequired &&
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("push-test", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit=3, Window=TimeSpan.FromMinutes(1), QueueLimit=0 }));
+    options.AddPolicy("wifi", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit=80, Window=TimeSpan.FromMinutes(1), QueueLimit=0 }));
     options.AddPolicy("login", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions
@@ -62,11 +73,14 @@ builder.Services.AddCors(options =>
 
 // 3. Đăng ký Kiến trúc 3 Lớp (Data Access Layer & Business Service Layer)
 builder.Services.AddSmartHomeStorage(builder.Configuration);
+builder.Services.AddSingleton<PushWorker>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<PushWorker>());
 builder.Services.AddSingleton<MqttWorkerService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<MqttWorkerService>());
 
 var app = builder.Build();
 app.Services.InitializeSmartHomeStorage();
+if(AccountStore.Enabled(builder.Configuration))await app.Services.GetRequiredService<AccountStore>().Initialize();
 
 app.UseForwardedHeaders();
 app.UseRouting();
@@ -78,6 +92,8 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHub<SmartHomeHub>("/hubs/smarthome", options => options.CloseOnAuthenticationExpiration = authRequired);
 app.MapSmartHomeAuth();
+app.MapWifiRelay();
+app.MapPush();
 
 // Tự động tìm địa chỉ IPv4 mạng LAN hiện tại của Laptop để kết nối từ Điện thoại
 string lanIp = GetLocalLanIp();
@@ -87,6 +103,8 @@ Func<HttpContext, IResult> systemInfo = context => Results.Ok(new
     system = "Smart Home & Smart Garden IoT Backend (C# ASP.NET Core 3-Layer)",
     status = "RUNNING",
     authRequired,
+    accountAccess = AccountStore.Enabled(builder.Configuration),
+    emailRecoveryEnabled = !string.IsNullOrWhiteSpace(builder.Configuration["Accounts:Mail:Host"]),
     lanIpAddress = lanIp,
     publicUrl = builder.Configuration["Public:BaseUrl"] ?? $"{context.Request.Scheme}://{context.Request.Host}",
     mobileLanUrl = authRequired ? null : $"http://{lanIp}:5000",

@@ -70,3 +70,14 @@ test('refuse unknown operations, fail closed after authorization changes', async
 test('reject missing saved profile IDs rather than issue an ambiguous delete', () => {
   assert.equal(canRemove({networks: [{ssid:'Home'}, {ssid:'Garden'}], activeId:null}, undefined), false)
 })
+
+test('scan results preserve exact SSIDs, remove saved names, select the strongest match and sort by RSSI', async () => {
+  const { separateNetworks } = await import('../src/services/network.js')
+  const { byName, available } = separateNetworks([
+    {ssid:'Home',rssi:-41}, {ssid:'home',rssi:-75}, {ssid:'home',rssi:-53,secured:true},
+    {ssid:'home ',rssi:-66}, {ssid:'',rssi:-10}, {ssid:'Guest',rssi:-45,secured:false},
+  ], [{ssid:'Home'}])
+  assert.deepEqual(available.map(row => row.ssid), ['Guest','home','home '])
+  assert.equal(byName.get('home').secured, true)
+  assert.equal(byName.get('Guest').secured, false)
+})

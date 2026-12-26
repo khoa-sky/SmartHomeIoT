@@ -1,0 +1,9 @@
+.sora-pwa{background:var(--bg-card,var(--bg-secondary));border:1px solid var(--border-color);border-radius:22px;padding:clamp(16px,3vw,26px);margin-block:18px;color:var(--text-primary);overflow-wrap:anywhere}
+.sora-pwa h3,.sora-pwa .pwa-line{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650}
+.sora-pwa h3 svg{flex:none}
+.sora-pwa h3+h3,.sora-pwa h3:not(:first-child){margin-top:20px;padding-top:20px;border-top:1px solid var(--border-color)}
+.sora-pwa p:not(:empty){font-size:14px;line-height:1.6;color:var(--text-secondary);margin-top:8px;max-width:64ch}
+.sora-pwa .pwa-line{justify-content:space-between;min-height:54px;font-weight:500}
+.sora-pwa .pwa-action{display:block;margin-top:12px;background:#315b40;color:white;border-radius:14px;padding:10px 16px;min-height:44px;font-weight:600;font-size:14px}
+.sora-pwa button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.sora-pwa button:disabled{opacity:.6}

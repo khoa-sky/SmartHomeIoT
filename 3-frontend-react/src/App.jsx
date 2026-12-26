@@ -1,5 +1,7 @@
+import { fireStatus, acceptPacket, liveWindow } from './fireStatus.mjs';
 import AccountLogin from './components/AccountLogin';
-import AccountSettings from './components/AccountSettings';
+import { readPreference, savePreference } from './utils/display';
+import './components/shell.css';
 import { accountRequest } from './services/accounts';
 import LoginScreen from './components/LoginScreen';
 import React, { useEffect, useState, useRef } from 'react';
@@ -16,55 +18,26 @@ import {
   clearEventLogs,
   login,
   setAccessToken,
-  getWebAccessUrl
 } from './services/apiClient';
 import {
   dedupeEventLogs,
-  getEventLogId,
   mergeEventLogs,
   upsertEventLog
 } from './utils/eventLogs';
 import { nextFireDismissed, shouldShowFireAlert } from './utils/fireAlert';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
-import SensorOverviewGrid from './components/SensorOverviewGrid';
-import LivingRoomCard from './components/LivingRoomCard';
-import AnalyticsCard from './components/AnalyticsCard';
-import CircularGauge from './components/CircularGauge';
-import SmartDeviceList from './components/SmartDeviceList';
-import {
-  LightingControlCard,
-  ClotheslineControlCard,
-  GardenControlCard,
-  SecurityControlCard
-} from './components/DeviceControlPanels';
+import HomePanels from './components/DeviceControlPanels';
+import { confirmed, feedback } from './utils/commandFeedback';
 import AnalyticsView from './components/AnalyticsView';
 import SettingsView from './components/SettingsView';
 import {
   ShieldAlert,
-  ShieldCheck,
   Volume2,
   VolumeX,
   CheckCircle2,
   AlertTriangle,
-  Smartphone,
-  Sprout,
-  Cpu,
-  Clock,
-  X
 } from 'lucide-react';
-
-const timeShortFormatter = new Intl.DateTimeFormat('vi-VN', {
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit'
-});
-
-function formatShortTime(ts) {
-  if (!ts) return '—';
-  const d = new Date(ts);
-  return Number.isNaN(d.getTime()) ? '—' : timeShortFormatter.format(d);
-}
 
 // Phát tiếng còi cảnh báo cháy qua Web Audio API
 function playBrowserAlarmBeep() {
@@ -89,7 +62,8 @@ function playBrowserAlarmBeep() {
   }
 }
 
-export default function App({ networkTransport = null }) {
+import { disablePush } from './services/pwa'
+export default function App({ networkTransport = null, PreviewPanel }) {
   const [authRequired, setAuthRequired] = useState(null);
   const [accessToken, updateAccessToken] = useState('');
   const [accountName, setAccountName] = useState('');
@@ -218,7 +192,8 @@ export default function App({ networkTransport = null }) {
     lastPacketReceived: null
   });
 
-  const [telemetry, setTelemetry] = useState({
+  const [firstLoad, setFirstLoad] = useState(true);
+  const [packet, setTelemetry] = useState({
     temp: null,
     hum: null,
     soil: null,
@@ -254,11 +229,40 @@ export default function App({ networkTransport = null }) {
   const [history, setHistory] = useState([]);
   const [logs, setLogs] = useState([]);
 
+  const telemetry = fireStatus(packet);
+  useEffect(() => {
+    if (!packet.online) return;
+    const remaining = Date.parse(packet.lastUpdated) + liveWindow - Date.now();
+    if (!(remaining > 0 && remaining <= liveWindow * 2)) return;
+    const timer = setTimeout(() => {
+      setTelemetry(current => current === packet ? { ...current, online: false } : current);
+    }, remaining);
+    return () => clearTimeout(timer);
+  }, [packet]);
   const [fireDismissed, setFireDismissed] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [pendingCmd, setPendingCmd] = useState(null);
   const [toast, setToast] = useState(null);
-  const [networkModalOpen, setNetworkModalOpen] = useState(false);
+  const [section, setSection] = useState('network');
+  const preferenceKey = 'sora.user.' + encodeURIComponent(accountName || '') + '.' + (session?.role || 'local');
+  const [photo, setPhoto] = useState(null);
+  useEffect(() => {
+    setPhoto({ key:preferenceKey, value:readPreference(preferenceKey + '.photo',0) });
+  },[preferenceKey]);
+  const avatar = photo?.key === preferenceKey ? photo.value : 0;
+  function saveAvatar(value) {
+    if (!savePreference(preferenceKey + '.photo',value)) return false;
+    setPhoto({key:preferenceKey,value});
+    return true;
+  }
+  async function logout() {
+    if (!window.confirm('Đăng xuất khỏi Sora Home trên trình duyệt này?')) return;
+    try {
+      await disablePush().catch(() => {});
+      if (session) await accountRequest('auth/logout',{});
+      signOut();
+    } catch { showToast('Chưa đăng xuất được. Hãy kiểm tra kết nối.', 'warning'); }
+  }
   const [confirmClearModal, setConfirmClearModal] = useState(false);
 
   const prevTelemetryRef = useRef(null);
@@ -283,32 +287,7 @@ export default function App({ networkTransport = null }) {
     const connection = createHubConnection();
 
     connection.on(HUB_EVENTS.TELEMETRY, (data) => {
-      if (disposed || !data) return;
-      const prev = prevTelemetryRef.current;
-      if (prev) {
-        if (prev.lightOn !== data.lightOn) {
-          showToast(
-            data.lightOn
-              ? 'Đèn phòng khách (IO32) đã bật sáng'
-              : 'Đèn phòng khách (IO32) đã tắt',
-            'accent'
-          );
-        } else if (prev.pirLocked !== data.pirLocked) {
-          showToast(
-            data.pirLocked
-              ? 'Đã khóa cảm biến PIR (Chế độ ngủ)'
-              : 'Đã mở khóa cảm biến PIR tự động',
-            'success'
-          );
-        } else if (prev.rain !== data.rain) {
-          showToast(
-            data.rain
-              ? 'Phát hiện trời mưa — Giàn phơi tự động thu vào (165°)'
-              : 'Trời đã khô ráo — Giàn phơi đưa ra ngoài (15°)',
-            'warning'
-          );
-        }
-      }
+      if (disposed || !data || !acceptPacket(prevTelemetryRef.current, data)) return;
       prevTelemetryRef.current = data;
 
       setTelemetry(data);
@@ -409,7 +388,7 @@ export default function App({ networkTransport = null }) {
           prev.pumpLocked !== latest.pumpLocked ||
           prev.online !== latest.online;
 
-        if (hasNewTimestamp || hasValueDiff) {
+        if ((hasNewTimestamp || hasValueDiff) && acceptPacket(prev, latest)) {
           prevTelemetryRef.current = latest;
           setTelemetry(latest);
           if (hasValueDiff) {
@@ -478,7 +457,7 @@ export default function App({ networkTransport = null }) {
         setLanIp(window.location.hostname);
       }
 
-      if (st) {
+      if (st && acceptPacket(prevTelemetryRef.current, st)) {
         prevTelemetryRef.current = st;
         setTelemetry(st);
       }
@@ -496,6 +475,7 @@ export default function App({ networkTransport = null }) {
     } catch {
       // Đợi Backend C# khởi động
     } finally {
+      setFirstLoad(false);
       inFlightLogFetchCountRef.current = Math.max(0, inFlightLogFetchCountRef.current - 1);
       if (inFlightLogFetchCountRef.current === 0) {
         inFlightRealtimeLogsRef.current = [];
@@ -503,31 +483,78 @@ export default function App({ networkTransport = null }) {
     }
   }
 
-  async function handleCommand(cmd, value, label) {
-    const key = `${cmd}:${value}`;
+  const request = useRef(null);
+  const [waiting, setWaiting] = useState(null);
+  const [testing, setTesting] = useState(false);
+  const alarmTimer = useRef(null);
+
+  function finishCommand() {
+    clearTimeout(request.current?.timer);
+    request.current = null;
+    setWaiting(null);
+    setPendingCmd(null);
+  }
+
+  useEffect(() => {
+    finishCommand();
+    setTesting(false);
+    return () => {
+      clearTimeout(alarmTimer.current);
+      clearTimeout(request.current?.timer);
+      request.current = null;
+    };
+  }, [Boolean(accessToken)]);
+
+  useEffect(() => {
+    if (!waiting || waiting !== request.current || !confirmed(waiting, fireStatus(packet))) return;
+    finishCommand();
+    showToast(feedback[waiting.key][1], 'success');
+  }, [waiting, packet]);
+
+  async function handleCommand(cmd, value) {
+    const key = cmd + ':' + value;
+    const device = fireStatus(prevTelemetryRef.current ?? packet);
+    const pending = request.current?.key;
+    if (!device.online) {
+      showToast('Chưa có dữ liệu mới. Hãy kiểm tra kết nối của thiết bị.', 'warning');
+      return;
+    }
+    if (pending === key || (device.fireAlert && key !== 'PUMP:STOP') ||
+        (pending && key !== 'PUMP:STOP' && key !== 'ALARM_TEST:OFF') ||
+        (key === 'PUMP:START' && (device.pumpLocked || device.pumpOn))) {
+      showToast(device.fireAlert ? 'Đang có cảnh báo cháy.' : pending ? 'Đang chờ thiết bị phản hồi.' : 'Hãy kiểm tra trạng thái thiết bị.', 'warning');
+      return;
+    }
+    clearTimeout(request.current?.timer);
+    const op = { key, cmd, value, after: Date.parse(device.lastUpdated) };
+    request.current = op;
+    setWaiting(null);
     setPendingCmd(key);
+    op.timer = setTimeout(() => {
+      if (request.current !== op) return;
+      finishCommand();
+      showToast('Chưa xác nhận được kết quả. Hãy kiểm tra thiết bị trước khi thử lại.', 'warning');
+    }, 8000);
+    showToast(feedback[key][0]);
     try {
       const res = await sendDeviceCommand(cmd, value);
-      if (res?.brokerDelivered === false) {
-        showToast(
-          `Chưa gửi được lệnh ${cmd}:${value} tới MQTT Broker. Hãy kiểm tra kết nối Broker / ESP32.`,
-          'warning'
-        );
+      if (request.current !== op) return;
+      if (res?.brokerDelivered !== true) throw new Error();
+      if (cmd === 'ALARM_TEST') {
+        clearTimeout(alarmTimer.current);
+        setTesting(value === 'ON');
+        if (value === 'ON') alarmTimer.current = setTimeout(() => setTesting(false), 2000);
+        finishCommand();
+        showToast(value === 'ON' ? 'Đã gửi yêu cầu thử còi.' : 'Đã gửi yêu cầu dừng thử còi.');
         return;
       }
-      if (res?.latestState) {
-        prevTelemetryRef.current = res.latestState;
-        setTelemetry(res.latestState);
-      }
-      showToast(`Đã gửi ${cmd}: ${value} tới broker; chờ thiết bị cập nhật.`, 'success');
-    } catch (err) {
-      showToast(
-        err.message ||
-          'Chưa kết nối được Backend C# (cổng 5000). Hãy khởi động Server C# trước.',
-        'danger'
-      );
-    } finally {
-      setPendingCmd(null);
+      const snapshot = Date.parse(res.latestState?.lastUpdated);
+      if (Number.isFinite(snapshot)) op.after = Math.max(op.after, snapshot);
+      setWaiting(op);
+    } catch {
+      if (request.current !== op) return;
+      finishCommand();
+      showToast('Chưa xác nhận được yêu cầu. Hãy kiểm tra kết nối và trạng thái thiết bị.', 'warning');
     }
   }
 
@@ -551,7 +578,7 @@ export default function App({ networkTransport = null }) {
         );
       }
     } catch {
-      showToast('Không thể đặt lại nhật ký. Hãy kiểm tra kết nối Server C#.', 'danger');
+      showToast('Chưa đặt lại được nhật ký. Hãy kiểm tra kết nối.', 'danger');
     }
   }
 
@@ -559,21 +586,31 @@ export default function App({ networkTransport = null }) {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }
 
-  function handleSelectNav(id) {
+  function handleSelectNav(id, group = 'network') {
+    if (id === 'settings') setSection(group);
+    window.scrollTo(0,0);
     setActiveNav(id);
     if (id === 'analytics') loadInitialData();
   }
 
-  const securityLogs = logs
-    .filter((l) => l.category === 'BAO_CHAY' || l.category === 'PIR')
-    .slice(0, 6);
-
-  const gardenLogs = logs
-    .filter((l) => l.category === 'TUOI_CAY' || l.category === 'GIAN_PHOI')
-    .slice(0, 5);
+  useEffect(() => {
+    if (!accessToken || !navigator.serviceWorker) return
+    function openAlert(event) {
+      if (event?.data === 'sora-alert' || location.hash === '#sora-alert') {
+        setActiveNav('security')
+        if (location.hash === '#sora-alert') window.history.replaceState(null,'',location.pathname)
+      }
+    }
+    openAlert()
+    navigator.serviceWorker.addEventListener('message',openAlert)
+    return () => navigator.serviceWorker.removeEventListener('message',openAlert)
+  },[accessToken])
 
   if (authRequired !== false && !accessToken) {
-    if(accounts && authRequired===true) return <AccountLogin emailRecoveryEnabled={emailRecoveryEnabled} onSession={accept}/>;
+    if(accounts && authRequired===true) return <>
+      {PreviewPanel && <div className="preview-note">Mô phỏng · Chỉ dùng tài khoản thử</div>}
+      <AccountLogin emailRecoveryEnabled={emailRecoveryEnabled} onSession={accept}/>
+    </>;
     return <LoginScreen status={authRequired} busy={loggingIn} error={loginError}
       onSubmit={handleLogin} onRetry={() => { setAuthRequired(null); setAttempt(n => n + 1); }} />;
   }
@@ -586,398 +623,45 @@ export default function App({ networkTransport = null }) {
       }}
       className="min-h-screen flex transition-colors duration-300"
     >
-      {/* COMPACT 88PX ICON SIDEBAR NAVIGATION */}
       <Sidebar
         activeNav={activeNav}
         onSelectNav={handleSelectNav}
         mobileOpen={mobileMenuOpen}
+        onOpenMobile={() => setMobileMenuOpen(true)}
         onCloseMobile={() => setMobileMenuOpen(false)}
-        online={telemetry.online}
-        hubStatus={hubStatus}
-        lanIp={lanIp}
       />
 
       {/* MAIN CONTENT AREA */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div inert={mobileMenuOpen ? '' : undefined} className="flex-1 flex flex-col min-w-0">
+        {PreviewPanel && <PreviewPanel admin={session?.role === "admin"} />}
         <Header
           accountName={accountName}
           activeNav={activeNav}
           theme={theme}
           onToggleTheme={toggleTheme}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          onOpenNetworkModal={() => setNetworkModalOpen(true)}
+          avatar={avatar} preferenceKey={preferenceKey}
+          onLogout={accessToken ? logout : null}
           telemetry={telemetry}
           hubStatus={hubStatus}
-          lanIp={lanIp}
           recentLogs={logs}
           onSelectNav={handleSelectNav}
         />
 
-        <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4 pb-10 space-y-4">
-          {/* ================================================================
-              1. OVERVIEW DASHBOARD — REFERENCE 12-COLUMN ASYMMETRIC BENTO GRID
-                 - Top Row: 4 Clean SensorSummaryCards
-                 - Main 12-Col Bento Grid:
-                     * Left (5 cols): Scandinavian LivingRoomCard + Sage AnalyticsCard
-                     * Center (4 cols): 270° CircularGauge (Soil Moisture & Pump)
-                     * Right (3 cols): SmartDeviceList ("Thiết bị trong nhà" + "Xem tất cả thiết bị")
-                 - Bottom Row: 4 Studio 3D Matte Clay Device Visual Cards
-              ================================================================ */}
-          {activeNav === 'overview' ? (
-            <div className="space-y-4 aura-page-enter">
-              {/* Row 1: 4 Sensor Summary Cards */}
-              <SensorOverviewGrid telemetry={telemetry} history={history} />
-
-              {/* Row 2: 12-Column Asymmetric Bento Grid (5 - 4 - 3) */}
-              <section
-                aria-label="Không gian điều phối trung tâm Bento Grid"
-                className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
-              >
-                {/* Left 5 Columns: Living Room Interior + Sage Bar Chart */}
-                <div className="lg:col-span-5 flex flex-col gap-4">
-                  <LivingRoomCard
-                    telemetry={telemetry}
-                    pendingCmd={pendingCmd}
-                    onCommand={handleCommand}
-                  />
-                  <AnalyticsCard
-                    history={history}
-                    summary={summary}
-                    onOpenFullAnalytics={() => handleSelectNav('analytics')}
-                  />
-                </div>
-
-                {/* Center 4 Columns: 270-Degree Circular Gauge */}
-                <div className="lg:col-span-4">
-                  <CircularGauge
-                    telemetry={telemetry}
-                    pendingCmd={pendingCmd}
-                    onCommand={handleCommand}
-                  />
-                </div>
-
-                {/* Right 3 Columns: Thiết bị trong nhà Directory */}
-                <div className="lg:col-span-3">
-                  <SmartDeviceList
-                    telemetry={telemetry}
-                    onSelectNav={handleSelectNav}
-                  />
-                </div>
-              </section>
-
-              {/* Row 3: 4 Studio 3D Matte Product Device Cards */}
-              <section
-                aria-label="Điều khiển nhanh thiết bị 3D"
-                className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
-              >
-                <LightingControlCard
-                  telemetry={telemetry}
-                  pendingCmd={pendingCmd}
-                  onCommand={handleCommand}
-                />
-                <ClotheslineControlCard
-                  telemetry={telemetry}
-                  pendingCmd={pendingCmd}
-                  onCommand={handleCommand}
-                />
-                <GardenControlCard
-                  telemetry={telemetry}
-                  pendingCmd={pendingCmd}
-                  onCommand={handleCommand}
-                />
-                <SecurityControlCard
-                  telemetry={telemetry}
-                  pendingCmd={pendingCmd}
-                  onCommand={handleCommand}
-                  soundEnabled={soundEnabled}
-                  onToggleSound={() => setSoundEnabled((s) => !s)}
-                />
-              </section>
+        {telemetry.lastFireNotice && (
+          <aside role="alert" className="mx-4 mt-3 sm:mx-6 lg:mx-8 rounded-xl border border-amber-400 bg-amber-50 px-5 py-4 text-amber-950">
+            <p className="text-sm leading-6">{telemetry.lastFireNotice}</p>
+          </aside>
+        )}
+        <main id="dashboard" className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4 pb-10 space-y-4">
+          {activeNav === 'overview' && firstLoad && !packet.lastUpdated ? (
+            <div className="loading-home" role="status"><span>Đang tải dữ liệu ngôi nhà…</span>
+              <div aria-hidden="true"><i/><i/><i/></div>
             </div>
-          ) : null}
-
-          {/* ================================================================
-              2. DEVICES VIEW: 3D SMART DEVICE CARDS + LIVING ROOM VISUAL
-              ================================================================ */}
-          {activeNav === 'devices' ? (
-            <div className="space-y-4 aura-page-enter">
-              <div className="aura-card p-5 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                  <div
-                    style={{
-                      backgroundColor: 'var(--soft-green)',
-                      color: 'var(--olive-green)'
-                    }}
-                    className="w-10 h-10 rounded-[14px] flex items-center justify-center"
-                  >
-                    <Cpu className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h2
-                      style={{ color: 'var(--text-primary)' }}
-                      className="text-[16px] font-semibold"
-                    >
-                      Danh mục thiết bị thông minh (Thiết bị trong nhà)
-                    </h2>
-                    <p style={{ color: 'var(--text-secondary)' }} className="text-[12px]">
-                      Đồng bộ hai chiều qua MQTT Topic{' '}
-                      <span translate="no" className="font-medium">
-                        {connMeta.commandTopic}
-                      </span>
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                  <span className="aura-subcard px-3 py-1.5 font-semibold" translate="no">
-                    IO32 Light: {telemetry.lightOn ? 'ON' : 'OFF'}
-                  </span>
-                  <span className="aura-subcard px-3 py-1.5 font-semibold" translate="no">
-                    IO27 PIR: {telemetry.pirLocked ? 'LOCKED' : 'AUTO'}
-                  </span>
-                  <span className="aura-subcard px-3 py-1.5 font-semibold" translate="no">
-                    IO33 Servo: {telemetry.servoAngle}° ({telemetry.servoMode})
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <div className="lg:col-span-6">
-                  <LivingRoomCard
-                    telemetry={telemetry}
-                    pendingCmd={pendingCmd}
-                    onCommand={handleCommand}
-                  />
-                </div>
-                <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <LightingControlCard
-                    telemetry={telemetry}
-                    pendingCmd={pendingCmd}
-                    onCommand={handleCommand}
-                  />
-                  <ClotheslineControlCard
-                    telemetry={telemetry}
-                    pendingCmd={pendingCmd}
-                    onCommand={handleCommand}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <GardenControlCard
-                  telemetry={telemetry}
-                  pendingCmd={pendingCmd}
-                  onCommand={handleCommand}
-                />
-                <SecurityControlCard
-                  telemetry={telemetry}
-                  pendingCmd={pendingCmd}
-                  onCommand={handleCommand}
-                  soundEnabled={soundEnabled}
-                  onToggleSound={() => setSoundEnabled((s) => !s)}
-                />
-              </div>
-            </div>
-          ) : null}
-
-          {/* ================================================================
-              3. GARDEN VIEW: 270° CIRCULAR GAUGE + 3D IRRIGATION & CLOTHESLINE
-              ================================================================ */}
-          {activeNav === 'garden' ? (
-            <div className="space-y-4 aura-page-enter">
-              <SensorOverviewGrid telemetry={telemetry} history={history} />
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <div className="lg:col-span-5">
-                  <CircularGauge
-                    telemetry={telemetry}
-                    pendingCmd={pendingCmd}
-                    onCommand={handleCommand}
-                  />
-                </div>
-
-                <div className="lg:col-span-7 flex flex-col justify-between gap-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <GardenControlCard
-                      telemetry={telemetry}
-                      pendingCmd={pendingCmd}
-                      onCommand={handleCommand}
-                    />
-                    <ClotheslineControlCard
-                      telemetry={telemetry}
-                      pendingCmd={pendingCmd}
-                      onCommand={handleCommand}
-                    />
-                  </div>
-
-                  {/* Botanical Irrigation Summary & Recent Activity */}
-                  <div className="aura-card p-5 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <Sprout
-                          className="w-4 h-4"
-                          style={{ color: 'var(--olive-green)' }}
-                          aria-hidden="true"
-                        />
-                        <h3
-                          style={{ color: 'var(--text-primary)' }}
-                          className="text-[14px] font-semibold"
-                        >
-                          Nhật ký tưới tiêu &amp; thời tiết gần nhất
-                        </h3>
-                      </div>
-                      <span
-                        style={{ color: 'var(--text-secondary)' }}
-                        className="text-[11px] tabular-nums"
-                      >
-                        Đã tưới: {summary.totalPumpRuns} đợt (~{summary.estimatedWaterMl} ml)
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      {gardenLogs.length === 0 ? (
-                        <p
-                          style={{ color: 'var(--text-secondary)' }}
-                          className="text-[12px] py-3"
-                        >
-                          Chưa có sự kiện tưới cây hoặc mưa thu giàn phơi trong phiên này.
-                        </p>
-                      ) : (
-                        gardenLogs.slice(0, 3).map((item, idx) => (
-                          <div
-                            key={getEventLogId(item) ?? idx}
-                            className="aura-subcard px-3 py-2 flex items-center justify-between gap-2 text-[12px]"
-                          >
-                            <span
-                              style={{ color: 'var(--text-primary)' }}
-                              className="font-medium truncate"
-                            >
-                              {item.message}
-                            </span>
-                            <span
-                              style={{ color: 'var(--text-secondary)' }}
-                              className="text-[11px] tabular-nums shrink-0"
-                            >
-                              {formatShortTime(item.timestamp)}
-                            </span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {/* ================================================================
-              4. SECURITY VIEW: SECURITY CENTER & PIR MOTION TIMELINE
-              ================================================================ */}
-          {activeNav === 'security' ? (
-            <div className="space-y-4 aura-page-enter">
-              <SensorOverviewGrid telemetry={telemetry} history={history} />
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <div className="lg:col-span-4">
-                  <SecurityControlCard
-                    telemetry={telemetry}
-                    pendingCmd={pendingCmd}
-                    onCommand={handleCommand}
-                    soundEnabled={soundEnabled}
-                    onToggleSound={() => setSoundEnabled((s) => !s)}
-                  />
-                </div>
-                <div className="lg:col-span-4">
-                  <LightingControlCard
-                    telemetry={telemetry}
-                    pendingCmd={pendingCmd}
-                    onCommand={handleCommand}
-                  />
-                </div>
-                <div className="lg:col-span-4">
-                  <SmartDeviceList
-                    telemetry={telemetry}
-                    onSelectNav={handleSelectNav}
-                  />
-                </div>
-              </div>
-
-              {/* Security Event Timeline */}
-              <div className="aura-card p-5 space-y-3.5">
-                <div className="flex items-center gap-3">
-                  <div
-                    style={{
-                      backgroundColor: telemetry.fireAlert
-                        ? 'var(--danger-soft)'
-                        : 'var(--soft-green)',
-                      color: telemetry.fireAlert
-                        ? 'var(--danger)'
-                        : 'var(--olive-green)'
-                    }}
-                    className="w-9 h-9 rounded-[12px] flex items-center justify-center"
-                  >
-                    <ShieldCheck className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h3
-                      style={{ color: 'var(--text-primary)' }}
-                      className="text-[15px] font-semibold"
-                    >
-                      Nhật ký giám sát an ninh &amp; cảm biến PIR
-                    </h3>
-                    <p style={{ color: 'var(--text-secondary)' }} className="text-[12px]">
-                      Phát hiện PIR: {summary.totalPirDetections} lần • Cảnh báo cháy:{' '}
-                      {summary.totalFireAlerts} lần
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                  {securityLogs.length === 0 ? (
-                    <p
-                      style={{ color: 'var(--text-secondary)' }}
-                      className="text-[12px] py-3 md:col-span-2"
-                    >
-                      Hệ thống an ninh ổn định — Chưa ghi nhận cảnh báo cháy hoặc chuyển động bất thường.
-                    </p>
-                  ) : (
-                    securityLogs.map((item, idx) => (
-                      <div
-                        key={getEventLogId(item) ?? idx}
-                        className="aura-subcard p-3 flex items-start justify-between gap-3 text-[12px]"
-                      >
-                        <div className="space-y-0.5 min-w-0">
-                          <p
-                            style={{ color: 'var(--text-primary)' }}
-                            className="font-medium truncate"
-                          >
-                            {item.message}
-                          </p>
-                          <p
-                            style={{ color: 'var(--text-secondary)' }}
-                            className="text-[11px]"
-                          >
-                            {item.category} • {item.source}
-                          </p>
-                        </div>
-                        <span
-                          style={{ color: 'var(--text-muted)' }}
-                          className="text-[11px] tabular-nums shrink-0 flex items-center gap-1"
-                        >
-                          <Clock className="w-3 h-3" aria-hidden="true" />
-                          {formatShortTime(item.timestamp)}
-                        </span>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {/* ================================================================
-              5. ANALYTICS VIEW: CHARTS, ACTIVITY LOGS & CSV EXPORT
-              ================================================================ */}
+          ) : ['overview','devices','garden','security'].includes(activeNav) && (
+            <HomePanels key={activeNav} page={activeNav} data={telemetry} send={handleCommand}
+              pending={pendingCmd} history={history} logs={logs} onSelect={handleSelectNav} testing={testing} />
+          )}
           {activeNav === 'analytics' ? (
             <div className="aura-page-enter">
               <AnalyticsView
@@ -993,11 +677,13 @@ export default function App({ networkTransport = null }) {
           {/* ================================================================
               6. SETTINGS VIEW: APPLE-SETTINGS GROUPED CONFIGURATION
               ================================================================ */}
-          {activeNav === 'settings' && session && <AccountSettings emailRecoveryEnabled={emailRecoveryEnabled} role={session.role} signOut={signOut}/>}
           {activeNav === 'settings' ? (
-            <SettingsView
+            <SettingsView busy={!!pendingCmd} key={preferenceKey} section={section} setSection={setSection}
+              accountName={accountName} avatar={avatar} saveAvatar={saveAvatar}
+              signOut={signOut} emailRecoveryEnabled={emailRecoveryEnabled}
               session={session}
               networkTransport={networkTransport}
+              onDashboard={() => handleSelectNav('overview')}
               theme={theme}
               onToggleTheme={toggleTheme}
               soundEnabled={soundEnabled}
@@ -1014,7 +700,7 @@ export default function App({ networkTransport = null }) {
       {/* TOAST FEEDBACK (ARIA-LIVE) */}
       <div
         aria-live="polite"
-        className="fixed bottom-5 right-5 z-40 max-w-sm pointer-events-none"
+        className="shell-toast fixed bottom-5 right-5 z-40 max-w-sm pointer-events-none"
       >
         {toast ? (
           <div
@@ -1085,17 +771,13 @@ export default function App({ networkTransport = null }) {
                 style={{ color: 'var(--text-primary)' }}
                 className="text-[20px] font-semibold"
               >
-                Phát hiện nguồn nhiệt / lửa tại mạch
+                Cảm biến phát hiện dấu hiệu cháy
               </h2>
               <p
                 style={{ color: 'var(--text-secondary)' }}
                 className="text-[13px] leading-relaxed"
               >
-                Cảm biến lửa hồng ngoại (IO34) ghi nhận chỉ số ADC{' '}
-                <strong style={{ color: 'var(--danger)' }} className="tabular-nums">
-                  {telemetry.flame} (&lt; 15)
-                </strong>
-                . Còi báo động (IO19) và cụm 2 đèn đỏ (IO14) đang kích hoạt, máy bơm đã tự động ngắt.
+                Xác nhận chỉ đóng thông báo này. Tắt âm báo trên trình duyệt không tắt còi tại nhà.
               </p>
             </div>
 
@@ -1134,111 +816,6 @@ export default function App({ networkTransport = null }) {
                 Đã xác nhận cảnh báo
               </button>
             </div>
-          </div>
-        </div>
-      ) : null}
-
-      {/* LAN & MQTT CONNECTION INFO MODAL */}
-      {networkModalOpen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="network-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 overscroll-contain"
-        >
-          <div
-            style={{
-              backgroundColor: 'var(--bg-card)',
-              borderColor: 'var(--border-color)'
-            }}
-            className="border rounded-[24px] max-w-md w-full p-6 space-y-4 shadow-2xl aura-page-enter"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <Smartphone
-                  className="w-5 h-5"
-                  strokeWidth={1.75}
-                  style={{ color: 'var(--olive-green)' }}
-                  aria-hidden="true"
-                />
-                <h2
-                  id="network-modal-title"
-                  style={{ color: 'var(--text-primary)' }}
-                  className="text-[16px] font-semibold"
-                >
-                  Kết nối mạng nội bộ &amp; MQTT Broker
-                </h2>
-              </div>
-              <button
-                type="button"
-                aria-label="Đóng hộp thoại"
-                onClick={() => setNetworkModalOpen(false)}
-                style={{ color: 'var(--text-secondary)' }}
-                className="p-1.5 rounded-[10px] hover:opacity-80"
-              >
-                <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="space-y-2.5">
-              <div className="aura-subcard p-3.5">
-                <p style={{ color: 'var(--text-secondary)' }} className="text-[11px]">
-                  Địa chỉ truy cập Web trên Điện thoại (cùng Wi-Fi)
-                </p>
-                <p
-                  translate="no"
-                  style={{ color: 'var(--text-primary)' }}
-                  className="text-[14px] font-semibold tabular-nums mt-0.5 select-all"
-                >
-                  {getWebAccessUrl(lanIp)}
-                </p>
-              </div>
-
-              <div className="aura-subcard p-3.5">
-                <p style={{ color: 'var(--text-secondary)' }} className="text-[11px]">
-                  Địa chỉ IP Server C# (nhập vào App Mobile React Native)
-                </p>
-                <p
-                  translate="no"
-                  style={{ color: 'var(--text-primary)' }}
-                  className="text-[14px] font-semibold tabular-nums mt-0.5 select-all"
-                >
-                  {lanIp} (Cổng 5000)
-                </p>
-              </div>
-
-              <div className="aura-subcard p-3.5">
-                <p style={{ color: 'var(--text-secondary)' }} className="text-[11px]">
-                  Cấu hình MQTT Broker &amp; Topic
-                </p>
-                <p
-                  translate="no"
-                  style={{ color: 'var(--text-primary)' }}
-                  className="text-[12px] font-semibold tabular-nums mt-0.5"
-                >
-                  {connMeta.brokerHost}:{connMeta.brokerPort}
-                </p>
-                <p
-                  translate="no"
-                  style={{ color: 'var(--text-secondary)' }}
-                  className="text-[11px] tabular-nums mt-0.5"
-                >
-                  {connMeta.telemetryTopic}
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setNetworkModalOpen(false)}
-              style={{
-                backgroundColor: 'var(--olive-green)',
-                color: 'var(--bg-card)'
-              }}
-              className="w-full py-3 aura-btn text-[12px] font-semibold"
-            >
-              Đóng cửa sổ
-            </button>
           </div>
         </div>
       ) : null}

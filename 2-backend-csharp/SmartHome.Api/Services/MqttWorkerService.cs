@@ -14,13 +14,14 @@ namespace SmartHome.Api.Services;
 /// Lớp 2 (Business / Service Layer): Dịch vụ chạy ngầm kết nối MQTT Broker (chuẩn MQTT 3.1.1),
 /// nhận gói tin JSON từ Vietduino ESP32 / MQTTX, đẩy SignalR thời gian thực lên React và lưu lịch sử.
 /// </summary>
-public class MqttWorkerService : BackgroundService
+public partial class MqttWorkerService : BackgroundService
 {
     private readonly ILogger<MqttWorkerService> _logger;
     private readonly IConfiguration _config;
     private readonly SmartHomeRepository _repo;
     private readonly IHubContext<SmartHomeHub> _hub;
 
+    private readonly PushWorker? _push;
     private TcpClient? _tcpClient;
     private Stream? _stream;
     private volatile Stream? _readyStream;
@@ -41,12 +42,13 @@ public class MqttWorkerService : BackgroundService
         ILogger<MqttWorkerService> logger,
         IConfiguration config,
         SmartHomeRepository repo,
-        IHubContext<SmartHomeHub> hub)
+        IHubContext<SmartHomeHub> hub, PushWorker? push = null)
     {
         _logger = logger;
         _config = config;
         _repo = repo;
         _hub = hub;
+        _push = push;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -145,12 +147,19 @@ public class MqttWorkerService : BackgroundService
         byte[] topicBytes = Encoding.UTF8.GetBytes(subscribeTopic);
         using var subMs = new MemoryStream();
         subMs.WriteByte(0x82); // SUBSCRIBE
-        WriteVariableLength(subMs, 2 + 2 + topicBytes.Length + 1);
+        var extra = NetworkDevice == null ? null : Encoding.ASCII.GetBytes(NetworkTopic("response"));
+        WriteVariableLength(subMs, 5 + topicBytes.Length + (extra == null ? 0 : extra.Length+3));
         subMs.Write(new byte[] { 0x00, 0x01 });
         subMs.WriteByte((byte)((topicBytes.Length >> 8) & 0xFF));
         subMs.WriteByte((byte)(topicBytes.Length & 0xFF));
         subMs.Write(topicBytes);
         subMs.WriteByte(0x00); // QoS 0
+        if(extra != null){
+            subMs.WriteByte(0);
+            subMs.WriteByte((byte)extra.Length);
+            subMs.Write(extra);
+            subMs.WriteByte(0);
+        }
 
         await _stream.WriteAsync(subMs.ToArray(), ct);
         await _stream.FlushAsync(ct);
@@ -198,8 +207,10 @@ public class MqttWorkerService : BackgroundService
                 }
                 if (type == 0x90) // SUBACK for the single QoS 0 subscription
                 {
-                    if (remLen != 3 || payloadBuf[0] != 0 || payloadBuf[1] != 1 || payloadBuf[2] != 0)
+                    if (remLen != (NetworkDevice == null ? 3 : 4) || payloadBuf[0] != 0 || payloadBuf[1] != 1 || payloadBuf[2] != 0)
                         throw new IOException("MQTT telemetry subscription was not acknowledged.");
+                    if (remLen == 4 && payloadBuf[3] != 0)
+                        _logger.LogWarning("Network response subscription denied");
                     _readyStream = _stream;
                     _logger.LogInformation("[MQTT OK] Subscribed to {Topic}", TelemetryTopic);
                 }
@@ -216,7 +227,10 @@ public class MqttWorkerService : BackgroundService
                     if (offset < totalRead)
                     {
                         string json = Encoding.UTF8.GetString(payloadBuf, offset, totalRead - offset);
-                        await ProcessIncomingTelemetryAsync(json);
+                        var topic = Encoding.UTF8.GetString(payloadBuf,2,topicLen);
+                        if (topic == TelemetryTopic && (type & 1) == 0) await ProcessIncomingTelemetryAsync(json);
+                        else if (NetworkDevice != null && type == 0x30 && topic == NetworkTopic("response"))
+                            ReceiveNetwork(json);
                     }
                 }
             }
@@ -248,6 +262,20 @@ public class MqttWorkerService : BackgroundService
         }
     }
 
+    // Older clients can be read by the dashboard, but partial status frames must not
+    // start or reset notification timers for a physical controller.
+    private static readonly string[] SensorFields = ["temp","hum","soil","flame","fireAlert","pir",
+        "pirLocked","rain","servoAngle","servoMode","lightOn","redLedOn","pumpOn","pumpLocked","pumpCount"];
+
+    public static bool IsLiveSensorFrame(JsonElement packet)
+    {
+        if (packet.ValueKind != JsonValueKind.Object) return false;
+        foreach (var field in SensorFields)
+            if (!packet.TryGetProperty(field,out var value) || value.ValueKind == JsonValueKind.Null)
+                return false;
+        return packet.GetProperty("fireAlert").ValueKind is JsonValueKind.True or JsonValueKind.False;
+    }
+
     public async Task ProcessIncomingTelemetryAsync(string json)
     {
         try
@@ -258,6 +286,11 @@ public class MqttWorkerService : BackgroundService
             });
             if (data == null) return;
 
+            if (_push?.Enabled == true)
+            {
+                using var packet = JsonDocument.Parse(json);
+                if (IsLiveSensorFrame(packet.RootElement)) _push.Observe(data.FireAlert);
+            }
             _lastPacketReceived = DateTime.Now;
             data.Online = true;
             data.LastUpdated = DateTime.Now;

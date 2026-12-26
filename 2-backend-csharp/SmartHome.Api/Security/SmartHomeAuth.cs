@@ -14,7 +14,8 @@ public static class SmartHomeAuth
 
     public static bool AddSmartHomeAuth(this WebApplicationBuilder builder)
     {
-        bool required = !builder.Environment.IsDevelopment() ||
+        bool accounts = AccountStore.Enabled(builder.Configuration);
+        bool required = accounts || !builder.Environment.IsDevelopment() ||
                         builder.Configuration.GetValue<bool>("Auth:Enabled");
         var config = builder.Configuration;
         var issuer = config["Auth:Issuer"] ?? "SmartHomeIoT";
@@ -25,16 +26,16 @@ public static class SmartHomeAuth
         var viewerUser = config["Auth:ViewerUser"];
         var viewerPassword = config["Auth:ViewerPassword"];
 
-        if (required && (string.IsNullOrWhiteSpace(operatorUser) ||
+        if (required && ((!accounts && (string.IsNullOrWhiteSpace(operatorUser) ||
                          string.IsNullOrWhiteSpace(operatorPassword) || operatorPassword.Length < 12 ||
-                         operatorPassword.StartsWith("REPLACE", StringComparison.OrdinalIgnoreCase) ||
+                         operatorPassword.StartsWith("REPLACE", StringComparison.OrdinalIgnoreCase))) ||
                          string.IsNullOrWhiteSpace(rawKey) || Encoding.UTF8.GetByteCount(rawKey) < 32 ||
                          rawKey.StartsWith("REPLACE", StringComparison.OrdinalIgnoreCase)))
         {
             throw new InvalidOperationException(
                 "Internet auth requires Auth:OperatorUser, a 12+ character Auth:OperatorPassword, and a 32+ byte Auth:SigningKey from environment secrets.");
         }
-        if (required && ((!string.IsNullOrWhiteSpace(viewerUser) &&
+        if (!accounts && required && ((!string.IsNullOrWhiteSpace(viewerUser) &&
                           (string.IsNullOrWhiteSpace(viewerPassword) || viewerPassword.Length < 12 ||
                            viewerPassword.StartsWith("REPLACE", StringComparison.OrdinalIgnoreCase))) ||
                          (string.IsNullOrWhiteSpace(viewerUser) && !string.IsNullOrWhiteSpace(viewerPassword))))
@@ -66,6 +67,11 @@ public static class SmartHomeAuth
                 };
                 options.Events = new JwtBearerEvents
                 {
+                    OnTokenValidated = async context =>
+                    {
+                        if (accounts && !await context.HttpContext.RequestServices.GetRequiredService<AccountStore>().Valid(context.Principal))
+                            context.Fail("Session expired.");
+                    },
                     OnMessageReceived = context =>
                     {
                         // Browser WebSockets cannot set Authorization headers.
@@ -87,7 +93,7 @@ public static class SmartHomeAuth
                 options.FallbackPolicy = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
                     .RequireAuthenticatedUser().Build();
                 options.AddPolicy(OperatorPolicy, new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
-                    .RequireAuthenticatedUser().RequireRole("operator").Build());
+                    .RequireAuthenticatedUser().RequireRole(accounts ? new[] { "admin", "user" } : new[] { "operator" }).Build());
             }
             else
             {
@@ -101,6 +107,8 @@ public static class SmartHomeAuth
 
     public static IEndpointRouteBuilder MapSmartHomeAuth(this IEndpointRouteBuilder endpoints)
     {
+        if(AccountStore.Enabled(endpoints.ServiceProvider.GetRequiredService<IConfiguration>()))
+            return endpoints.MapAccounts();
         endpoints.MapPost("/api/auth/login", (LoginRequest request, IConfiguration config,
             AuthRuntime auth, HttpContext context) =>
         {

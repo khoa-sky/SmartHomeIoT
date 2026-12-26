@@ -160,7 +160,7 @@ const SensorOverviewGrid = memo(function SensorOverviewGrid({
       ? 'Đang ngấm nước (30–39%)'
       : 'Đủ ẩm tốt (≥ 40%)';
 
-  const securityStatus = isFire
+  const securityStatus = !telemetry.online ? 'Chưa có dữ liệu mới' : isFire
     ? `Nguy cơ cháy! ADC lửa: ${telemetry.flame} (< 15)`
     : `${isRaining ? 'Trời đang mưa' : 'Trời khô ráo'} • ${
         telemetry.pirLocked
@@ -210,7 +210,7 @@ const SensorOverviewGrid = memo(function SensorOverviewGrid({
 
       <SensorSummaryCard
         label="An ninh & Thời tiết"
-        textValue={isFire ? 'Cảnh báo cháy' : 'An toàn'}
+        textValue={!telemetry.online ? 'Chưa rõ' : isFire ? 'Cảnh báo cháy' : 'An toàn'}
         statusText={securityStatus}
         statusTone={isFire ? 'var(--danger)' : 'var(--text-secondary)'}
         deltaText={`ADC ${telemetry.flame ?? '—'}`}

@@ -8,7 +8,7 @@ async function main() {
   assert.equal(new URL(origin).hostname, '127.0.0.1')
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
-    const page = await browser.newPage()
+    const page = await browser.newPage({serviceWorkers:'block'})
     page.setDefaultTimeout(5000)
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
@@ -19,6 +19,7 @@ async function main() {
       const request = route.request()
       const url = new URL(request.url())
       if (url.origin !== origin) return route.abort()
+      if (url.pathname.startsWith('/hubs/')) return route.abort()
       if (url.pathname === '/api/system/info') {
         if (mode === 'offline') return route.fulfill({ status: 503, json: {} })
         return route.fulfill({ json: { authRequired: true, accountAccess: true, emailRecoveryEnabled: email } })
@@ -33,7 +34,7 @@ async function main() {
         return route.fulfill({ status: 401, json: {} })
       }
       if (action === 'login' && mode === 'success') {
-        return route.fulfill({ json: { accessToken: 'mock', username: 'example', role: 'user' } })
+        return route.fulfill({ json: { accessToken: 'mock', username: 'example', role: 'user', expiresAt:new Date(Date.now()+1800000).toISOString() } })
       }
       const json = action === 'login'
         ? { status: mode, id: 'test-id', code: '123456', label: 'Chrome', expires: new Date(Date.now() + 45000).toISOString(), ticket: 'test' }

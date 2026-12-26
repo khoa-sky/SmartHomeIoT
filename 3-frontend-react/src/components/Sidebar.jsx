@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useEffect, useRef } from 'react';
 import {
   LayoutGrid,
   SlidersHorizontal,
@@ -6,7 +6,7 @@ import {
   ShieldCheck,
   BarChart2,
   Settings,
-  X
+  Ellipsis, UserRound, CircleHelp, X
 } from 'lucide-react';
 import SoraLogo from './SoraLogo';
 
@@ -55,268 +55,64 @@ export const NAV_ITEMS = [
   }
 ];
 
-function AuraSignatureLogo() {
-  return <SoraLogo size={22} className="shrink-0" />;
-}
-
-/**
- * CompactSidebar (88px Desktop Icon Rail, Mobile Drawer)
- * Matches the Scandinavian Smart Home reference layout:
- * - Aura Logo at top
- * - Main navigation icons stacked vertically with soft sage active pill & hover tooltips
- * - Settings anchored near bottom + live MQTT connection status dot
- */
-const Sidebar = memo(function CompactSidebar({
-  activeNav,
-  onSelectNav,
-  mobileOpen,
-  onCloseMobile,
-  online,
-  hubStatus = 'connected',
-  lanIp = '192.168.1.31'
-}) {
-  const mainNavItems = NAV_ITEMS.filter((item) => item.id !== 'settings');
-  const settingsItem = NAV_ITEMS.find((item) => item.id === 'settings');
-
-  const statusDotColor =
-    hubStatus !== 'connected'
-      ? 'var(--danger)'
-      : online
-      ? 'var(--success)'
-      : 'var(--warning)';
-
-  const statusTitle =
-    hubStatus !== 'connected'
-      ? 'Mất kết nối Server C# (cổng 5000)'
-      : online
-      ? `ESP32 Online (${lanIp})`
-      : `Standby MQTT — Chờ dữ liệu ESP32 (${lanIp})`;
-
-  return (
-    <>
-      {/* Mobile Backdrop */}
-      {mobileOpen ? (
-        <div
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden transition-opacity duration-200"
-          onClick={onCloseMobile}
-          aria-hidden="true"
-        />
-      ) : null}
-
-      {/* Compact 88px Desktop Rail / 248px Mobile Drawer */}
-      <aside
-        aria-label="Thanh điều hướng Sora Home"
-        style={{
-          backgroundColor: 'var(--bg-sidebar)',
-          borderColor: 'var(--border-color)'
-        }}
-        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col justify-between border-r py-5 px-3 transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:w-[88px] lg:translate-x-0 ${
-          mobileOpen ? 'w-[248px] translate-x-0' : 'w-[88px] -translate-x-full'
-        }`}
-      >
-        {/* Top Brand Mark */}
-        <div className="flex items-center justify-between lg:justify-center px-1">
-          <button
-            type="button"
-            onClick={() => {
-              onSelectNav('overview');
-              onCloseMobile();
-            }}
-            title="Sora Home — Signature Edition"
-            style={{
-              backgroundColor: 'var(--olive-green)',
-              color: 'var(--bg-card)'
-            }}
-            className="w-12 h-12 rounded-[18px] flex items-center justify-center shadow-sm aura-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-          >
-            <AuraSignatureLogo />
-          </button>
-
-          {mobileOpen ? (
-            <div className="lg:hidden flex-1 ml-3 min-w-0">
-              <p
-                translate="no"
-                style={{ color: 'var(--text-primary)' }}
-                className="text-[14px] font-semibold truncate"
-              >
-                SORA HOME
-              </p>
-              <p
-                style={{ color: 'var(--text-secondary)' }}
-                className="text-[11px] truncate"
-              >
-                Signature Edition
-              </p>
-            </div>
-          ) : null}
-
-          {mobileOpen ? (
-            <button
-              type="button"
-              onClick={onCloseMobile}
-              aria-label="Đóng thanh điều hướng"
-              style={{ color: 'var(--text-secondary)' }}
-              className="lg:hidden p-1.5 rounded-[10px]"
-            >
-              <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          ) : null}
-        </div>
-
-        {/* Center Vertical Icon Stack */}
-        <nav
-          aria-label="Menu chính"
-          className="flex-1 flex flex-col items-center justify-center gap-2.5 my-4"
-        >
-          {mainNavItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeNav === item.id;
-            return (
-              <div key={item.id} className="relative group w-full flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSelectNav(item.id);
-                    onCloseMobile();
-                  }}
-                  aria-label={`${item.label} — ${item.viLabel}`}
-                  aria-current={isActive ? 'page' : undefined}
-                  style={{
-                    backgroundColor: isActive ? 'var(--soft-green)' : 'transparent',
-                    color: isActive ? 'var(--olive-green)' : 'var(--text-secondary)'
-                  }}
-                  className={`relative flex items-center gap-3 rounded-[16px] aura-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                    mobileOpen
-                      ? 'w-full px-3.5 py-3 justify-start'
-                      : 'w-12 h-12 justify-center'
-                  } ${
-                    isActive
-                      ? 'font-semibold shadow-sm'
-                      : 'hover:bg-black/[0.035] dark:hover:bg-white/[0.04]'
-                  }`}
-                >
-                  {isActive ? (
-                    <span
-                      style={{ backgroundColor: 'var(--olive-green)' }}
-                      className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full"
-                      aria-hidden="true"
-                    />
-                  ) : null}
-
-                  <Icon
-                    className="w-[20px] h-[20px] shrink-0"
-                    strokeWidth={isActive ? 2 : 1.65}
-                    aria-hidden="true"
-                  />
-
-                  {mobileOpen ? (
-                    <span className="lg:hidden text-[13px] truncate">
-                      {item.label} • {item.viLabel}
-                    </span>
-                  ) : null}
-                </button>
-
-                {/* Hover Tooltip on Desktop Rail */}
-                <div
-                  role="tooltip"
-                  style={{
-                    backgroundColor: 'var(--dark-olive)',
-                    color: '#FFFFFF'
-                  }}
-                  className="pointer-events-none hidden lg:flex items-center gap-2 absolute left-[72px] top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-[10px] text-[12px] font-medium whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shadow-lg z-50"
-                >
-                  <span>{item.label}</span>
-                  <span className="opacity-70 text-[11px]">({item.viLabel})</span>
-                </div>
-              </div>
-            );
-          })}
-        </nav>
-
-        {/* Bottom Area: Settings Icon + System Status Dot */}
-        <div className="flex flex-col items-center gap-3">
-          {settingsItem ? (
-            <div className="relative group w-full flex justify-center">
-              <button
-                type="button"
-                onClick={() => {
-                  onSelectNav('settings');
-                  onCloseMobile();
-                }}
-                aria-label="Settings — Cấu hình hệ thống"
-                aria-current={activeNav === 'settings' ? 'page' : undefined}
-                style={{
-                  backgroundColor:
-                    activeNav === 'settings' ? 'var(--soft-green)' : 'transparent',
-                  color:
-                    activeNav === 'settings'
-                      ? 'var(--olive-green)'
-                      : 'var(--text-secondary)'
-                }}
-                className={`relative flex items-center gap-3 rounded-[16px] aura-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                  mobileOpen
-                    ? 'w-full px-3.5 py-3 justify-start'
-                    : 'w-12 h-12 justify-center'
-                } ${
-                  activeNav === 'settings'
-                    ? 'font-semibold shadow-sm'
-                    : 'hover:bg-black/[0.035] dark:hover:bg-white/[0.04]'
-                }`}
-              >
-                <Settings
-                  className="w-[20px] h-[20px] shrink-0"
-                  strokeWidth={activeNav === 'settings' ? 2 : 1.65}
-                  aria-hidden="true"
-                />
-                {mobileOpen ? (
-                  <span className="lg:hidden text-[13px] truncate">
-                    Settings • Cấu hình
-                  </span>
-                ) : null}
-              </button>
-
-              <div
-                role="tooltip"
-                style={{
-                  backgroundColor: 'var(--dark-olive)',
-                  color: '#FFFFFF'
-                }}
-                className="pointer-events-none hidden lg:flex items-center gap-2 absolute left-[72px] top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-[10px] text-[12px] font-medium whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shadow-lg z-50"
-              >
-                <span>Settings</span>
-                <span className="opacity-70 text-[11px]">(Cấu hình hệ thống)</span>
-              </div>
-            </div>
-          ) : null}
-
-          {/* System Connectivity Indicator Pill at Very Bottom */}
-          <div
-            title={statusTitle}
-            style={{
-              backgroundColor: 'var(--bg-elevated)',
-              borderColor: 'var(--border-subtle)'
-            }}
-            className={`border rounded-[14px] flex items-center justify-center gap-2 ${
-              mobileOpen ? 'w-full px-3 py-2 justify-between' : 'w-11 h-10'
-            }`}
-          >
-            <span
-              style={{ backgroundColor: statusDotColor }}
-              className="w-2.5 h-2.5 rounded-full shrink-0"
-            />
-            {mobileOpen ? (
-              <span
-                style={{ color: 'var(--text-secondary)' }}
-                className="lg:hidden text-[11px] font-medium truncate"
-              >
-                {online ? 'ESP32 Online' : 'Standby MQTT'}
-              </span>
-            ) : null}
-          </div>
-        </div>
-      </aside>
-    </>
-  );
+export default memo(function Sidebar({ activeNav, onSelectNav, mobileOpen, onCloseMobile, onOpenMobile }) {
+  const rail = useRef(null);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const opener = document.activeElement;
+    const close = rail.current.querySelector('.rail-close');
+    close.focus();
+    const media = matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)');
+    const resize = () => { if (media.matches) close.click(); };
+    media.addEventListener('change',resize);
+    return () => {
+      media.removeEventListener('change',resize);
+      if (!media.matches) opener?.focus();
+    };
+  }, [mobileOpen]);
+  function navigate(id, section) {
+    onSelectNav(id, section);
+    onCloseMobile();
+  }
+  function keys(e) {
+    if (e.key === 'Escape') {
+      onCloseMobile();
+      if (!mobileOpen) e.target.blur();
+    }
+    if (mobileOpen && e.key === 'Tab') {
+      const buttons = [...rail.current.querySelectorAll('button')].filter(b => b.offsetWidth);
+      const first = buttons[0], last = buttons.at(-1);
+      if (e.shiftKey && e.target === first) { e.preventDefault(); last.focus(); }
+      if (!e.shiftKey && e.target === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+  const index = NAV_ITEMS.findIndex(n => n.id === activeNav);
+  return <div className={'rail-slot' + (mobileOpen ? ' opened' : '')}>
+    {mobileOpen && <div className="rail-shade" onClick={onCloseMobile} />}
+    <nav className="phone-tabs" aria-label="Điều hướng nhanh" inert={mobileOpen ? '' : undefined}>
+      {NAV_ITEMS.slice(0,4).map(({ id, icon:Icon }, i) =>
+        <button key={id} aria-current={id === activeNav ? 'page' : undefined} onClick={() => navigate(id)}>
+          <Icon size={21} aria-hidden/>{['Nhà','Thiết bị','Vườn','An ninh'][i]}
+        </button>)}
+      <button aria-expanded={mobileOpen} aria-controls="main-rail" className={index >= 4 ? 'selected' : ''} onClick={onOpenMobile}>
+        <Ellipsis size={21} aria-hidden/>Thêm
+      </button>
+    </nav>
+    <aside id="main-rail" ref={rail} className="sora-rail" aria-label="Thanh điều hướng Sora Home" onKeyDown={keys}>
+      <div className="rail-top">
+        <button aria-label="Sora Home" onClick={() => navigate('overview')}><SoraLogo size={24}/><span>Sora Home</span></button>
+        <button className="rail-close" aria-label="Đóng thanh điều hướng" onClick={onCloseMobile}><X size={19}/></button>
+      </div>
+      <nav aria-label="Menu chính">
+        <i className="rail-marker" style={{transform:'translateY(' + index * 54 + 'px)'}}/>
+        {NAV_ITEMS.map(({ id,label,viLabel,icon:Icon }) => <button key={id} className={id === "analytics" || id === "settings" ? "more-link" : "main-link"}
+          aria-current={id === activeNav ? 'page' : undefined}
+          aria-label={label + ' — ' + viLabel} onClick={() => navigate(id)}>
+          <Icon size={21} aria-hidden/><span>{label}</span>
+        </button>)}
+        <button className="phone-link" onClick={() => navigate('settings','profile')}><UserRound size={21} aria-hidden/>Tài khoản</button>
+        <button className="phone-link" onClick={() => navigate('settings','help')}><CircleHelp size={21} aria-hidden/>Hướng dẫn</button>
+      </nav>
+    </aside>
+  </div>;
 });
-
-export default Sidebar;

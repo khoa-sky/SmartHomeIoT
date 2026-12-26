@@ -25,8 +25,8 @@ const titles = {
   'email/verify': 'Xác minh email',
   logout: 'Đăng xuất',
 }
-export default function AccountSettings({ role, signOut, emailRecoveryEnabled = true }) {
-  const [admin, choose] = useState(false)
+export default function AccountSettings({ role, section, signOut, emailRecoveryEnabled = true }) {
+  const admin = role === 'admin' && section === 'members'
   const [info, load] = useState(null)
   const [modal, set] = useState(null)
   const [error, warn] = useState('')
@@ -102,24 +102,8 @@ export default function AccountSettings({ role, signOut, emailRecoveryEnabled = 
   }
   return (
     <section className="sora-accounts">
-      <div className="ac-line">
-        {[false, ...(role === 'admin' ? [true] : [])].map((value) => (
-          <button
-            key={String(value)}
-            aria-pressed={value === admin}
-            onClick={() => {
-              if (value !== admin) {
-                load(null)
-                warn('')
-                choose(value)
-              }
-            }}
-          >
-            {value ? 'Quản trị tài khoản' : 'Tài khoản của tôi'}
-          </button>
-        ))}
-      </div>
       {!modal && error && <p role="alert">{error}</p>}
+      {!info && !error && <p role="status">Đang tải thông tin tài khoản…</p>}
       {info && (
         <>
           {admin && (
@@ -143,16 +127,16 @@ export default function AccountSettings({ role, signOut, emailRecoveryEnabled = 
               ))}
             </article>
           )}
-          <article>
+          {section !== 'security' && <article>
             <h3>{info.name}</h3>
             <p>
-              {info.email} ·{' '}
+              {info.email && info.email + ' · '}
               {admin
                 ? info.locked
                   ? 'Đã khóa'
                   : 'Đang hoạt động'
                 : role === 'admin'
-                  ? 'Admin'
+                  ? 'Quản trị viên'
                   : 'Chủ nhà'}
             </p>
             <div className="ac-line">
@@ -161,7 +145,8 @@ export default function AccountSettings({ role, signOut, emailRecoveryEnabled = 
                 : ['profile', ...(emailRecoveryEnabled ? ['email/request'] : []), 'password', 'logout']
               ).map((k) => action(k))}
             </div>
-          </article>
+          </article>}
+          {section !== 'profile' && <>
           <article>
             <h3>
               Thiết bị tin cậy · {new Set(info.devices.map((d) => d.id)).size}
@@ -207,6 +192,7 @@ export default function AccountSettings({ role, signOut, emailRecoveryEnabled = 
               ))}
             </details>
           </article>
+          </>}
         </>
       )}
       {modal && (

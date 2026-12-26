@@ -1,561 +1,196 @@
-import React, { memo } from 'react';
-import {
-  Lock,
-  Unlock,
-  Droplets,
-  RotateCcw,
-  Bell,
-  BellOff,
-  Volume2,
-  VolumeX
-} from 'lucide-react';
-import deviceLightingPhoto from '../assets/device-lighting.jpg';
-import deviceBalconyPhoto from '../assets/device-balcony.jpg';
-import deviceGardenPhoto from '../assets/device-garden.jpg';
-import deviceSecurityPhoto from '../assets/device-security.jpg';
+import { friendlyMessage } from '../utils/display';
+import React, { useState } from 'react';
+import { ArrowRight, WifiOff, CloudRain, Droplets, Flame, Lamp, Sprout, Thermometer, UserRound, Power, Square, BellRing, LoaderCircle } from 'lucide-react';
+import room from '../assets/scandinavian-living-room.jpg';
+import balcony from '../assets/device-balcony.jpg';
+import garden from '../assets/device-garden.jpg';
+import security from '../assets/device-security.jpg';
+import RoundSwitch from './RoundSwitch';
+import './family.css';
 
-/**
- * Reusable Apple/Scandinavian SmartToggle Component
- */
-export const SmartToggle = memo(function SmartToggle({
-  checked,
-  disabled = false,
-  onChange,
-  ariaLabel
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={ariaLabel}
-      disabled={disabled}
-      onClick={onChange}
-      style={{
-        backgroundColor: checked ? 'var(--olive-green)' : 'var(--soft-green)',
-        borderColor: checked ? 'var(--olive-green)' : 'var(--border-color)'
-      }}
-      className="relative w-12 h-7 rounded-full border p-0.5 flex items-center transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-60 shrink-0"
-    >
-      <span
-        style={{
-          backgroundColor: '#FFFFFF',
-          transform: checked ? 'translateX(20px)' : 'translateX(0px)'
-        }}
-        className="w-5 h-5 rounded-full shadow-md transition-transform duration-300 ease-out"
-      />
-    </button>
-  );
-});
+const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
+const time = new Intl.DateTimeFormat('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit' });
+const reading = (v, unit) => Number.isFinite(v) ? number.format(v) + unit : '—';
 
-// ============================================================================
-// 1. 3D MATTE PENDANT LAMP CARD (CHIẾU SÁNG PHÒNG KHÁCH IO32 & PIR IO27)
-// ============================================================================
-export const LightingControlCard = memo(function LightingControlCard({
-  telemetry,
-  pendingCmd,
-  onCommand
-}) {
-  const isLightOn = Boolean(telemetry.lightOn);
-  const isPirLocked = Boolean(telemetry.pirLocked);
-  const hasMotion = Boolean(telemetry.pir);
-  const isLightBusy = pendingCmd === 'LIGHT:ON' || pendingCmd === 'LIGHT:OFF';
-  const isPirBusy =
-    pendingCmd === 'PIR_LOCK:LOCK' || pendingCmd === 'PIR_LOCK:UNLOCK';
-
-  return (
-    <article className="aura-card aura-card-interactive p-5 flex flex-col justify-between space-y-4">
-      {/* Top Header + SmartToggle */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3
-            style={{ color: 'var(--text-primary)' }}
-            className="text-[15px] font-semibold leading-tight"
-          >
-            Chiếu sáng phòng khách
-          </h3>
-          <p style={{ color: 'var(--text-secondary)' }} className="text-[11px] mt-0.5">
-            {isLightOn ? 'Đang bật sáng' : 'Đang tắt'}
-          </p>
-        </div>
-
-        <SmartToggle
-          checked={isLightOn}
-          disabled={isLightBusy}
-          ariaLabel={isLightOn ? 'Tắt đèn phòng khách' : 'Bật đèn phòng khách'}
-          onChange={() =>
-            onCommand(
-              'LIGHT',
-              isLightOn ? 'OFF' : 'ON',
-              isLightOn
-                ? 'Đã gửi lệnh tắt đèn phòng khách (khóa tạm PIR 5s)'
-                : 'Đã gửi lệnh bật đèn phòng khách'
-            )
-          }
-        />
-      </div>
-
-
-      <div className="relative overflow-hidden rounded-[16px] w-full aspect-[3.2] bg-[#252525]">
-        <img
-          src={deviceLightingPhoto}
-          alt="Đèn thả trần trong phòng khách"
-          loading="lazy"
-          className="w-full h-full object-cover"
-        />
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{ backgroundColor: isLightOn ? 'rgba(242,193,102,0.03)' : 'rgba(28,36,27,0.24)' }}
-        />
-        <span
-          className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"
-          style={{
-            backgroundColor: isLightOn ? 'rgba(250, 252, 249, 0.88)' : 'rgba(28, 36, 27, 0.62)',
-            color: isLightOn ? '#252525' : '#FFFFFF'
-          }}
-        >
-          {isLightOn ? 'Đèn đang sáng' : 'Đèn đang tắt'}
-        </span>
-      </div>
-
-      {/* Bottom PIR Sync & Quick Action Row */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-[11px]">
-          <span style={{ color: 'var(--text-secondary)' }}>
-            {isPirLocked
-              ? 'Cảm biến người: Đang khóa'
-              : hasMotion
-              ? 'Cảm biến người: Có người'
-              : 'Cảm biến người: Tự động'}
-          </span>
-          <button
-            type="button"
-            disabled={isPirBusy}
-            onClick={() =>
-              onCommand(
-                'PIR_LOCK',
-                isPirLocked ? 'UNLOCK' : 'LOCK',
-                isPirLocked
-                  ? 'Đã mở khóa cảm biến chuyển động PIR'
-                  : 'Đã khóa cảm biến PIR (Chế độ ngủ)'
-              )
-            }
-            style={{
-              backgroundColor: isPirLocked
-                ? 'var(--warning-soft)'
-                : 'var(--soft-green)',
-              color: isPirLocked ? 'var(--warning)' : 'var(--olive-green)'
-            }}
-            className="px-2.5 py-1 rounded-[10px] font-semibold flex items-center gap-1 aura-btn"
-          >
-            {isPirLocked ? (
-              <>
-                <Unlock className="w-3 h-3" strokeWidth={1.8} aria-hidden="true" />
-                <span>Mở PIR</span>
-              </>
-            ) : (
-              <>
-                <Lock className="w-3 h-3" strokeWidth={1.8} aria-hidden="true" />
-                <span>Khóa PIR</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-    </article>
-  );
-});
-
-// ============================================================================
-// 2. 3D MATTE CLOTHESLINE CARD (GIÀN PHƠI QUẦN ÁO SERVO IO33 & MƯA IO23)
-// ============================================================================
-export const ClotheslineAnimation = memo(function ClotheslineAnimation({
-  isRetracted,
-  isRaining
-}) {
-  return (
-    <div className="relative w-full h-full overflow-hidden rounded-[16px] bg-[#252525]">
-      <img
-        src={deviceBalconyPhoto}
-        alt="Quần áo trên giàn phơi"
-        loading="lazy"
-        className="w-full h-full object-cover"
-      />
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ backgroundColor: isRaining ? 'rgba(28,36,27,0.26)' : 'rgba(28,36,27,0.12)' }}
-      />
-      <span
-        className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"
-        style={{
-          backgroundColor: isRaining
-            ? 'rgba(57, 68, 56, 0.84)'
-            : 'rgba(250, 252, 249, 0.88)',
-          color: isRaining ? '#FFFFFF' : '#252525'
-        }}
-      >
-        {isRetracted ? 'Đã thu vào mái hiên' : 'Đang phơi ngoài nắng'}
+function Panel({ online, title, icon: Icon, image, status, control, children }) {
+  return <article className="aura-card family-panel">
+    <div className="family-photo">
+      <img src={image} alt="" />
+      <span className="family-badge">
+        {online ? <><i aria-hidden />{status}</> : <><WifiOff size={15} aria-hidden />Mất kết nối</>}
       </span>
     </div>
-  );
-});
+    <div className="family-body">
+      <div className="family-line"><h2><Icon size={20} aria-hidden />{title}</h2>{control}</div>
+      {children}
+    </div>
+  </article>;
+}
 
-export const ClotheslineControlCard = memo(function ClotheslineControlCard({
-  telemetry,
-  pendingCmd,
-  onCommand
-}) {
-  const angle = Number(telemetry.servoAngle) ?? 15;
-  const isRetracted = angle > 90;
-  const mode = telemetry.servoMode || 'AUTO';
-  const isRaining = Boolean(telemetry.rain);
+function Confirm({ text, action, cancel, accept }) {
+  return <div className="family-confirm">
+    <p role="alert">{text}</p>
+    <button onClick={cancel}>Hủy</button>
+    <button className="primary" onClick={accept}>{action}</button>
+  </div>;
+}
 
-  const MODES = [
-    {
-      id: 'AUTO',
-      label: 'Tự động',
-      toast: 'Đã bật chế độ giàn phơi tự động theo mưa'
-    },
-    {
-      id: 'OUT',
-      label: 'Đưa ra 15°',
-      toast: 'Đã điều khiển đưa giàn phơi ra ngoài (15°)'
-    },
-    {
-      id: 'IN',
-      label: 'Thu vào 165°',
-      toast: 'Đã điều khiển thu giàn phơi vào mái hiên (165°)'
-    }
+function Light({ data, send, busy, pending }) {
+  const [confirm, setConfirm] = useState(false);
+  return <Panel icon={Lamp} image={room} title="Đèn phòng khách" online={data.online}
+    status={data.lightOn ? 'Đang bật' : 'Đang tắt'}
+    control={<RoundSwitch label="Đèn phòng khách" checked={!!data.lightOn} disabled={busy}
+      waiting={pending?.startsWith('LIGHT:')} onChange={() => send('LIGHT', data.lightOn ? 'OFF' : 'ON')} />}>
+    <div className="family-line family-secondary">
+      <span>Tự bật khi có người</span>
+      <RoundSwitch small label="Tự bật khi có người" checked={!data.pirLocked} disabled={busy}
+        waiting={pending?.startsWith('PIR_LOCK:')}
+        onChange={() => data.pirLocked ? send('PIR_LOCK','UNLOCK') : setConfirm(true)} />
+    </div>
+    {confirm && !busy && !data.pirLocked && <Confirm text="Đèn sẽ tắt ngay và không tự bật khi có người."
+      action="Tắt đèn và chế độ tự bật" cancel={() => setConfirm(false)}
+      accept={() => { setConfirm(false); send('PIR_LOCK','LOCK'); }} />}
+  </Panel>;
+}
+
+const modes = [['IN','Thu vào'],['AUTO','Tự động'],['OUT','Đưa ra']];
+function Rack({ data, busy, send, pending }) {
+  const [confirm, setConfirm] = useState(false);
+  function select(mode) {
+    setConfirm(false);
+    if (mode === 'OUT' && data.rain) setConfirm(true);
+    else send('SERVO', mode);
+  }
+  return <Panel icon={CloudRain} image={balcony} title="Giàn phơi" online={data.online}
+    status={data.servoAngle === 15 ? 'Đang ở ngoài' : data.servoAngle === 165 ? 'Đã thu vào' : 'Chưa rõ vị trí'}>
+    <div className="rack-modes" role="group" aria-label="Chế độ giàn phơi">
+      {modes.map(([mode, label]) => <button key={mode} aria-label={label}
+        aria-pressed={data.online && data.servoMode === mode}
+        disabled={busy || (data.online && data.servoMode === mode)} onClick={() => select(mode)}>
+        {pending === 'SERVO:' + mode ? <LoaderCircle className="control-spin" size={18} aria-hidden /> : label}
+      </button>)}
+    </div>
+    {confirm && !busy && <Confirm text="Trời đang mưa. Giàn sẽ ở ngoài đến khi bạn thu vào hoặc bật lại tự động."
+      action="Vẫn đưa ra" cancel={() => setConfirm(false)}
+      accept={() => { setConfirm(false); send('SERVO','OUT'); }} />}
+  </Panel>;
+}
+
+function SoilGauge({ value, online }) {
+  const valid = Number.isFinite(value) && value >= 0 && value <= 100;
+  return <div className="soil-reading">
+    <div className="soil-ring" role={valid ? 'meter' : undefined} aria-label={online ? 'Độ ẩm đất' : 'Độ ẩm đất lần cuối'}
+      aria-valuemin={0} aria-valuemax={100} aria-valuenow={valid ? value : undefined}>
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <circle cx="30" cy="30" r="26" />
+        <circle className="soil-fill" cx="30" cy="30" r="26" pathLength="100" strokeDasharray={(valid ? value : 0) + ' 100'} />
+      </svg>
+      {valid ? Math.round(value) + '%' : '—'}
+    </div>
+    <span>{online ? 'Độ ẩm đất' : valid ? 'Độ ẩm đất lần cuối' : 'Chưa có số đo'}</span>
+  </div>;
+}
+
+function ActionButton({ label, icon: Icon, stop, waiting, disabled, onClick }) {
+  return <button className={'round-action' + (stop ? ' stop' : '')} aria-label={label} title={label}
+    disabled={disabled} aria-busy={!!waiting} onClick={onClick}>
+    {waiting ? <LoaderCircle className="control-spin" size={22} aria-hidden /> : <Icon size={22} aria-hidden />}
+  </button>;
+}
+
+function Pump({ data, busy, send, compact, pending }) {
+  const [confirm, setConfirm] = useState(false);
+  const { online, soil, pumpOn, pumpLocked, pumpCount, fireAlert } = data;
+  const stop = pumpOn || pending === 'PUMP:START';
+  const label = stop ? 'Dừng tưới' : 'Tưới 2,5 giây';
+  return <Panel icon={Sprout} image={garden} title="Tưới cây" online={online}
+    status={pumpOn ? 'Đang tưới' : pumpLocked ? 'Bơm đã khóa' : fireAlert ? 'Tạm dừng' : 'Bơm đang tắt'}
+    control={<ActionButton label={label} icon={stop ? Square : Power} stop={stop}
+      waiting={pending === 'PUMP:STOP' || pending === 'PUMP:UNLOCK'}
+      disabled={stop ? pending === 'PUMP:STOP' : busy || pumpLocked}
+      onClick={() => send('PUMP',stop ? 'STOP' : 'START')} />}>
+    <div className="family-line family-secondary">
+      <SoilGauge value={soil} online={online} />
+      {online && <span>{pumpLocked && !stop ? 'Đã khóa' : label}</span>}
+    </div>
+    {online && !stop && !fireAlert && (!compact || pumpLocked) && <details>
+      <summary>{pumpLocked ? 'Mở khóa bơm' : 'Chi tiết tưới'} · {pumpCount ?? '—'}/5 lần</summary>
+      <p>Bơm khóa sau 5 lần tưới. Hãy kiểm tra nguồn nước và máy bơm.</p>
+      {confirm && !busy ? <Confirm text="Bộ đếm sẽ về 0. Bơm có thể tự tưới nếu đất khô."
+        action="Đặt lại" cancel={() => setConfirm(false)}
+        accept={() => { setConfirm(false); send('PUMP','UNLOCK'); }} />
+        : <button disabled={busy} onClick={() => setConfirm(true)}>Đặt lại số lần tưới</button>}
+    </details>}
+  </Panel>;
+}
+
+function Alarm({ data, send, busy, testing, pending }) {
+  const stop = testing || pending === 'ALARM_TEST:ON';
+  const label = stop ? 'Dừng thử còi' : 'Thử còi 2 giây';
+  return <Panel icon={Flame} image={security} title="Cảnh báo cháy" online={data.online}
+    status={data.fireAlert ? 'Có dấu hiệu cháy' : testing ? 'Đã yêu cầu thử còi' : 'Chưa phát hiện lửa'}
+    control={!data.fireAlert && <ActionButton label={label} icon={stop ? Square : BellRing}
+      stop={stop} waiting={pending === 'ALARM_TEST:OFF'} disabled={busy && !stop}
+      onClick={() => send('ALARM_TEST', stop ? 'OFF' : 'ON')} />}>
+    <p>{data.fireAlert ? 'Đã nhận cảnh báo từ cảm biến lửa' : label + ' tại nhà'}</p>
+  </Panel>;
+}
+
+function Trend({ history, metric }) {
+  const series = history.slice(-24).map(point => point[metric]).filter(Number.isFinite);
+  if (series.length < 2) return null;
+  const low = Math.min(...series);
+  const span = Math.max(...series) - low;
+  const points = series.map((v,i) => [2 + 116*i/(series.length-1), span ? 33 - 28*(v-low)/span : 19].join(',')).join(' ');
+  return <svg className={'family-trend ' + metric} viewBox="0 0 120 38" aria-hidden="true">
+    <polygon points={'2,38 ' + points + ' 118,38'} fill="currentColor" opacity=".10" />
+    <polyline points={points} stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" fill="none" />
+  </svg>;
+}
+
+function Activity({ logs, onSelect, title }) {
+  return <section className="aura-card family-activity">
+    <div className="family-line"><h2>{title}</h2>
+      <button onClick={() => onSelect('analytics')}>Xem lịch sử <ArrowRight size={16} aria-hidden /></button>
+    </div>
+    {logs.length ? <ul>{logs.map((log,i) => <li key={log.id ?? i}>
+      <span>{friendlyMessage(log.message)}</span><time>{Number.isFinite(Date.parse(log.timestamp)) ? time.format(new Date(log.timestamp)) : '—'}</time>
+    </li>)}</ul> : <p>Chưa có hoạt động nào.</p>}
+  </section>;
+}
+
+export default function HomePanels({ page, data, send, pending, history, logs, onSelect, testing }) {
+  const home = page === 'overview';
+  const equipment = page === 'devices';
+  const yard = page === 'garden';
+  const safety = page === 'security';
+  const props = { data, send, busy: Boolean(pending || data.fireAlert), compact: home, pending };
+  const events = logs.filter(l => home || (yard ? ['TUOI_CAY','GIAN_PHOI'] : safety ? ['PIR','BAO_CHAY'] : ['DEN','GIAN_PHOI','TUOI_CAY','DIEU_KHIEN']).includes(l.category));
+  const values = [
+    [Thermometer, 'Nhiệt độ phòng', reading(data.temp,'°C')],
+    [Droplets, 'Độ ẩm không khí', reading(data.hum,'%')],
+    [CloudRain, 'Mưa', data.rain == null ? '—' : data.rain ? 'Có mưa' : 'Không mưa'],
+    [UserRound, 'Chuyển động', data.pir == null ? '—' : data.pir ? 'Có người' : 'Chưa phát hiện']
   ];
-
-  return (
-    <article className="aura-card aura-card-interactive p-5 flex flex-col justify-between space-y-4">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h3
-            style={{ color: 'var(--text-primary)' }}
-            className="text-[15px] font-semibold leading-tight"
-          >
-            Giàn phơi quần áo
-          </h3>
-          <p style={{ color: 'var(--text-secondary)' }} className="text-[11px] mt-0.5">
-            Góc {angle}° • {isRaining ? 'Phát hiện mưa' : 'Trời khô ráo'}
-          </p>
-        </div>
-
-        <span
-          style={{
-            backgroundColor: 'var(--soft-green)',
-            color: 'var(--olive-green)'
-          }}
-          className="px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums"
-        >
-          {mode}
-        </span>
-      </div>
-
-
-      <div className="relative overflow-hidden w-full aspect-[3.2]">
-        <ClotheslineAnimation isRetracted={isRetracted} isRaining={isRaining} />
-      </div>
-
-      {/* Segmented Control: Auto / Out / In */}
-      <div
-        role="group"
-        aria-label="Điều khiển chế độ giàn phơi"
-        style={{ backgroundColor: 'var(--soft-green)' }}
-        className="p-1 rounded-[13px] grid grid-cols-3 gap-1"
-      >
-        {MODES.map((m) => {
-          const active = mode === m.id;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              disabled={pendingCmd === `SERVO:${m.id}`}
-              onClick={() => onCommand('SERVO', m.id, m.toast)}
-              style={{
-                backgroundColor: active ? 'var(--olive-green)' : 'transparent',
-                color: active ? 'var(--bg-card)' : 'var(--text-primary)'
-              }}
-              className="py-1.5 px-2 rounded-[10px] text-[11px] font-semibold transition-colors"
-            >
-              {m.label}
-            </button>
-          );
-        })}
-      </div>
-    </article>
-  );
-});
-
-// ============================================================================
-// 3. 3D MATTE BOTANICAL PLANTER & IRRIGATION CARD (MÁY BƠM IO26 & ĐẤT IO35)
-// ============================================================================
-export const IrrigationAnimation = memo(function IrrigationAnimation({
-  isPumpOn,
-  isPumpLocked
-}) {
-  return (
-    <div className="relative w-full h-full overflow-hidden rounded-[16px] bg-[#252525]">
-      <img
-        src={deviceGardenPhoto}
-        alt="Vòi phun tưới vườn"
-        loading="lazy"
-        className="w-full h-full object-cover"
-      />
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ backgroundColor: 'rgba(28,36,27,0.14)' }}
-      />
-      <span
-        className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"
-        style={{
-          backgroundColor: isPumpLocked
-            ? 'rgba(200, 92, 92, 0.88)'
-            : isPumpOn
-            ? 'rgba(47, 62, 46, 0.88)'
-            : 'rgba(250, 252, 249, 0.88)',
-          color: isPumpLocked || isPumpOn ? '#FFFFFF' : '#252525'
-        }}
-      >
-        {isPumpLocked
-          ? 'Đang khóa bảo vệ'
-          : isPumpOn
-          ? 'Đang tưới nước...'
-          : 'Sẵn sàng tưới'}
-      </span>
-    </div>
-  );
-});
-
-export const GardenControlCard = memo(function GardenControlCard({
-  telemetry,
-  pendingCmd,
-  onCommand
-}) {
-  const isPumpOn = Boolean(telemetry.pumpOn);
-  const isPumpLocked = Boolean(telemetry.pumpLocked);
-  const pumpCount = Number(telemetry.pumpCount) || 0;
-  const hasSoil =
-    telemetry.soil !== null &&
-    telemetry.soil !== undefined &&
-    Number.isFinite(Number(telemetry.soil));
-  const soilText = hasSoil ? `${Number(telemetry.soil)}%` : 'Chờ dữ liệu';
-
-  return (
-    <article className="aura-card aura-card-interactive p-5 flex flex-col justify-between space-y-4">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h3
-            style={{ color: 'var(--text-primary)' }}
-            className="text-[15px] font-semibold leading-tight"
-          >
-            Máy bơm tưới tiêu
-          </h3>
-          <p style={{ color: 'var(--text-secondary)' }} className="text-[11px] mt-0.5">
-            Đất {soilText} • Chu kỳ {pumpCount}/5 đợt
-          </p>
-        </div>
-
-        <SmartToggle
-          checked={isPumpOn}
-          disabled={pendingCmd === 'PUMP:START' || pendingCmd === 'PUMP:STOP'}
-          ariaLabel={isPumpOn ? 'Dừng máy bơm' : 'Kích hoạt tưới 2.5s'}
-          onChange={() =>
-            onCommand(
-              'PUMP',
-              isPumpOn ? 'STOP' : 'START',
-              isPumpOn
-                ? 'Đã gửi lệnh dừng máy bơm'
-                : 'Đã kích hoạt máy bơm tưới ngay 1 đợt (2.5s)'
-            )
-          }
-        />
-      </div>
-
-
-      <div className="relative overflow-hidden w-full aspect-[3.2]">
-        <IrrigationAnimation isPumpOn={isPumpOn} isPumpLocked={isPumpLocked} />
-      </div>
-
-      {/* Bottom Controls */}
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          disabled={pendingCmd === 'PUMP:START'}
-          onClick={() =>
-            onCommand(
-              'PUMP',
-              'START',
-              'Đã kích hoạt máy bơm tưới ngay 1 đợt (2.5s)'
-            )
-          }
-          style={{
-            backgroundColor: 'var(--olive-green)',
-            color: 'var(--bg-card)'
-          }}
-          className="py-2 px-3 rounded-[11px] text-[11px] font-semibold flex items-center justify-center gap-1.5 aura-btn"
-        >
-          <Droplets className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
-          <span>Tưới 2.5s</span>
-        </button>
-
-        <button
-          type="button"
-          disabled={pendingCmd === 'PUMP:UNLOCK'}
-          onClick={() =>
-            onCommand(
-              'PUMP',
-              'UNLOCK',
-              'Đã mở khóa máy bơm và đặt lại bộ đếm 0/5'
-            )
-          }
-          style={{
-            backgroundColor: isPumpLocked
-              ? 'var(--warning-soft)'
-              : 'var(--soft-green)',
-            color: isPumpLocked ? 'var(--warning)' : 'var(--olive-green)'
-          }}
-          className="py-2 px-3 rounded-[11px] text-[11px] font-semibold flex items-center justify-center gap-1.5 aura-btn"
-        >
-          <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-          <span>{isPumpLocked ? 'Mở khóa bơm' : 'Đặt lại 0/5'}</span>
-        </button>
-      </div>
-    </article>
-  );
-});
-
-// ============================================================================
-// 4. 3D MATTE ARCHITECTURAL SECURITY SHIELD & HOME MODEL (IO34, IO19, IO14)
-// ============================================================================
-export const SecurityControlCard = memo(function SecurityControlCard({
-  telemetry,
-  pendingCmd,
-  onCommand,
-  soundEnabled,
-  onToggleSound
-}) {
-  const isFire = Boolean(telemetry.fireAlert);
-  const isAlarmLedOn = Boolean(telemetry.redLedOn);
-  const isAlertActive = isFire || isAlarmLedOn;
-
-  return (
-    <article
-      style={{
-        borderColor: isFire ? 'var(--danger)' : 'var(--border-color)'
-      }}
-      className={`aura-card aura-card-interactive p-5 flex flex-col justify-between space-y-4 ${
-        isFire ? 'aura-danger-pulse' : ''
-      }`}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h3
-            style={{ color: 'var(--text-primary)' }}
-            className="text-[15px] font-semibold leading-tight"
-          >
-            Hệ thống an ninh
-          </h3>
-          <p style={{ color: 'var(--text-secondary)' }} className="text-[11px] mt-0.5">
-            {isFire
-              ? 'Phát hiện nguy cơ cháy!'
-              : isAlertActive
-              ? 'Đang phát còi & đèn báo'
-              : 'An toàn • Đang trực canh'}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={onToggleSound}
-          title="Bật/tắt âm báo cháy trên trình duyệt"
-          style={{
-            backgroundColor: soundEnabled
-              ? 'var(--soft-green)'
-              : 'var(--bg-elevated)',
-            color: soundEnabled
-              ? 'var(--olive-green)'
-              : 'var(--text-secondary)'
-          }}
-          className="p-2 rounded-[11px] aura-btn"
-        >
-          {soundEnabled ? (
-            <Volume2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-          ) : (
-            <VolumeX className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-          )}
-        </button>
-      </div>
-
-
-      <div className="relative overflow-hidden rounded-[16px] w-full aspect-[3.2] bg-[#252525]">
-        <img
-          src={deviceSecurityPhoto}
-          alt="Camera an ninh trong nhà"
-          loading="lazy"
-          className="w-full h-full object-cover"
-        />
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{ backgroundColor: isAlertActive ? 'rgba(185,58,58,0.34)' : 'rgba(28,36,27,0.14)' }}
-        />
-        <span
-          className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md"
-          style={{
-            backgroundColor: isAlertActive
-              ? 'rgba(200, 92, 92, 0.90)'
-              : 'rgba(250, 252, 249, 0.88)',
-            color: isAlertActive ? '#FFFFFF' : '#252525'
-          }}
-        >
-          {isFire
-            ? 'Cảnh báo cháy!'
-            : isAlertActive
-            ? 'Đang thử báo động'
-            : 'Ngôi nhà an toàn'}
-        </span>
-      </div>
-
-      {/* Bottom Alarm Test Controls */}
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          disabled={pendingCmd === 'ALARM_TEST:ON'}
-          onClick={() =>
-            onCommand(
-              'ALARM_TEST',
-              'ON',
-              'Đã kích hoạt kiểm tra còi và 2 đèn đỏ trong 2 giây'
-            )
-          }
-          style={{
-            backgroundColor: 'var(--olive-green)',
-            color: 'var(--bg-card)'
-          }}
-          className="py-2 px-2.5 rounded-[11px] text-[11px] font-semibold flex items-center justify-center gap-1.5 aura-btn"
-        >
-          <Bell className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
-          <span>Thử còi (2s)</span>
-        </button>
-
-        <button
-          type="button"
-          disabled={pendingCmd === 'ALARM_TEST:OFF'}
-          onClick={() =>
-            onCommand('ALARM_TEST', 'OFF', 'Đã tắt kiểm tra báo động')
-          }
-          style={{
-            backgroundColor: 'var(--soft-green)',
-            color: 'var(--olive-green)'
-          }}
-          className="py-2 px-2.5 rounded-[11px] text-[11px] font-semibold flex items-center justify-center gap-1.5 aura-btn"
-        >
-          <BellOff className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-          <span>Tắt còi</span>
-        </button>
-      </div>
-    </article>
-  );
-});
+  return <div className="family aura-page-enter">
+    <fieldset key={String(data.online)} disabled={!data.online}
+      className={'family-grid ' + (home ? 'family-home' : '')} aria-label="Điều khiển">
+      {(home || equipment) && <Light {...props} />}
+      {yard && <Pump {...props} />}
+      {!safety && <Rack {...props} />}
+      {(home || equipment) && <Pump {...props} />}
+      {(safety || equipment) && <Alarm {...props} testing={data.online && testing} />}
+      {safety && <Light {...props} />}
+    </fieldset>
+    {(home || safety) && <section aria-label={data.online ? 'Trong nhà' : 'Lần đo gần nhất'} className="family-readings">
+      {values.filter((_,i) => !safety || i===3).map(([Icon, name, value],i) =>
+        <div className="aura-card" key={name}><h2><Icon size={18} aria-hidden />{name}</h2>
+          <strong>{!data.online && (!data.lastUpdated || i>=2 || safety) ? 'Chưa rõ' : value}</strong>
+          {!safety && i < 2 && <Trend history={history} metric={i === 0 ? 'temp' : 'hum'} />}
+          {!data.online && data.lastUpdated && !safety && i < 2 && <p>Lần đo gần nhất</p>}
+        </div>)}
+    </section>}
+    <Activity logs={events.slice(0,home ? 3 : 6)} onSelect={onSelect}
+      title={yard ? 'Tưới cây và giàn phơi' : safety ? 'Cảnh báo và chuyển động' : 'Hoạt động gần đây'} />
+  </div>;
+}

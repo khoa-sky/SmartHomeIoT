@@ -1,5 +1,30 @@
 # Nạp và nghiệm thu firmware ESP32 qua MQTT TLS
 
+## Sora Home 1.3.0 Preview · Tiếp quản USB
+
+Đọc mục đầu của `docs/PLAN_SORA_HOME_1.3.0.md` trong checkout điều phối. Với bo đã nạp trước đây, **không chạy lệnh upload cả bộ trong phần hướng dẫn cũ bên dưới**. Biên dịch bản riêng trong thư mục ngoài Git, chép toàn bộ sketch công khai hiện tại cùng các tệp cấu hình riêng của đúng bo. Không dùng ảnh từ `compile_firmware.ps1` để nạp.
+
+1. Xác nhận phiên bản, đọc log trước reset, kiểm tra NVS và xác minh bo. Sao lưu ứng dụng, bảng phân vùng, NVS và flash, kiểm tra hash trước mọi thay đổi. Bản cũ dùng hai bản ghi `wifiA` và `wifiB` 504 byte, bản mới 512 byte có lựa chọn tự nối. Khi cần quay lui phải đối chiếu cả NVS, vì firmware cũ không đọc được bản ghi mới sau khi cả hai khe đã được cập nhật. Không xóa toàn bộ flash.
+2. Mạng nhà chỉ là mạng ưu tiên ban đầu. Nếu được phép chuyển đổi danh sách cũ và đã xác minh cấu hình mạng mặc định khớp, thêm `#define SORA_IMPORT_INITIAL_WIFI_ONCE 1` vào `secrets.h` riêng **trước lần chạy đầu tiên**. Nếu danh sách đã đầy, chọn hồ sơ thay thế trên trang tại chỗ. Nếu danh sách đã bị xóa chủ đích, hãy thêm lại qua giao diện. Chuyển đổi không ghi đè mật khẩu của hồ sơ đã có.
+3. Đối chiếu flash và phân vùng với cấu hình thử `esp32:esp32:esp32:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB`. Chỉ ghi ảnh ứng dụng sau khi xác nhận địa chỉ đích, quyền nạp và trạng thái an toàn. Kiểm tra lại sau ghi. Khôi phục có kiểm soát khi lỗi khởi động hoặc an toàn.
+4. Thực hiện USB-1…5, H1…7 và W1…7. Kiểm tra riêng giai đoạn nâng cấp, mất nguồn khi lưu, quét trong lúc MQTT hoạt động, bộ nhớ BLE/TLS, AP cứu hộ, màn hình, trạng thái đèn thật, dữ liệu mới và chạy bền. Nếu mất Internet nhưng Wi-Fi còn, bo giữ liên kết Wi-Fi. Cần có mặt tại chỗ và khởi động lại an toàn để mở cửa sổ cấu hình nếu AP đã đóng.
+
+### Kiểm tra khi chưa có bo
+
+Từ `1-firmware-esp32`, chạy các lệnh sau với Arduino CLI, Python Playwright + Edge và biến `CLANGXX` trỏ đến clang++ có wasm-ld. Các test không mở cổng COM hoặc gửi yêu cầu tới thiết bị thật.
+
+```powershell
+pwsh -File ./verify_firmware_contract.ps1
+pwsh -File ./verify_wifi_setup.ps1
+pwsh -File ./verify_lcd_pairing.ps1
+node ./test_lcd_claim.mjs
+node ./test_profiles.mjs
+python -B ./test_web_portal.py
+pwsh -File ./compile_firmware.ps1 -TlsProbe
+```
+
+## Hướng dẫn cũ cho giai đoạn trước 1.3.0
+
 Dùng sketch `SmartHome_ESP32_WiFi_MQTT` với Vietduino ESP32. Xem [sơ đồ chân](../docs/HARDWARE_PINOUT.md), [hợp đồng MQTT/API](../docs/MQTT_API_CONTRACT.md) và [checklist phần cứng](../docs/FIRMWARE_ACCEPTANCE_CHECKLIST.md). Kết quả compile trước đây và SHA256 của sketch nằm trong [báo cáo chuẩn bị Stage 6](evidence-firmware-ready-stage6/report.md).
 
 ## Chuẩn bị broker và máy nạp

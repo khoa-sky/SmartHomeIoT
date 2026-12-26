@@ -43,7 +43,7 @@
 #>
 param(
   [string]$ArduinoCli = '',
-  [string]$Fqbn = 'esp32:esp32:esp32',
+  [string]$Fqbn = 'esp32:esp32:esp32:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB',
   [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
   [string]$BuildRoot = '',
   [switch]$TlsProbe
@@ -142,6 +142,12 @@ $runRoot = Join-Path $BuildRoot ([guid]::NewGuid().ToString('N'))
 $sketchDir = Join-Path $runRoot 'SmartHome_ESP32_WiFi_MQTT'
 New-Item -ItemType Directory -Path $sketchDir -Force | Out-Null
 Copy-Item -LiteralPath $inoPath -Destination $sketchDir
+Get-ChildItem -Path (Split-Path $inoPath) -File | Where-Object { $_.Name -cmatch '^Sora\w+\.(h|cpp)$' } |
+  Copy-Item -Destination $sketchDir
+@'
+#define SORA_SETUP_CODE "TEST_ONLY_NOT_A_DEVICE_CODE"
+#define SORA_AP_PASSWORD "TEST_ONLY_NOT_A_DEVICE_PASSWORD"
+'@ | Set-Content -Encoding ASCII -LiteralPath (Join-Path $sketchDir 'sora_device.h')
 $plainResult = Invoke-Build $cli $sketchDir (Join-Path $runRoot 'plain')
 Show-Build 'plaintext fallback (no secrets.h)' $plainResult
 

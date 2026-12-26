@@ -1,4 +1,6 @@
 #include <WiFi.h>
+#include "SoraNetwork.h"
+#include <atomic>
 #include <WiFiClientSecure.h>
 #include <time.h>
 #include <Wire.h>
@@ -115,7 +117,9 @@ unsigned long tBatDauNhanNut = 0, tNutCuoi = 0, tTatDenBangNut = 0, tMuaCuoi = 0
 unsigned long tLua = 0, tDat = 0, tMua = 0, tLCD = 0, tSerial = 0, tDHT = 0;
 unsigned long tBom = 0, tTatBom = 0, tCoi = 0, tLED = 0;
 
-bool mqttConnected = false;
+std::atomic<bool> mqttConnected{false}, motorBusy{false};
+QueueHandle_t commands, readings;
+struct Message {char text[512];};
 bool mqttConnecting = false;
 unsigned long tMqttReconnect = 0, tMqttConnectSent = 0, tMqttPub = 0, tMqttPing = 0;
 bool canGuiCapNhatNgay = false;
@@ -172,6 +176,8 @@ void inLCD(uint8_t hang, const char* s) {
   while (i < 16) { lcd.print(' '); i++; }
 }
 
+// Literal strings are shared with the LCD task. No SSIDs or credentials here.
+std::atomic<const char*> networkHint{"Dang khoi dong"};
 void veManHinhBinhThuong(bool bomOn) {
   char d1[20], d2[20];
   snprintf(d1, sizeof(d1), "T:%.1fC Am:%.0f%%", nhietDo, doAmKhi);
@@ -226,7 +232,19 @@ void capNhatLua() {
   }
 }
 
+// A single hold starting at power-on is reserved for local recovery.
+// Ordinary presses keep the original LIGHT / PIR_LOCK behavior.
+std::atomic<bool> recoveryButton{false};
 void capNhatNutBam() {
+  if(recoveryButton){
+    uint32_t now=millis();
+    if(digitalRead(BUTTON_PIN)==HIGH){
+      if(now>=6000U && now<=15000U) soraRecoverOnBoot();
+      recoveryButton=false;
+      tNutCuoi=now;
+    }
+    return;
+  }
   if (bomState == BOM_CHAY || canKhoiPhucLCD || (millis() - tTatBom < 1500)) {
     dangGiuNut = false;
     return;
@@ -427,6 +445,27 @@ void capNhatLCD() {
     lcd.backlight();
     inLCD(0, "!! CANH BAO !!");
     inLCD(1, "PHAT HIEN LUA!");
+  } else if (recoveryButton) {
+    inLCD(0, "Ghep may moi");
+    inLCD(1, now<6000U ? "Giu nut 6 giay" : now<=15000U ? "Tha nut de ghep" : "Qua gio. Tha nut");
+  } else if (soraPairCode() && (now / 4000) % 4 == 0) {
+    char code[17];
+    snprintf(code,sizeof(code),"Ma ghep: %06lu",(unsigned long)soraPairCode());
+    inLCD(0,soraDeviceName().c_str());
+    inLCD(1,code);
+  } else if ((now / 4000) % 4 == 1) {
+    inLCD(0,WiFi.status()==WL_CONNECTED?"WiFi: OK":"WiFi: Offline");
+    inLCD(1,mqttConnected?"MQTT: Online":networkHint.load());
+  } else if (soraPortalCode() && (now / 4000) % 4 == 2) {
+    char code[17];
+    snprintf(code,sizeof(code),"MK AP:%010lu",(unsigned long)soraPortalPassword());
+    inLCD(0,soraDeviceName().c_str());
+    inLCD(1,code);
+  } else if (soraPortalCode() && (now / 4000) % 4 == 3) {
+    char code[17];
+    snprintf(code,sizeof(code),"Ma web: %06lu",(unsigned long)soraPortalCode());
+    inLCD(0,WiFi.softAPIP().toString().c_str());
+    inLCD(1,code);
   } else {
     veManHinhBinhThuong(false);
   }
@@ -471,7 +510,10 @@ bool mqttPublish(const char* topic, const char* payload) {
   return true;
 }
 
-bool mqttSubscribe(const char* topic) {
+String netTopic(const char *suffix){
+  return "smarthome/khoa2026/network/"+soraDeviceName()+"/"+suffix;
+}
+bool mqttSubscribe(const char* topic, uint8_t packetId) {
   if (!wifiClient.connected()) return false;
   int tLen = strlen(topic);
   int remLen = 2 + 2 + tLen + 1;
@@ -479,7 +521,7 @@ bool mqttSubscribe(const char* topic) {
   int idx = 0;
   pkt[idx++] = 0x82; // SUBSCRIBE
   mqttWriteLength(pkt, idx, remLen);
-  pkt[idx++] = 0x00; pkt[idx++] = 0x01; // Packet ID 1
+  pkt[idx++] = 0x00; pkt[idx++] = packetId;
   pkt[idx++] = (tLen >> 8) & 0xFF;
   pkt[idx++] = tLen & 0xFF;
   memcpy(&pkt[idx], topic, tLen);
@@ -571,25 +613,27 @@ void docGoiTinMqtt() {
       mult *= 128;
     } while ((enc & 128) != 0);
 
-    uint8_t buf[512];
+    uint8_t buf[1200];
     int nRead = 0;
     unsigned long tWait = millis();
     while (nRead < remLen && (millis() - tWait < 80)) {
       if (wifiClient.available()) {
         int c = wifiClient.read();
-        if (nRead < 511) buf[nRead] = (uint8_t)c;
+        if (nRead < 1199) buf[nRead] = (uint8_t)c;
         nRead++;
       }
     }
 
+    if(nRead!=remLen){ wifiClient.stop();mqttConnected=false;return; }
     // Gói CONNACK (0x20): xác nhận kết nối MQTT 3.1.1 thành công (Non-blocking)
     if (type == 0x20 && nRead >= 2) {
       if (buf[1] == 0x00) {
         mqttConnected = true;
         mqttConnecting = false;
-        mqttSubscribe(TOPIC_COMMAND);
+        mqttSubscribe(TOPIC_COMMAND,1);
+        if(MQTT_USE_TLS) mqttSubscribe(netTopic("request").c_str(),2);
         Serial.printf("[MQTT OK] Da ket noi %s:%d | Subscribed: %s\n", MQTT_HOST, MQTT_PORT, TOPIC_COMMAND);
-        canGuiCapNhatNgay = true;
+        tMqttPub = 0;
       } else {
         Serial.printf("[MQTT LOI] Broker tu choi CONNACK (rc=%d)\n", buf[1]);
         mqttConnected = false;
@@ -602,17 +646,28 @@ void docGoiTinMqtt() {
       int topicLen = (buf[0] << 8) | buf[1];
       int payloadStart = 2 + topicLen;
       if (((type >> 1) & 0x03) > 0) payloadStart += 2; // Bỏ qua Packet ID nếu QoS > 0
+      if(MQTT_USE_TLS && type==0x30 && nRead<1199 && payloadStart<nRead &&
+         String((char*)buf+2,topicLen)==netTopic("request")){
+        String reply=soraRemote(String((char*)buf+payloadStart,nRead-payloadStart));
+        if(reply.length()) mqttPublish(netTopic("response").c_str(),reply.c_str());
+        continue;
+      }
       if (payloadStart < nRead && payloadStart < 511) {
         buf[min(nRead, 511)] = '\0';
         String payload = String((char*)&buf[payloadStart]);
-        xuLyLenhMqtt(payload);
+        Message incoming{};
+        if (nRead <= 511 && topicLen == strlen(TOPIC_COMMAND) &&
+            !memcmp(buf+2, TOPIC_COMMAND, topicLen) && !(type & 1)) {
+          payload.toCharArray(incoming.text,sizeof(incoming.text));
+          xQueueSend(commands,&incoming,0);
+        }
       }
     }
   }
 }
 
 void guiTelemetryMqtt() {
-  if (!mqttConnected || !wifiClient.connected()) return;
+  if (!mqttConnected) return;
   const char* svMode = (servoMode == SERVO_FORCE_OUT) ? "OUT" :
                        ((servoMode == SERVO_FORCE_IN) ? "IN" : "AUTO");
   char json[380];
@@ -626,37 +681,85 @@ void guiTelemetryMqtt() {
     denBat ? "true" : "false", denDoBat ? "true" : "false",
     (bomState == BOM_CHAY) ? "true" : "false", khoaBom ? "true" : "false", soLanTuoi
   );
-  mqttPublish(TOPIC_TELEMETRY, json);
+  Message sample{};
+  strlcpy(sample.text,json,sizeof(sample.text));
+  xQueueOverwrite(readings,&sample);
 }
 
 void capNhatWiFiVaMqtt() {
+  static uint32_t offlineSince=0, lastClockSync=0, brokerDownSince=0;
+  static bool tlsFailed=false;
   if (WiFi.status() != WL_CONNECTED) {
+    networkHint="Dang tim WiFi";
     if (wifiClient.connected()) wifiClient.stop();
+    if(!offlineSince) offlineSince=millis();
+    if(millis()-offlineSince>=15000U){
+      soraStartBle();
+      offlineSince=millis();
+    }
+    brokerDownSince=0;
+    lastClockSync=0;
     mqttConnected = false;
     mqttConnecting = false;
     return;
   }
 
+  offlineSince=0;
   unsigned long now = millis();
+  // If DNS, NTP or the broker stays unreachable, allow local setup again.
+  // Give TLS an interval between windows, and never start BLE over a live socket.
+  if(mqttConnected) brokerDownSince=0;
+  else if(!brokerDownSince) brokerDownSince=now;
+  else if(now-brokerDownSince>=75000U && !wifiClient.connected() && !motorBusy.load()){
+    soraStartBle();
+    brokerDownSince=now;
+  }
+  if(MQTT_USE_TLS && (!lastClockSync || (time(nullptr)<1704067200 && now-lastClockSync>=30000U))){
+    configTime(0,0,"pool.ntp.org","time.google.com","time.cloudflare.com");
+    lastClockSync=now;
+  }
   if (!wifiClient.connected()) {
     mqttConnected = false;
     mqttConnecting = false;
     // Không thực hiện TCP connect mới khi bơm/servo đang chạy để ưu tiên nguồn & tránh sụt áp
-    if (bomState == BOM_CHAY || servoDangQuay) return;
+    if (motorBusy.load()) return;
     if (tMqttReconnect != 0 && (now - tMqttReconnect < 5000)) return; // Thử kết nối lại mỗi 5 giây
     tMqttReconnect = now;
 
-    wifiClient.setTimeout(1);
     if (MQTT_USE_TLS) {
-      // Chờ đồng hồ NTP hợp lệ để kiểm chứng thời hạn chứng chỉ TLS.
-      if (time(nullptr) < 1704067200 || strlen(MQTT_CA_CERT) == 0) return;
+      if (strlen(MQTT_CA_CERT)==0) {networkHint="Thieu CA";Serial.println("[MQTT] CA missing");return;}
+      if (time(nullptr)<1704067200) {networkHint="Cho dong bo gio";Serial.println("[MQTT] Waiting for NTP");return;}
+      // mbedTLS uses two 16 KiB record buffers plus handshake allocations.
+      // Avoid exhausting the heap while provisioning is active.
+      if ((ESP.getFreeHeap()<57344U || ESP.getMaxAllocHeap()<18432U || tlsFailed)
+          && !soraMakeRoomForTls()) {networkHint="Cho BLE / TLS";return;}
+      IPAddress broker;
+      if(!WiFi.hostByName(MQTT_HOST,broker)){
+        networkHint="Loi DNS";
+        Serial.println("[MQTT] DNS failed");
+        return;
+      }
       secureClient.setCACert(MQTT_CA_CERT);
-      secureClient.setHandshakeTimeout(3);
+      secureClient.setHandshakeTimeout(12);
     }
+    networkHint="Dang noi VPS";
     bool socketConnected = MQTT_USE_TLS
-      ? secureClient.connect(MQTT_HOST, MQTT_PORT, 400)
+      ? secureClient.connect(MQTT_HOST, MQTT_PORT, 5000)
       : plainClient.connect(MQTT_HOST, MQTT_PORT, 400);
+    if(!socketConnected && MQTT_USE_TLS){
+      networkHint="Loi TLS / TCP";
+      char detail[96]={};
+      int error=secureClient.lastError(detail,sizeof(detail));
+      Serial.printf("[MQTT] TLS/TCP failed code=%d heap=%u largest=%u min=%u\n",
+                    error,ESP.getFreeHeap(),ESP.getMaxAllocHeap(),ESP.getMinFreeHeap());
+      tlsFailed=true;
+      secureClient.stop();
+      tMqttReconnect=millis();
+      return;
+    }
     if (socketConnected) {
+      tlsFailed=false;
+      networkHint="Cho MQTT";
       String clientId = "VietduinoESP32-" + String((uint32_t)ESP.getEfuseMac(), HEX);
       int idLen = clientId.length();
       bool hasCredentials = strlen(MQTT_USER) > 0 && strlen(MQTT_PASSWORD) > 0;
@@ -690,11 +793,14 @@ void capNhatWiFiVaMqtt() {
         pkt[idx++] = passwordLen & 0xFF;
         memcpy(&pkt[idx], MQTT_PASSWORD, passwordLen); idx += passwordLen;
       }
-      wifiClient.write(pkt, idx);
-
+      if(wifiClient.write(pkt,idx)!=size_t(idx)){
+        Serial.println("[MQTT] CONNECT write failed");
+        wifiClient.stop();
+        return;
+      }
       mqttConnecting = true;
-      tMqttConnectSent = now;
-      tMqttPing = now;
+      tMqttConnectSent = millis();
+      tMqttPing = tMqttConnectSent;
     }
     return;
   }
@@ -711,11 +817,8 @@ void capNhatWiFiVaMqtt() {
     return;
   }
 
-  if (canGuiCapNhatNgay || (now - tMqttPub >= 1000)) {
-    tMqttPub = now;
-    canGuiCapNhatNgay = false;
-    guiTelemetryMqtt();
-  }
+  Message sample;
+  if (xQueueReceive(readings,&sample,0)==pdTRUE) mqttPublish(TOPIC_TELEMETRY,sample.text);
 
   if (now - tMqttPing >= 15000) {
     tMqttPing = now;
@@ -746,8 +849,29 @@ void inSerial() {
 // ============================================================
 //  SETUP & LOOP
 // ============================================================
+void networkWorker(void*) {
+  while(recoveryButton && millis()<=15000U) vTaskDelay(pdMS_TO_TICKS(20));
+  // Explicit one-time provisioning is only enabled in a private board build.
+#if defined(SORA_IMPORT_INITIAL_WIFI_ONCE) && SORA_IMPORT_INITIAL_WIFI_ONCE
+  soraStart(WIFI_SSID,WIFI_PASSWORD,true);
+#else
+  soraStart(WIFI_SSID,WIFI_PASSWORD);
+#endif
+  for (;;) {
+    if (soraTick(mqttConnected)) {
+      wifiClient.stop();
+      mqttConnected=false;
+      mqttConnecting=false;
+      xQueueReset(commands);
+      xQueueReset(readings);
+    } else capNhatWiFiVaMqtt();
+    vTaskDelay(pdMS_TO_TICKS(10));
+  }
+}
+
 void setup() {
   Serial.begin(115200);
+  Serial.println("[SORA] NET120 1.1.10");
 
   pinMode(RELAY_PIN, OUTPUT);     digitalWrite(RELAY_PIN, RELAY_OFF);
   pinMode(BUZZER_PIN, OUTPUT);    digitalWrite(BUZZER_PIN, LOW);
@@ -760,6 +884,7 @@ void setup() {
   pinMode(PIR_PIN, INPUT);
   pinMode(RAIN_PIN, INPUT_PULLUP);
   pinMode(BUTTON_PIN, INPUT_PULLUP);
+  recoveryButton=digitalRead(BUTTON_PIN)==LOW;
 
   ledcAttach(SERVO_PIN, 50, 12);
   quayServo(GOC_PHOI_DO);
@@ -776,10 +901,10 @@ void setup() {
   inLCD(1, "KHOI DONG WIFI..");
 
   // Khởi động Wi-Fi chế độ chạy ngầm (Non-blocking: không dùng while() chờ tránh treo mạch!)
-  WiFi.mode(WIFI_STA);
-  WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  if (MQTT_USE_TLS) configTime(0, 0, "pool.ntp.org", "time.google.com");
+  commands=xQueueCreate(4,sizeof(Message));
+  readings=xQueueCreate(1,sizeof(Message));
+  if (!commands || !readings || xTaskCreate(networkWorker,"sora-net",14336,nullptr,1,nullptr)!=pdPASS)
+    Serial.println("[SORA] Network unavailable. Local controls active.");
 
   if (dht20.read() == DHT20_OK) {
     nhietDo = dht20.getTemperature();
@@ -815,6 +940,15 @@ void loop() {
   dieuKhienDenCanhBao();
   capNhatLCD();
   nhapNhayLED();
-  capNhatWiFiVaMqtt();
+  motorBusy=bomState==BOM_CHAY || servoDangQuay;
+  Message incoming;
+  if(commands && xQueueReceive(commands,&incoming,0)==pdTRUE && mqttConnected)
+    xuLyLenhMqtt(String(incoming.text));
+  static uint32_t lastSample=0;
+  if(readings && mqttConnected && (canGuiCapNhatNgay || now-lastSample>=1000)){
+    guiTelemetryMqtt();
+    lastSample=now;
+    canGuiCapNhatNgay=false;
+  }
   inSerial();
 }

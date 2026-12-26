@@ -1,3 +1,4 @@
+import { friendlyMessage } from '../utils/display';
 import React, { useState, useMemo, memo } from 'react';
 import {
   Thermometer,
@@ -289,7 +290,7 @@ const AnalyticsView = memo(function AnalyticsView({
   onRefresh,
   onRequestClearLogs
 }) {
-  const [sampleLimit, setSampleLimit] = useState(25);
+  const [sampleLimit, setSampleLimit] = useState(30);
   const [logFilter, setLogFilter] = useState('ALL');
   const [searchKeyword, setSearchKeyword] = useState('');
 
@@ -327,7 +328,7 @@ const AnalyticsView = memo(function AnalyticsView({
       if (!matchCat) return false;
       if (!kw) return true;
       return (
-        (item.message && item.message.toLowerCase().includes(kw)) ||
+        (item.message && (item.message.toLowerCase().includes(kw) || friendlyMessage(item.message).toLowerCase().includes(kw))) ||
         (item.source && item.source.toLowerCase().includes(kw)) ||
         (item.category && item.category.toLowerCase().includes(kw))
       );
@@ -568,7 +569,7 @@ const AnalyticsView = memo(function AnalyticsView({
               deviceSwitchingLogs.map((item, idx) => (
                 <div key={getEventLogId(item) ?? idx} className="aura-subcard p-3 text-[12px]">
                   <p style={{ color: 'var(--text-primary)' }} className="font-medium">
-                    {item.message}
+                    {friendlyMessage(item.message)}
                   </p>
                   <p
                     style={{ color: 'var(--text-secondary)' }}
@@ -604,7 +605,7 @@ const AnalyticsView = memo(function AnalyticsView({
               pumpActivityLogs.map((item, idx) => (
                 <div key={getEventLogId(item) ?? idx} className="aura-subcard p-3 text-[12px]">
                   <p style={{ color: 'var(--text-primary)' }} className="font-medium">
-                    {item.message}
+                    {friendlyMessage(item.message)}
                   </p>
                   <p
                     style={{ color: 'var(--text-secondary)' }}
@@ -640,7 +641,7 @@ const AnalyticsView = memo(function AnalyticsView({
               securityAlertLogs.map((item, idx) => (
                 <div key={getEventLogId(item) ?? idx} className="aura-subcard p-3 text-[12px]">
                   <p style={{ color: 'var(--text-primary)' }} className="font-medium">
-                    {item.message}
+                    {friendlyMessage(item.message)}
                   </p>
                   <p
                     style={{ color: 'var(--text-secondary)' }}
@@ -827,7 +828,8 @@ const AnalyticsView = memo(function AnalyticsView({
                       style={{ color: 'var(--text-primary)' }}
                       className="py-2.5 px-4"
                     >
-                      {item.message}
+                      {friendlyMessage(item.message)}
+                      {friendlyMessage(item.message) !== item.message && <details><summary>Chi tiết kỹ thuật</summary>{item.message}</details>}
                     </td>
                   </tr>
                 ))

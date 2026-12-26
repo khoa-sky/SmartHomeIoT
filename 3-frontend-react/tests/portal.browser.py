@@ -55,7 +55,8 @@ def exercise(browser, width, scheme):
             reply = {'state':'READY','networks':[{'ssid':'Sân vườn'}]}
         elif op == 'wifi.save':
             assert data['password'] == 'test-only-pass'
-            profiles.append({'ssid':data['ssid'],'verified':data['verifyNow']})
+            assert data['verifyNow'] and data['autoConnect'] == (data['ssid'] == 'Sân vườn')
+            profiles.append({'ssid':data['ssid'],'verified':data['verifyNow'],'autoConnect':data['autoConnect']})
             if data['verifyNow']:
                 active = data['ssid']
             reply = {'state':'CONNECTING' if data['verifyNow'] else 'UNVERIFIED'}
@@ -75,22 +76,25 @@ def exercise(browser, width, scheme):
         assert not requests
         page.locator('#pin').fill('123456')
         page.get_by_role('button', name='Xác nhận').click()
-        expect(page.locator('#list')).to_contain_text('Home-Test')
+        expect(page.locator('#current')).to_contain_text('Home-Test')
         expect(page.locator('#pin')).to_have_value('')
         page.locator('#scan').click()
         page.get_by_role('button', name='Sân vườn').click()
         expect(page.locator('#ssid')).to_have_value('Sân vườn')
         page.locator('#pass').fill('test-only-pass')
-        page.get_by_role('button', name='Lưu mạng').click()
+        page.get_by_role('button', name='Kết nối', exact=True).click()
         expect(page.locator('#pass')).to_have_value('')
-        expect(page.locator('#status')).to_contain_text('Sân vườn · Trực tuyến')
+        expect(page.locator('#status')).to_contain_text('Sân vườn · Đã kết nối máy chủ')
         assert requests.count('wifi.save') == 1 and 'wifi.status' in requests
+        page.locator('#manual').click()
         page.locator('#ssid').fill('Di động')
-        page.locator('#later').check()
+        page.locator('#automatic').uncheck()
         page.locator('#pass').fill('test-only-pass')
-        page.get_by_role('button', name='Lưu mạng').click()
-        expect(page.locator('#list')).to_contain_text('Chờ xác minh')
-        expect(page.locator('#status')).to_contain_text('Sân vườn · Trực tuyến')
+        page.locator('#submit').click()
+        expect(page.locator('#current')).to_contain_text('Di động')
+        expect(page.locator('#list')).to_contain_text('Sân vườn')
+        expect(page.locator('#status')).to_contain_text('Di động · Đã kết nối máy chủ')
+        assert requests.count('wifi.save') == 2
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert page.locator('button:visible').evaluate_all("""items=>items.every(el=>{
             const r=el.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth && r.height>=44

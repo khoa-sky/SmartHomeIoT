@@ -1,3 +1,4 @@
+import { Recovery } from './BrowserLink';
 import React, { useState } from 'react';
 import {
   AlertCircle,
@@ -183,6 +184,7 @@ export default function LoginScreen({
           )}
         </form>
       )}
+      <div className="net-panel net-login"><Recovery login /></div>
     </LoginStudioFrame>
   );
 }

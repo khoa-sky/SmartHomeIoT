@@ -85,13 +85,13 @@ const SmartDeviceList = memo(function SmartDeviceList({
     {
       id: 'alarm-io19',
       name: 'Báo cháy & Còi',
-      status: isFire
+      status: !telemetry.online ? 'Chưa có dữ liệu mới' : isFire
         ? 'Cảnh báo cháy khẩn cấp!'
         : isRedLed
         ? 'Đèn cảnh báo đang nháy'
         : 'An toàn • Đang trực canh',
-      dot: isFire || isRedLed ? 'var(--danger)' : 'var(--success)',
-      Icon: isFire ? ShieldAlert : ShieldCheck,
+      dot: !telemetry.online ? '#B77924' : isFire || isRedLed ? 'var(--danger)' : 'var(--success)',
+      Icon: !telemetry.online || isFire ? ShieldAlert : ShieldCheck,
       targetNav: 'security'
     },
     {

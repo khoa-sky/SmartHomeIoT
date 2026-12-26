@@ -1,0 +1,30 @@
+:80 {
+    header {
+        Cache-Control "no-store"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        -Server
+    }
+    @backend path /api/* /hubs/*
+    handle @backend {
+        reverse_proxy preview-api:8080 {
+            header_up X-Forwarded-Proto https
+            header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
+            flush_interval -1
+        }
+    }
+    handle /sim/* {
+        reverse_proxy simulator:8090
+    }
+    handle /assets/* {
+        root * /srv
+        header Cache-Control "public,max-age=31536000,immutable"
+        file_server
+    }
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
+}
