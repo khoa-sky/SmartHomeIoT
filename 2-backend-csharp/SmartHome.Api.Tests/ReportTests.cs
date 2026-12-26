@@ -38,7 +38,7 @@ public class ReportTests
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build()).BuildServiceProvider();
         var factory=provider.GetRequiredService<IDbContextFactory<SmartHomeDbContext>>();
         await using var db=await factory.CreateDbContextAsync();
-        await db.Database.EnsureCreatedAsync();
+        await db.Database.MigrateAsync();
         var start=new DateTime(2025,12,31,17,0,0,DateTimeKind.Utc);
         foreach (int minutes in new[]{-1,0,2,15,1440}) {
             db.Readings.Add(new SensorReading{ Timestamp=start.AddMinutes(minutes), Temp=minutes });
@@ -58,6 +58,15 @@ public class ReportTests
             Assert.Equal(span==1 ? 3 : 4,json.GetProperty("counts").GetProperty("Motion").GetInt32());
             Assert.Equal(2,json.GetProperty("history").GetArrayLength());
         }
+        Assert.Equal(JsonValueKind.Null,JsonSerializer.SerializeToElement(((OkObjectResult)await controller.Report(day,day,default)).Value)
+            .GetProperty("observed").GetProperty("LightCoverage").ValueKind);
+        foreach (var sec in new[]{-3,2,7,60,65})
+            db.Readings.Add(new SensorReading { Timestamp=start.AddDays(4).AddSeconds(sec), LightOn=sec<65, PumpOn=sec==2 });
+        await db.SaveChangesAsync();
+        var lights=Assert.IsType<OkObjectResult>(await controller.Report(day.AddDays(4),day.AddDays(4),default));
+        var measured=JsonSerializer.SerializeToElement(lights.Value).GetProperty("observed");
+        Assert.Equal(12,measured.GetProperty("LightSeconds").GetDouble());
+        Assert.Equal(5,measured.GetProperty("PumpSeconds").GetDouble());
         context.Request.Path="/api/analytics/export-csv";
         await controller.Report(day,day,default);
         var csv=Encoding.UTF8.GetString(((MemoryStream)context.Response.Body).ToArray());

@@ -22,7 +22,7 @@ export default function SettingsView({ busy, section, setSection, session, email
     <nav aria-label="Nhóm cài đặt">
       {groups.map(([id,title,Icon]) => <button key={id} aria-pressed={id === section}
         onClick={() => setSection(id)}><Icon size={18} aria-hidden/>{title}</button>)}
-      <small>Sora Home · Web 1.3.0 Preview</small>
+      <small>Sora Home · Web 1.3.0{import.meta.env.VITE_SORA_SIMULATION === 'true' ? ' · Mô phỏng' : ''}</small>
     </nav>
     <div className="settings-content">
       <div hidden={section !== 'network'} className="settings-network">

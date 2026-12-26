@@ -173,7 +173,7 @@ export default function AccountSettings({ role, section, signOut, emailRecoveryE
           </article>
           <article>
             <details>
-              <summary>
+              <summary style={{minHeight:44,cursor:"pointer"}}>
                 <ShieldCheck />
                 {admin ? 'Nhật ký bảo mật' : 'Lịch sử đăng nhập'}
                 <ChevronRight />

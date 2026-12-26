@@ -176,6 +176,7 @@ export default function App({ networkTransport = null, PreviewPanel }) {
     }
   }, [theme]);
 
+  const [reportGroup,setReportGroup] = useState('ALL');
   const [activeNav, setActiveNav] = useState('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [hubStatus, setHubStatus] = useState('connecting');
@@ -543,7 +544,7 @@ export default function App({ networkTransport = null, PreviewPanel }) {
     if (id === 'settings') setSection(group);
     window.scrollTo(0,0);
     setActiveNav(id);
-    if (id === 'analytics') loadInitialData();
+    if (id === 'analytics') setReportGroup(['GARDEN','SAFETY','DEVICES'].includes(group) ? group : 'ALL');
   }
 
   useEffect(() => {
@@ -561,7 +562,7 @@ export default function App({ networkTransport = null, PreviewPanel }) {
 
   if (authRequired !== false && !accessToken) {
     if(accounts && authRequired===true) return <>
-      {PreviewPanel && <div className="preview-note">Mô phỏng · Chỉ dùng tài khoản thử</div>}
+      {import.meta.env.VITE_SORA_SIMULATION === 'true' && PreviewPanel && <div className="preview-note">Mô phỏng · Chỉ dùng tài khoản thử</div>}
       <AccountLogin emailRecoveryEnabled={emailRecoveryEnabled} onSession={accept}/>
     </>;
     return <LoginScreen status={authRequired} busy={loggingIn} error={loginError}
@@ -586,7 +587,7 @@ export default function App({ networkTransport = null, PreviewPanel }) {
 
       {/* MAIN CONTENT AREA */}
       <div inert={mobileMenuOpen ? '' : undefined} className="flex-1 flex flex-col min-w-0">
-        {PreviewPanel && <PreviewPanel admin={session?.role === "admin"} />}
+        {import.meta.env.VITE_SORA_SIMULATION === 'true' && PreviewPanel && <PreviewPanel admin={session?.role === "admin"} />}
         <Header
           accountName={accountName}
           activeNav={activeNav}
@@ -617,7 +618,7 @@ export default function App({ networkTransport = null, PreviewPanel }) {
           )}
           {activeNav === 'analytics' ? (
             <div className="aura-page-enter">
-              <AnalyticsView latestEvent={logs[0]?.id} />
+              <AnalyticsView key={reportGroup} initialGroup={reportGroup} latestEvent={logs[0]?.id} />
             </div>
           ) : null}
 

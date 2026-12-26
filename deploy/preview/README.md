@@ -1,5 +1,7 @@
 # Sora Home 1.3.0 Preview
 
+Từ bản gia đình 1.3.0, chỉ khi biên dịch API riêng cho mô phỏng mới dùng tùy chọn MSBuild `-p:DefineConstants=SORA_PREVIEW`. Bản bình thường không chứa nhánh đăng nhập thử.
+
 Bản thử chỉ có dữ liệu mô phỏng, không nối bo thật. Dùng đúng checkout tích hợp `D:/sora130` và xem hướng dẫn USB trong checkout điều phối. Không chuyển khóa hoặc dữ liệu giữa hệ thống thử và hệ thống gia đình.
 
 ## Trạng thái triển khai 26/12/2026

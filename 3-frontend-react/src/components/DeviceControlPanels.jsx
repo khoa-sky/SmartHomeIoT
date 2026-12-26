@@ -4,7 +4,7 @@ import { ArrowRight, WifiOff, CloudRain, Droplets, Flame, Lamp, Sprout, Thermome
 import room from '../assets/scandinavian-living-room.jpg';
 import balcony from '../assets/device-balcony.jpg';
 import garden from '../assets/device-garden.jpg';
-import security from '../assets/device-security.jpg';
+
 import RoundSwitch from './RoundSwitch';
 import './family.css';
 
@@ -15,7 +15,7 @@ const reading = (v, unit) => Number.isFinite(v) ? number.format(v) + unit : '—
 function Panel({ online, title, icon: Icon, image, status, control, children }) {
   return <article className="aura-card family-panel">
     <div className="family-photo">
-      <img src={image} alt="" />
+      {image ? <img src={image} alt="" /> : <div className="fire-illustration" aria-hidden><Flame size={78} strokeWidth={1.4}/></div>}
       <span className="family-badge">
         {online ? <><i aria-hidden />{status}</> : <><WifiOff size={15} aria-hidden />Mất kết nối</>}
       </span>
@@ -42,12 +42,13 @@ function Light({ data, send, busy, pending }) {
     control={<RoundSwitch label="Đèn phòng khách" checked={!!data.lightOn} disabled={busy}
       waiting={pending?.startsWith('LIGHT:')} onChange={() => send('LIGHT', data.lightOn ? 'OFF' : 'ON')} />}>
     <div className="family-line family-secondary">
-      <span>Tự bật khi có người</span>
-      <RoundSwitch small label="Tự bật khi có người" checked={!data.pirLocked} disabled={busy}
+      <span>Tự bật khi có chuyển động</span>
+      <RoundSwitch small label="Tự bật khi có chuyển động" checked={!data.pirLocked} disabled={busy}
         waiting={pending?.startsWith('PIR_LOCK:')}
         onChange={() => data.pirLocked ? send('PIR_LOCK','UNLOCK') : setConfirm(true)} />
     </div>
-    {confirm && !busy && !data.pirLocked && <Confirm text="Đèn sẽ tắt ngay và không tự bật khi có người."
+    {!data.pirLocked && data.online && <p>Đèn giữ sáng đến khi bạn tắt.</p>}
+    {confirm && !busy && !data.pirLocked && <Confirm text="Đèn sẽ tắt ngay và không tự bật khi có chuyển động."
       action="Tắt đèn và chế độ tự bật" cancel={() => setConfirm(false)}
       accept={() => { setConfirm(false); send('PIR_LOCK','LOCK'); }} />}
   </Panel>;
@@ -127,7 +128,7 @@ function Pump({ data, busy, send, compact, pending }) {
 function Alarm({ data, send, busy, testing, pending }) {
   const stop = testing || pending === 'ALARM_TEST:ON';
   const label = stop ? 'Dừng thử còi' : 'Thử còi 2 giây';
-  return <Panel icon={Flame} image={security} title="Cảnh báo cháy" online={data.online}
+  return <Panel icon={Flame} title="Cảnh báo cháy" online={data.online}
     status={data.fireAlert ? 'Có dấu hiệu cháy' : testing ? 'Đã yêu cầu thử còi' : 'Chưa phát hiện lửa'}
     control={!data.fireAlert && <ActionButton label={label} icon={stop ? Square : BellRing}
       stop={stop} waiting={pending === 'ALARM_TEST:OFF'} disabled={busy && !stop}
@@ -148,10 +149,10 @@ function Trend({ history, metric }) {
   </svg>;
 }
 
-function Activity({ logs, onSelect, title }) {
+function Activity({ logs, onSelect, title, filter }) {
   return <section className="aura-card family-activity">
     <div className="family-line"><h2>{title}</h2>
-      <button onClick={() => onSelect('analytics')}>Xem lịch sử <ArrowRight size={16} aria-hidden /></button>
+      <button onClick={() => onSelect('analytics',filter)}>Xem lịch sử <ArrowRight size={16} aria-hidden /></button>
     </div>
     {logs.length ? <ul>{logs.map((log,i) => <li key={log.id ?? i}>
       <span>{friendlyMessage(log.message)}</span><time>{Number.isFinite(Date.parse(log.timestamp)) ? time.format(new Date(log.timestamp)) : '—'}</time>
@@ -165,12 +166,12 @@ export default function HomePanels({ page, data, send, pending, history, logs, o
   const yard = page === 'garden';
   const safety = page === 'security';
   const props = { data, send, busy: Boolean(pending || data.fireAlert), compact: home, pending };
-  const events = logs.filter(l => home || (yard ? ['TUOI_CAY','GIAN_PHOI'] : safety ? ['PIR','BAO_CHAY'] : ['DEN','GIAN_PHOI','TUOI_CAY','DIEU_KHIEN']).includes(l.category));
+  const events = logs.filter(l => home || (safety && l.source === "BAO_VE_BOM") || (yard ? ['TUOI_CAY','GIAN_PHOI'] : safety ? ['BAO_CHAY','KET_NOI','NETWORK','MQTT','BAO_VE_BOM'] : ['DEN','PIR','GIAN_PHOI','TUOI_CAY','DIEU_KHIEN']).includes(l.category));
   const values = [
     [Thermometer, 'Nhiệt độ phòng', reading(data.temp,'°C')],
     [Droplets, 'Độ ẩm không khí', reading(data.hum,'%')],
     [CloudRain, 'Mưa', data.rain == null ? '—' : data.rain ? 'Có mưa' : 'Không mưa'],
-    [UserRound, 'Chuyển động', data.pir == null ? '—' : data.pir ? 'Có người' : 'Chưa phát hiện']
+    [UserRound, 'Chuyển động', data.pir == null ? '—' : data.pir ? 'Có chuyển động' : 'Chưa phát hiện']
   ];
   return <div className="family aura-page-enter">
     <fieldset key={String(data.online)} disabled={!data.online}
@@ -180,17 +181,23 @@ export default function HomePanels({ page, data, send, pending, history, logs, o
       {!safety && <Rack {...props} />}
       {(home || equipment) && <Pump {...props} />}
       {(safety || equipment) && <Alarm {...props} testing={data.online && testing} />}
-      {safety && <Light {...props} />}
+      {safety && <article className="aura-card family-body safety-status">
+        <h2><BellRing size={20} aria-hidden/>Tình trạng thiết bị</h2>
+        <strong>{data.online ? 'Đã kết nối' : 'Mất kết nối'}</strong>
+        <p>{data.online ? 'Đang nhận dữ liệu từ bộ điều khiển.' : 'Chưa thể xác nhận tình trạng hiện tại. Hãy kiểm tra nguồn điện và Wi-Fi.'}</p>
+        <p>{data.online && data.pumpLocked ? 'Bơm đã khóa. Kiểm tra nguồn nước và máy bơm.' : ''}</p>
+      </article>}
     </fieldset>
-    {(home || safety) && <section aria-label={data.online ? 'Trong nhà' : 'Lần đo gần nhất'} className="family-readings">
-      {values.filter((_,i) => !safety || i===3).map(([Icon, name, value],i) =>
+    {(home || equipment) && <section aria-label={data.online ? 'Trong nhà' : 'Lần đo gần nhất'} className="family-readings">
+      {values.filter((_,i) => home || i===3).map(([Icon, name, value],i) =>
         <div className="aura-card" key={name}><h2><Icon size={18} aria-hidden />{name}</h2>
-          <strong>{!data.online && (!data.lastUpdated || i>=2 || safety) ? 'Chưa rõ' : value}</strong>
-          {!safety && i < 2 && <Trend history={history} metric={i === 0 ? 'temp' : 'hum'} />}
-          {!data.online && data.lastUpdated && !safety && i < 2 && <p>Lần đo gần nhất</p>}
+          <strong>{!data.online && (!data.lastUpdated || i>=2 || equipment) ? 'Chưa rõ' : value}</strong>
+          {home && i < 2 && <Trend history={history} metric={i === 0 ? 'temp' : 'hum'} />}
+          {!data.online && data.lastUpdated && home && i < 2 && <p>Lần đo gần nhất</p>}
         </div>)}
     </section>}
     <Activity logs={events.slice(0,home ? 3 : 6)} onSelect={onSelect}
-      title={yard ? 'Tưới cây và giàn phơi' : safety ? 'Cảnh báo và chuyển động' : 'Hoạt động gần đây'} />
+      filter={yard ? 'GARDEN' : safety ? 'SAFETY' : equipment ? 'DEVICES' : 'ALL'}
+      title={yard ? 'Tưới cây và giàn phơi' : safety ? 'Cảnh báo và sự cố' : 'Hoạt động gần đây'} />
   </div>;
 }

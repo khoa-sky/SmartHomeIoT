@@ -77,7 +77,7 @@ internal sealed class PostgresSmartHomeStore : ISmartHomeStore
             var reading = new SensorReading
             {
                 Timestamp = DateTime.UtcNow, Temp = dto.Temp, Hum = dto.Hum, Soil = dto.Soil,
-                Flame = dto.Flame, FireAlert = dto.FireAlert, Rain = dto.Rain, PumpOn = dto.PumpOn
+                Flame = dto.Flame, FireAlert = dto.FireAlert, Rain = dto.Rain, LightOn = dto.LightOn, PumpOn = dto.PumpOn
             };
             Write(db => db.Readings.Add(reading), JsonSerializer.Serialize(snapshot));
             LatestTelemetry = snapshot;

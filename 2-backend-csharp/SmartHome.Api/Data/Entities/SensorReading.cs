@@ -10,5 +10,6 @@ public class SensorReading
     public int Flame { get; set; }
     public bool FireAlert { get; set; }
     public bool Rain { get; set; }
+    public bool? LightOn { get; set; } // Null before lighting history was recorded.
     public bool PumpOn { get; set; }
 }

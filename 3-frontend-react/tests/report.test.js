@@ -16,3 +16,12 @@ test('search supports natural Vietnamese with and without accents',()=>{
   assert.equal(searchText(' Hệ thống '),'he thong');
   assert.equal(searchText('Điều khiển từ xa'),'dieu khien tu xa');
 });
+
+import { duration, inGroup } from '../src/utils/report.js';
+test('history separates motion and safety, preserving garden commands',()=>{
+  assert.equal(inGroup({category:'PIR'},'LIGHT'),true);
+  assert.equal(inGroup({category:'PIR'},'SAFETY'),false);
+  assert.equal(inGroup({category:'DIEU_KHIEN',message:'Đã gửi yêu cầu thu giàn phơi.'},'GARDEN'),true);
+  assert.equal(duration(3601),'1 giờ 0 phút');
+  assert.equal(duration(null),'—');
+});

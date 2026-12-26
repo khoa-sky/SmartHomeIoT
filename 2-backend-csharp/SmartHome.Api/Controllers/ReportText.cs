@@ -35,7 +35,7 @@ public static class ReportText
         };
         var source = e.Source switch {
             "HE_THONG" => "Hệ thống", "WEB_MOBILE" => "Điều khiển từ xa", "CAM_BIEN_PIR" => "Cảm biến chuyển động",
-            "CAM_BIEN_MUA" => "Cảm biến mưa", "SERVO_SG90" => "Giàn phơi", "CAM_BIEN_LUA" => "Cảm biến lửa",
+            "CAM_BIEN_MUA" => "Cảm biến mưa", "SERVO_SG90" or "RACK_IN" or "RACK_OUT" => "Giàn phơi", "CAM_BIEN_LUA" => "Cảm biến lửa",
             "MAY_BOM" => "Máy bơm", "BAO_VE_BOM" => "Bảo vệ máy bơm", "NUT_VAT_LY" => "Nút trên thiết bị", _ => "Bộ điều khiển"
         };
         var m = e.Message;
@@ -49,6 +49,8 @@ public static class ReportText
             "BAO_CHAY" when m.StartsWith("Đám cháy đã") => "Cảm biến không còn báo cháy. Chưa xác nhận tình trạng tại nhà.",
             "BAO_CHAY" => "Cảm biến phát hiện dấu hiệu cháy.",
             "GIAN_PHOI" when e.Source == "CAM_BIEN_MUA" => m.StartsWith("Phát hiện") ? "Phát hiện mưa." : "Không còn phát hiện mưa.",
+            "GIAN_PHOI" when e.Source == "RACK_IN" => "Giàn phơi đã thu vào.",
+            "GIAN_PHOI" when e.Source == "RACK_OUT" => "Giàn phơi đã đưa ra.",
             "GIAN_PHOI" => m.Contains("THU ĐỒ") ? "Giàn phơi ở vị trí thu vào." : "Giàn phơi ở vị trí đưa ra.",
             "TUOI_CAY" when e.Source == "BAO_VE_BOM" => "Bơm đã khóa sau 5 lần tưới. Hãy kiểm tra nguồn nước và máy bơm.",
             "TUOI_CAY" => "Máy bơm bắt đầu tưới.",

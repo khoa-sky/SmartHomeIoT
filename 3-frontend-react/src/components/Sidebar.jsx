@@ -34,9 +34,9 @@ export const NAV_ITEMS = [
   },
   {
     id: 'security',
-    label: 'An ninh',
-    viLabel: 'An ninh & Báo cháy',
-    subtitle: 'Cảnh báo cháy, còi & cảm biến người',
+    label: 'An toàn',
+    viLabel: 'An toàn',
+    subtitle: 'Cảnh báo cháy và tình trạng kết nối',
     icon: ShieldCheck
   },
   {
@@ -92,7 +92,7 @@ export default memo(function Sidebar({ activeNav, onSelectNav, mobileOpen, onClo
     <nav className="phone-tabs" aria-label="Điều hướng nhanh" inert={mobileOpen ? '' : undefined}>
       {NAV_ITEMS.slice(0,4).map(({ id, icon:Icon }, i) =>
         <button key={id} aria-current={id === activeNav ? 'page' : undefined} onClick={() => navigate(id)}>
-          <Icon size={21} aria-hidden/>{['Nhà','Thiết bị','Vườn','An ninh'][i]}
+          <Icon size={21} aria-hidden/>{['Nhà','Thiết bị','Vườn','An toàn'][i]}
         </button>)}
       <button aria-expanded={mobileOpen} aria-controls="main-rail" className={index >= 4 ? 'selected' : ''} onClick={onOpenMobile}>
         <Ellipsis size={21} aria-hidden/>Thêm

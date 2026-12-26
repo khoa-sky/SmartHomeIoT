@@ -75,7 +75,7 @@ def scenario(browser, width, controls=False, touch=False, matrix=False):
         sizes=[(320,568),(360,800),(375,812),(390,844),(393,852),(430,932),(768,1024),(1024,768),(1366,768),(1440,900),(1920,1080),(844,390),(568,320)]
         for w,h in sizes:
             page.set_viewport_size(dict(width=w,height=h))
-            for label in ['Nhà','Thiết bị','Vườn','An ninh','Báo cáo','Cài đặt']:
+            for label in ['Nhà','Thiết bị','Vườn','An toàn','Báo cáo','Cài đặt']:
                 if w<768 and label not in ['Cài đặt','Báo cáo']:
                     button(label).click()
                 else:
@@ -106,10 +106,20 @@ def scenario(browser, width, controls=False, touch=False, matrix=False):
         tabs=page.locator('.phone-tabs')
         expect(tabs.get_by_role('button')).to_have_count(5)
         assert tabs.evaluate('el=>Array.from(el.children).every(b=>b.offsetHeight>=44 && b.offsetWidth>=44)')
-        for label in ['Thiết bị','Vườn','An ninh','Nhà']:
+        for label in ['Thiết bị','Vườn','An toàn','Nhà']:
             button(label).click()
             expect(button(label)).to_have_attribute('aria-current','page')
             shot('tab-'+label)
+        button('Vườn').click()
+        button('Xem lịch sử').click()
+        expect(page.locator('.audit-log select')).to_have_value('GARDEN')
+        expect(page.locator('.report-metrics')).not_to_contain_text('Chuyển động')
+        expect(page.locator('.report-recent')).to_have_count(0)
+        button('An toàn').click()
+        expect(page.get_by_role('switch',name='Đèn phòng khách')).to_have_count(0)
+        button('Xem lịch sử').click()
+        expect(page.locator('.audit-log select')).to_have_value('SAFETY')
+        button('Nhà').click()
         button('Thêm').click()
         expect(button('Đóng thanh điều hướng')).to_be_focused()
         page.keyboard.press('Escape')
@@ -186,7 +196,8 @@ def scenario(browser, width, controls=False, touch=False, matrix=False):
     page.locator('h1').click()
     expect(panel).to_have_count(0)
     bell.click()
-    button('Đã đọc tất cả').click()
+    expect(button('Đã đọc tất cả')).to_be_disabled()
+    expect(panel.locator('article')).to_have_count(0)
     expect(page.locator('.unread')).to_have_count(0)
     page.keyboard.press('Escape')
     button('Menu tài khoản').click()

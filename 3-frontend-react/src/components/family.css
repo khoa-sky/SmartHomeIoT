@@ -92,3 +92,8 @@
  .control-spin { animation:control-turn .8s linear infinite; }
  @keyframes control-turn { to { transform:rotate(360deg); } }
 }
+
+.fire-illustration { height:clamp(162px,17vw,258px); display:grid; place-items:center; color:#a94724; background:radial-gradient(circle at 50% 45%,#fff9e8 0 48px,#f8deb9 49px 64px,#f2cda1 65px 66px,#f7e5ca 67px); }
+.safety-status { justify-content:center; gap:16px; }
+.safety-status strong { font-size:1.35rem; }
+.family-secondary > span { flex:1; min-width:120px; }

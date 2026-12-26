@@ -153,6 +153,7 @@ internal sealed class AccountOperation(HttpContext http,NpgsqlConnection db, Acc
         var devices=await db.Rows("select id from access_v2.devices where role=$1 and proof=$2 and not revoked",role,Hash(Proof(Trust, "deviceToken")));
         var label=Get("device").Trim();
         if(label.Length is <1 or >80)label="Trình duyệt Web";
+#if SORA_PREVIEW
         // This opt-in is valid only for the isolated simulator deployment.
         var previewLogin = !Mobile && (string)a["username"] == "preview"
             && cfg.GetValue<bool>("Preview:PasswordOnly")
@@ -161,6 +162,9 @@ internal sealed class AccountOperation(HttpContext http,NpgsqlConnection db, Acc
             && cfg["MqttSettings:CommandTopic"] == "preview/command"
             && cfg["MqttSettings:TelemetryTopic"] == "preview/telemetry"
             && cfg["Network:Enabled"] == "false" && cfg.GetValue<bool>("Push:Simulation");
+#else
+        const bool previewLogin = false;
+#endif
         if(role=="admin"&&devices.Count==0&&!previewLogin){
             var code=Get("code");
             if(code=="")return Results.Ok(new{status="mfa_required"});

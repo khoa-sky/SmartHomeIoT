@@ -44,7 +44,7 @@ internal class JsonSmartHomeStore : ISmartHomeStore
                 Flame = dto.Flame,
                 FireAlert = dto.FireAlert,
                 Rain = dto.Rain,
-                PumpOn = dto.PumpOn
+                LightOn = dto.LightOn, PumpOn = dto.PumpOn
             };
             _readings.Add(item);
             if (_readings.Count > 500)

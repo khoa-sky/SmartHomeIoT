@@ -7,13 +7,13 @@ import { category, connection, friendlyMessage, readPreference, relativeTime, sa
 const date = new Intl.DateTimeFormat('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const eventId = log => String(log.id ?? log.timestamp) + '/' + log.timestamp;
 
-function Notifications({ logs, now, storageKey, open, toggle, close, history, fire }) {
+function Notifications({ logs, now, storageKey, open, toggle, close, history, fire, offline }) {
   const [seen, setSeen] = useState(() => {
     const saved = readPreference(storageKey,[]);
     return Array.isArray(saved) ? saved : [];
   });
   const [filter, setFilter] = useState('Tất cả');
-  const recent = logs.slice(0,50);
+  const recent = logs.filter(log => category(log) !== 'Hoạt động').slice(0,50);
   const unread = recent.filter(log => !seen.includes(eventId(log))).length;
   const visible = recent.filter(log => filter === 'Tất cả' || category(log) === filter);
   const mark = () => {
@@ -27,18 +27,19 @@ function Notifications({ logs, now, storageKey, open, toggle, close, history, fi
     </button>
     {open && <section className="head-pop notices" aria-label="Thông báo">
       <div className="head-line"><h2>Thông báo · {unread} chưa đọc</h2><button aria-label="Đóng thông báo" onClick={close}><X size={18}/></button></div>
+      {offline && filter!=='Cảnh báo' && <p className="fire-note">Mất kết nối với thiết bị. Chưa xác nhận được tình trạng hiện tại.</p>}
       {fire && <p className="fire-note">Đang có cảnh báo cháy tại nhà</p>}
-      <div className="filters">{['Tất cả','Cảnh báo','Hoạt động','Kết nối'].map(label =>
+      <div className="head-line"><button disabled={!unread} onClick={mark}><CheckCheck size={16}/>Đã đọc tất cả</button>
+        <button onClick={history}>Xem nhật ký</button></div>
+      <div className="filters">{['Tất cả','Cảnh báo','Kết nối'].map(label =>
         <button key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>{label}</button>)}</div>
       <div className="notice-list">
-        {visible.length === 0 && <p>Chưa có thông báo trong nhóm này.</p>}
+        {visible.length === 0 && !(offline && filter!=='Cảnh báo') && !fire && <p>Không có cảnh báo trong nhóm này. Hoạt động thường ngày nằm trong nhật ký.</p>}
         {visible.map(log => <article key={eventId(log)} className={seen.includes(eventId(log)) ? '' : 'fresh'}>
           <small>{category(log)} · {relativeTime(log.timestamp,now)}</small>
           <p>{friendlyMessage(log.message)}</p>
         </article>)}
       </div>
-      <div className="head-line"><button disabled={!unread} onClick={mark}><CheckCheck size={16}/>Đã đọc tất cả</button>
-        <button onClick={history}>Xem nhật ký</button></div>
     </section>}
   </div>;
 }
@@ -83,8 +84,8 @@ export default function Header({accountName, avatar, activeNav, theme, onToggleT
         <Icon size={17}/><span role="status">{status}</span>
       </button>
       <Notifications key={preferenceKey} storageKey={preferenceKey+'.read'} logs={recentLogs} now={now}
-        open={popup === 'alerts'} toggle={e => toggle('alerts',e)} close={close} fire={telemetry.fireAlert}
-        history={() => go('analytics')} />
+        open={popup === 'alerts'} toggle={e => toggle('alerts',e)} close={close} fire={telemetry.fireAlert} offline={!telemetry.online}
+        history={() => go('analytics','SAFETY')} />
       <button className="head-tool" aria-label={theme === 'dark' ? 'Dùng chế độ sáng' : 'Dùng chế độ tối'} onClick={onToggleTheme}>
         {theme === 'dark' ? <Sun size={19}/> : <Moon size={19}/>}
       </button>

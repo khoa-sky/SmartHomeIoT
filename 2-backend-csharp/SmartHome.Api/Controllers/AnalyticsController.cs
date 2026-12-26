@@ -1,5 +1,5 @@
 using System.Text;
-using System.Globalization;
+
 using Microsoft.EntityFrameworkCore;
 using SmartHome.Api.Data.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -72,7 +72,37 @@ public class AnalyticsController : ControllerBase
                 Soil = g.Average(x => (double)x.Soil), Low = g.Min(x => x.Temp), High = g.Max(x => x.Temp)
             }).OrderBy(x => x.Timestamp);
         var history = db == null ? points.ToList() : await points.ToListAsync(token);
+        // A reading is written on change or every five seconds. Never extend a state
+        // through a gap, beyond the final sample, or outside the selected dates.
+        var observed = new ReportCoverage();
+        if (db != null && history.Count > 0)
+        {
+            var lower = start.AddSeconds(-10);
+            var upper = end.AddSeconds(10);
+            observed = await db.Database.SqlQuery<ReportCoverage>($"""
+                WITH pairs AS (
+                    SELECT "Timestamp" AS t, "LightOn" AS light, "PumpOn" AS pump,
+                           lead("Timestamp") OVER (ORDER BY "Timestamp","Id") AS next_t
+                    FROM "Readings" WHERE "Timestamp" >= {lower} AND "Timestamp" < {upper}
+                ), spans AS (
+                    SELECT light, pump, extract(epoch FROM least(next_t,{end}) - greatest(t,{start})) AS seconds
+                    FROM pairs WHERE t < {end} AND next_t > {start}
+                        AND next_t - t <= interval '10 seconds'
+                )
+                SELECT coalesce(sum(seconds),0)::float8 AS "Observed",
+                       sum(seconds) FILTER (WHERE light IS NOT NULL)::float8 AS "LightCoverage",
+                       coalesce(sum(seconds) FILTER (WHERE light),0)::float8 AS "LightSeconds",
+                       coalesce(sum(seconds) FILTER (WHERE pump),0)::float8 AS "PumpSeconds"
+                FROM spans
+                """).SingleAsync(token);
+        }
+        var elapsed = ((end < DateTime.UtcNow ? end : DateTime.UtcNow) - start).TotalSeconds;
+        var partial = history.Count == 0 || elapsed - observed.Observed > 10;
         var totals = events.GroupBy(x => 1).Select(g => new {
+            Lights = g.Count(x => x.Category == "DEN" && x.Message.Contains("BẬT SÁNG")),
+            RackIn = g.Count(x => x.Source == "RACK_IN"),
+            RackOut = g.Count(x => x.Source == "RACK_OUT"),
+            Locks = g.Count(x => x.Source == "BAO_VE_BOM"),
             Pumps = g.Count(x => x.Category == "TUOI_CAY" && x.Source == "MAY_BOM"),
             Motion = g.Count(x => x.Category == "PIR" && x.Source == "CAM_BIEN_PIR"),
             Fire = g.Count(x => x.Category == "BAO_CHAY" && x.Message.StartsWith("KHẨN CẤP")),
@@ -84,18 +114,24 @@ public class AnalyticsController : ControllerBase
         var rows = db == null ? query.ToList() : await query.ToListAsync(token);
         var logs = rows.Select(ReportText.Describe).ToArray();
         if (!Request.Path.Value!.EndsWith("/export-csv", StringComparison.OrdinalIgnoreCase))
-            return Ok(new { history, logs, counts });
+            return Ok(new { history, logs, counts, observed, partial });
         var csv = new StringBuilder();
         void Row(params object[] cells) => csv.AppendLine(string.Join(",", cells.Select(ReportText.Cell)));
         var simulated = HttpContext.RequestServices.GetRequiredService<IConfiguration>().GetValue<bool>("Push:Simulation");
         Row(simulated ? "Sora Home · Dữ liệu mô phỏng" : "Sora Home", first.ToString("dd/MM/yyyy"),last.ToString("dd/MM/yyyy"),"Giờ Việt Nam (UTC+7)");
-        Row("Lần tưới","Lần phát hiện chuyển động","Lần phát hiện mưa","Lần báo cháy");
-        Row(counts?.Pumps ?? 0, counts?.Motion ?? 0, counts?.Rain ?? 0, counts?.Fire ?? 0);
+        object Count(int? value) => value > 0 || history.Count > 0 ? value ?? 0 : "Chưa có dữ liệu";
+        Row("Phạm vi",history.Count == 0 ? "Chưa có dữ liệu đo" : partial ? "Chỉ ghi nhận một phần" : "Có dữ liệu");
+        Row("Lần bật đèn","Giây đèn sáng ghi nhận","Lần tưới","Giây bơm chạy ghi nhận","Lần phát hiện chuyển động","Lần phát hiện mưa","Lần báo cháy");
+        Row(Count(counts?.Lights),observed.LightCoverage > 0 ? Math.Round(observed.LightSeconds,1) : "Chưa có dữ liệu",
+            Count(counts?.Pumps),observed.Observed > 0 ? Math.Round(observed.PumpSeconds,1) : "Chưa có dữ liệu",
+            Count(counts?.Motion),Count(counts?.Rain),Count(counts?.Fire));
+        Row("Giàn phơi thu vào từ bản 1.3.0","Giàn phơi đưa ra từ bản 1.3.0","Lần khóa máy bơm");
+        Row(observed.LightCoverage > 0 ? Count(counts?.RackIn) : "Chưa có dữ liệu",observed.LightCoverage > 0 ? Count(counts?.RackOut) : "Chưa có dữ liệu",Count(counts?.Locks));
         Row($"Nhật ký hoạt động · {logs.Length}/{counts?.Total ?? 0} sự kiện gần nhất");
         Row("Thời gian","Nhóm","Nguồn","Hoạt động");
         foreach (var log in logs)
             Row(ReportText.Time(log.Timestamp), log.Group, log.Source, log.Message);
-        Row("Các lần đo", "Nhiệt độ phòng (°C)", "Độ ẩm không khí (%)", "Độ ẩm đất (%)", "Báo cháy", "Mưa", "Máy bơm");
+        Row("Các lần đo", "Nhiệt độ phòng (°C)", "Độ ẩm không khí (%)", "Độ ẩm đất (%)", "Báo cháy", "Mưa", "Máy bơm", "Đèn phòng khách");
         var detail = readings.Where(x => x.Timestamp >= start && x.Timestamp < end).OrderBy(x => x.Timestamp);
         async IAsyncEnumerable<SensorReading> Stream()
         {
@@ -108,10 +144,18 @@ public class AnalyticsController : ControllerBase
         await foreach (var r in Stream())
         {
             Row(ReportText.Time(r.Timestamp),r.Temp,r.Hum,r.Soil,r.FireAlert ? "Có cảnh báo" : "Không ghi nhận báo cháy",
-                r.Rain ? "Có mưa" : "Không phát hiện mưa",r.PumpOn ? "Bật" : "Tắt");
+                r.Rain ? "Có mưa" : "Không phát hiện mưa",r.PumpOn ? "Bật" : "Tắt", r.LightOn == null ? "Chưa rõ" : r.LightOn.Value ? "Bật" : "Tắt");
             if (csv.Length >= 65536) { await Response.WriteAsync(csv.ToString(), token); csv.Clear(); }
         }
         await Response.WriteAsync(csv.ToString(), token);
         return new EmptyResult();
     }
+}
+
+public sealed class ReportCoverage
+{
+    public double Observed { get; set; }
+    public double? LightCoverage { get; set; }
+    public double LightSeconds { get; set; }
+    public double PumpSeconds { get; set; }
 }

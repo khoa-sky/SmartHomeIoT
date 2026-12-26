@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useMemo, memo } from 'react';
-import { Thermometer, Droplets, Sprout, ShieldCheck, Download, RefreshCw, Search } from 'lucide-react';
+import { Lamp, CloudRain, Sprout, ShieldCheck, Download, RefreshCw, Search } from 'lucide-react';
 import { downloadCsvReport, fetchReport } from '../services/apiClient';
 import { getEventLogId } from '../utils/eventLogs';
-import { average, dayBefore, reportTime, searchText, vietnamDay } from '../utils/report';
+import { duration, inGroup, average, dayBefore, reportTime, searchText, vietnamDay } from '../utils/report';
 import './audit-log.css';
 
 const number = value => value == null ? '—' : value.toLocaleString('vi-VN',{maximumFractionDigits:1});
@@ -47,13 +47,17 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
   const usableH = height - padY * 2;
   const range = Math.max(1, maxDomain - minDomain);
 
+  const interval = mode==='day' ? 86400000 : mode==='both' ? 3600000 : 900000;
+  const slot = item => Math.floor((Date.parse(item.timestamp)+7*3600000)/interval);
+  const first = slot(data[0]);
+  const span = slot(data.at(-1))-first;
   const points = data.map((item, idx) => {
     const rawVal = Number(item[dataKey]) || 0;
     const clamped = Math.min(maxDomain, Math.max(minDomain, rawVal));
     const x =
       data.length === 1
         ? width / 2
-        : padX + (idx / (data.length - 1)) * usableW;
+        : padX + ((slot(item)-first) / Math.max(1,span)) * usableW;
     const y = padY + usableH - ((clamped - minDomain) / range) * usableH;
     return {
       x,
@@ -63,10 +67,11 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
     };
   });
 
-  const polyline = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-  const area = `${points[0].x.toFixed(1)},${height - padY} ${polyline} ${points[
-    points.length - 1
-  ].x.toFixed(1)},${height - padY}`;
+  const segments = [];
+  points.forEach((pt,i)=>{
+    if (!i || slot(data[i])-slot(data[i-1])>1) segments.push([]);
+    segments.at(-1).push(pt);
+  });
 
   const activePoint =
     hoverIndex !== null && points[hoverIndex]
@@ -169,15 +174,13 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
           })}
 
           {/* Area & Line */}
-          <polygon points={area} fill={`url(#${gradientId})`} />
-          <polyline
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            points={polyline}
-          />
+          {segments.map((group,i)=>{
+            const line = group.map(p=>[p.x,p.y].join(',')).join(' ');
+            return <g key={i}>
+              <polygon points={[group[0].x+','+(height-padY),line,group.at(-1).x+','+(height-padY)].join(' ')} fill={'url(#'+gradientId+')'}/>
+              <polyline fill="none" stroke={strokeColor} strokeWidth="2.2" strokeLinejoin="round" points={line}/>
+            </g>;
+          })}
 
           {/* Interactive Data Points */}
           {points.map((pt, idx) => {
@@ -228,11 +231,12 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
 
 const LOG_FILTER_TABS = [
   { id: 'ALL', label: 'Tất cả' },
-  { id: 'BAO_CHAY', label: 'Báo cháy' },
+  { id: 'SAFETY', label: 'An toàn' },
+  { id: 'GARDEN', label: 'Khu vườn' },
+  { id: 'DEVICES', label: 'Thiết bị' },
   { id: 'TUOI_CAY', label: 'Tưới cây' },
   { id: 'GIAN_PHOI', label: 'Giàn phơi' },
-  { id: 'PIR', label: 'Chuyển động' },
-  { id: 'DEN', label: 'Đèn phòng khách' },
+  { id: 'LIGHT', label: 'Chiếu sáng' },
   { id: 'DIEU_KHIEN', label: 'Điều khiển từ xa' }
 ];
 
@@ -247,7 +251,7 @@ function Metric({icon: Icon,title,value,children}) {
   </div>;
 }
 
-const AnalyticsView = memo(function AnalyticsView({latestEvent}) {
+const AnalyticsView = memo(function AnalyticsView({latestEvent,initialGroup='ALL'}) {
   const [today,setToday] = useState(vietnamDay);
   const [period,setPeriod] = useState(1);
   const [start,setStart] = useState(today);
@@ -256,7 +260,7 @@ const AnalyticsView = memo(function AnalyticsView({latestEvent}) {
   const [refresh,reload] = useState(0);
   const [error,setError] = useState('');
   const [exporting,setExporting] = useState(false);
-  const [logFilter,setLogFilter] = useState('ALL');
+  const [logFilter,setLogFilter] = useState(initialGroup);
   const [searchKeyword,setSearchKeyword] = useState('');
   const [hidden,setHidden] = useState(false);
   const [limit,setLimit] = useState(50);
@@ -286,9 +290,12 @@ const AnalyticsView = memo(function AnalyticsView({latestEvent}) {
   const visibleHistory = report?.history || empty;
   const logs = report?.logs || empty;
   const counts = report?.counts || {};
+  useEffect(()=>{
+    if (initialGroup!=='ALL' && current) document.querySelector('.audit-log')?.scrollIntoView({block:'start'});
+  },[initialGroup,current]);
   const filteredLogs = useMemo(()=>{
     const query=searchText(searchKeyword);
-    return logs.filter(item=>(logFilter==='ALL'||logFilter===item.category) &&
+    return logs.filter(item=>inGroup(item,logFilter) &&
       searchText([item.group,item.source,item.message].join(' ')).includes(query));
   },[logs,logFilter,searchKeyword]);
   async function download() {
@@ -298,7 +305,13 @@ const AnalyticsView = memo(function AnalyticsView({latestEvent}) {
     finally { setExporting(false); }
   }
   const last = visibleHistory.at(-1)?.latest;
-  const recent = logs.slice(0,5);
+  const coverage = report?.observed || {};
+  const count = value => (value || last) ? (value||0)+' lần' : '—';
+  const rackCount = n => (n || coverage.lightCoverage>0) ? count(n) : "—";
+  const filter = group => {
+    setHidden(false); setLogFilter(group); setSearchKeyword(''); setLimit(50);
+    document.querySelector('.audit-log')?.scrollIntoView({block:'start'});
+  };
   return (
     <div className="report-page space-y-5">
       <div className="report-tools">
@@ -323,21 +336,39 @@ const AnalyticsView = memo(function AnalyticsView({latestEvent}) {
         <p>{from.split('-').reverse().join('/')}{to!==from && ' – '+to.split('-').reverse().join('/')} · Giờ Việt Nam
           {last && ' · Lần đo cuối '+reportTime(last,days===1?'hour':'both')}</p>
       </div>
+      {!last ? <p className="report-note" role="status">Chưa có dữ liệu đo trong khoảng này. Chỉ hiển thị hoạt động đã ghi nhận.</p> :
+        report.partial && <p className="report-note">Chỉ có dữ liệu một phần. Thời gian hoạt động không bao gồm lúc mất liên lạc.</p>}
       <div className="report-metrics">
-        <Metric icon={Thermometer} title="Nhiệt độ phòng" value={last ? <>{number(average(visibleHistory,'temp'))} °C<small>Trung bình</small></> : '—'}>
-          {last ? 'Từ '+number(Math.min(...visibleHistory.map(p=>p.low)))+' đến '+number(Math.max(...visibleHistory.map(p=>p.high)))+'\u00a0°C' : 'Chưa có số liệu'}
+        <Metric icon={Lamp} title="Chiếu sáng" value={coverage.lightCoverage>0 ? duration(coverage.lightSeconds) : '—'}>
+          <span>{coverage.lightCoverage>0?'Thời gian sáng ghi nhận':'Chưa đủ dữ liệu thời gian'}</span>
+          <span>Bật đèn · {count(counts.lights)}</span>
         </Metric>
-        <Metric icon={Droplets} title="Độ ẩm không khí" value={last ? <>{number(average(visibleHistory,'hum'))}%<small>Trung bình</small></> : '—'}>
-          {last ? 'Độ ẩm đất '+number(average(visibleHistory,'soil'))+'%' : 'Chưa có số liệu'}
+        <Metric icon={Sprout} title="Tưới cây" value={count(counts.pumps)}>
+          <span>Bơm chạy · {coverage.observed>0?duration(coverage.pumpSeconds):'—'}</span>
+          <span>Khóa bơm · {count(counts.locks)}</span>
         </Metric>
-        <Metric icon={Sprout} title="Tưới cây" value={(counts.pumps||0)+' lần'}>
-          Ước tính {number((counts.pumps||0)*65)} ml nước
+        <Metric icon={CloudRain} title="Giàn phơi" value={rackCount(counts.rackIn)}>
+          <span>Đã thu vào</span>
+          <span>Mưa · {count(counts.rain)}</span>
         </Metric>
-        <Metric icon={ShieldCheck} title="Chuyển động" value={(counts.motion||0)+' lần'}>
-          <span>Mưa {counts.rain||0} lần</span> <span>Báo cháy {counts.fire||0} lần</span>
+        <Metric icon={ShieldCheck} title="An toàn" value={count(counts.fire)}>
+          <span>Cảm biến báo cháy</span>
+          <span>{last?'Dựa trên dữ liệu đã nhận':'Chưa có số liệu đo'}</span>
         </Metric>
       </div>
-      <div className="report-heading"><h2>Biểu đồ</h2><p>Trung bình theo {days===1?'15 phút':days<=7?'giờ':'ngày'} · Chỉ hiển thị khoảng có dữ liệu</p></div>
+      <details className="aura-card report-details">
+        <summary>Chi tiết thiết bị</summary>
+        <div><p>Đèn phòng khách · {count(counts.motion)} phát hiện chuyển động. Mỗi lượt chuyển động không nhất thiết làm đèn bật.</p>
+          <button className="report-link" onClick={()=>filter('LIGHT')}>Lịch sử đèn</button></div>
+        <div><p>Tưới cây · {coverage.observed>0 ? 'Ước tính '+number(coverage.pumpSeconds*26)+' ml theo lưu lượng giả định 65 ml mỗi 2,5 giây.' : 'Chưa có dữ liệu thời gian bơm.'}</p>
+          <button className="report-link" onClick={()=>filter('TUOI_CAY')}>Lịch sử tưới</button></div>
+        <div><p>Giàn phơi · Đưa ra {rackCount(counts.rackOut)}. Chỉ tính thay đổi vị trí do bộ điều khiển báo từ bản 1.3.0.</p>
+          <button className="report-link" onClick={()=>filter('GIAN_PHOI')}>Lịch sử giàn phơi</button></div>
+        <div><p>Thời gian có dữ liệu · {coverage.observed>0 ? duration(coverage.observed) : 'Chưa đủ dữ liệu'}</p>
+          <button className="report-link" onClick={()=>filter('SAFETY')}>Xem cảnh báo</button></div>
+      </details>
+      <div className="report-heading"><h2>Môi trường</h2><p>Trung bình theo {days===1?'15 phút':days<=7?'giờ':'ngày'} · Giờ Việt Nam</p></div>
+      {last && <p className="report-averages">Trung bình cả kỳ · Nhiệt độ {number(average(visibleHistory,'temp'))} °C · Độ ẩm không khí {number(average(visibleHistory,'hum'))}% · Độ ẩm đất {number(average(visibleHistory,'soil'))}%</p>}
       {/* 3 Time-Series Charts (Temperature, Air Humidity, Soil Moisture) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <MinimalAreaChart
@@ -380,11 +411,6 @@ const AnalyticsView = memo(function AnalyticsView({latestEvent}) {
           ]}
         />
       </div>
-      <section className="aura-card p-5 report-recent">
-        <h2>Hoạt động gần đây</h2>
-        {!recent.length && <p>Chưa có hoạt động trong khoảng này.</p>}
-        {recent.map(item=><div key={item.id}><span>{item.message}</span><time>{reportTime(item.timestamp)}</time></div>)}
-      </section>
       {counts.total>logs.length && <p>Nhật ký và tệp tải về hiển thị {logs.length} hoạt động gần nhất trong {counts.total} hoạt động.</p>}
       {/* The same event data is laid out as a compact list on phones. */}
       <div className="audit-log aura-card p-6 space-y-4">
@@ -509,7 +535,7 @@ const AnalyticsView = memo(function AnalyticsView({latestEvent}) {
                     style={{ color: 'var(--text-secondary)' }}
                     className="py-8 text-center"
                   >
-                    Không tìm thấy sự kiện phù hợp.
+                    {searchKeyword ? 'Không tìm thấy sự kiện phù hợp.' : 'Chưa ghi nhận hoạt động trong khoảng này.'}
                   </td>
                 </tr>
               ) : (

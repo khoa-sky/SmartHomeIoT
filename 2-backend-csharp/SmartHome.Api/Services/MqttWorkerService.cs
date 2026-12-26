@@ -302,6 +302,7 @@ public partial class MqttWorkerService : BackgroundService
                 || _prevState.Flame != data.Flame
                 || _prevState.FireAlert != data.FireAlert
                 || _prevState.Rain != data.Rain
+                || _prevState.LightOn != data.LightOn
                 || _prevState.PumpOn != data.PumpOn;
 
             await DetectAndLogEventsAsync(_prevState, data);
@@ -346,8 +347,7 @@ public partial class MqttWorkerService : BackgroundService
         if (!prev.Pir && curr.Pir)
         {
             _repo.TotalPirDetections++;
-            string action = curr.PirLocked ? "(Đang khóa PIR - Đèn không tự bật)" : "-> Tự động bật sáng Đèn Trắng";
-            var log = _repo.AddLog("PIR", "CAM_BIEN_PIR", $"Phát hiện chuyển động của người (PIR: CO) {action}");
+            var log = _repo.AddLog("PIR", "CAM_BIEN_PIR", "Phát hiện chuyển động.");
             await _hub.Clients.All.SendAsync("NewEventLog", log);
         }
 
@@ -373,18 +373,19 @@ public partial class MqttWorkerService : BackgroundService
         if (!prev.Rain && curr.Rain)
         {
             _repo.TotalRainEvents++;
-            var log = _repo.AddLog("GIAN_PHOI", "CAM_BIEN_MUA", $"Phát hiện TRỜI MƯA -> Động cơ Servo thu giàn phơi vào mái hiên ({curr.ServoAngle}°).");
+            var log = _repo.AddLog("GIAN_PHOI", "CAM_BIEN_MUA", "Phát hiện mưa.");
             await _hub.Clients.All.SendAsync("NewEventLog", log);
         }
         else if (prev.Rain && !curr.Rain)
         {
-            var log = _repo.AddLog("GIAN_PHOI", "CAM_BIEN_MUA", $"Trời đã TẠNH MƯA (khô ráo sau 2s) -> Động cơ Servo đưa giàn phơi ra ({curr.ServoAngle}°).");
+            var log = _repo.AddLog("GIAN_PHOI", "CAM_BIEN_MUA", "Không còn phát hiện mưa.");
             await _hub.Clients.All.SendAsync("NewEventLog", log);
         }
-        else if (prev.ServoAngle != curr.ServoAngle || !string.Equals(prev.ServoMode, curr.ServoMode, StringComparison.OrdinalIgnoreCase))
+        // A mode change does not imply movement. Rain and the new position can arrive together.
+        if (prev.ServoAngle != curr.ServoAngle && curr.ServoAngle is 15 or 165)
         {
-            string trangThaiPhoi = curr.ServoAngle > 90 ? "THU ĐỒ VÀO MÁI HIÊN" : "ĐƯA ĐỒ RA PHƠI";
-            var log = _repo.AddLog("GIAN_PHOI", "SERVO_SG90", $"Giàn phơi chuyển sang chế độ [{curr.ServoMode}] -> {trangThaiPhoi} (Góc Servo: {curr.ServoAngle}°).");
+            var position = curr.ServoAngle == 165 ? "Giàn phơi đã thu vào." : "Giàn phơi đã đưa ra.";
+            var log = _repo.AddLog("GIAN_PHOI", curr.ServoAngle == 165 ? "RACK_IN" : "RACK_OUT", position);
             await _hub.Clients.All.SendAsync("NewEventLog", log);
         }
 

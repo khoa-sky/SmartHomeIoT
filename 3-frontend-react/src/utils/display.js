@@ -7,12 +7,20 @@ const requests = {
 };
 
 export function friendlyMessage(message) {
+  if (message?.startsWith('Phát hiện chuyển động')) return 'Phát hiện chuyển động.';
+  if (message?.startsWith('Đèn Trắng phòng khách')) return message.includes('BẬT SÁNG') ? 'Đèn phòng khách đã bật.' : 'Đèn phòng khách đã tắt.';
+  if (message?.startsWith('Đã KHÓA cảm biến')) return 'Đã tắt chế độ tự bật đèn.';
+  if (message?.startsWith('Đã MỞ LẠI cảm biến')) return 'Đã bật chế độ tự bật đèn.';
+  if (message?.startsWith('Phát hiện TRỜI MƯA')) return 'Phát hiện mưa.';
+  if (message?.startsWith('Trời đã TẠNH')) return 'Không còn phát hiện mưa.';
+  if (message?.startsWith('Giàn phơi chuyển')) return message.includes('THU ĐỒ') ? 'Giàn phơi ở vị trí thu vào.' : 'Giàn phơi ở vị trí đưa ra.';
+  if (message?.startsWith('Đất khô (')) return 'Máy bơm bắt đầu tưới.';
   if (message?.startsWith('Đám cháy đã được dập tắt ->')) return 'Cảm biến không còn báo cháy. Chưa xác nhận tình trạng tại nhà.';
   if (message?.startsWith('KHẨN CẤP: Phát hiện LỬA')) return 'Cảm biến phát hiện dấu hiệu cháy.';
   if (message?.startsWith('CẢNH BÁO: Đã tưới 5 lần')) return 'Bơm đã khóa sau 5 lần tưới. Hãy kiểm tra nguồn nước và máy bơm.';
   const match = /^Đã gửi lệnh tới broker\s*:\s*\[([A-Z_]+)\s*=\s*([A-Z]+)\]/i.exec(message);
   const action = match && requests[match[1] + ':' + match[2]];
-  return action ? 'Đã gửi yêu cầu ' + action + '. Chưa có xác nhận từ thiết bị.' : message;
+  return action ? 'Đã gửi yêu cầu ' + action + '.' : message;
 }
 
 export function connection(online, hub, fire) {
