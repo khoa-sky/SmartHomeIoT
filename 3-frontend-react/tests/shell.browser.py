@@ -28,6 +28,11 @@ def scenario(browser, width, controls=False, touch=False, matrix=False):
             if reading['online']:
                 reading.update(lastUpdated=datetime.now(timezone.utc).isoformat())
             return r.fulfill(json=reading)
+        if path.endswith('/report'):
+            ts='2026-12-26T04:10:00Z'
+            return r.fulfill(json=dict(history=[dict(temp=27,hum=64,soil=40,count=5,low=25,high=29,latest=ts,timestamp=ts)],
+                logs=[dict(id=1,timestamp=ts,category='DIEU_KHIEN',group='Điều khiển từ xa',source='Điều khiển từ xa',message='Đã gửi yêu cầu thu giàn phơi.')],
+                counts=dict(total=1,motion=5,pumps=3,fire=0,rain=2)))
         if path.endswith('/logs'):
             return r.fulfill(json=[dict(id=1,timestamp='2026-12-26T04:10:00Z',category='DIEU_KHIEN',source='Web',message='Đã gửi lệnh tới broker: [SERVO = OUT]; chờ ESP32 xác nhận qua telemetry.')])
         if path.endswith('/history'):
@@ -70,14 +75,23 @@ def scenario(browser, width, controls=False, touch=False, matrix=False):
         sizes=[(320,568),(360,800),(375,812),(390,844),(393,852),(430,932),(768,1024),(1024,768),(1366,768),(1440,900),(1920,1080),(844,390),(568,320)]
         for w,h in sizes:
             page.set_viewport_size(dict(width=w,height=h))
-            for label in ['Nhà','Thiết bị','Vườn','An ninh','Thống kê','Cài đặt']:
-                if w<768 and label not in ['Cài đặt','Thống kê']:
+            for label in ['Nhà','Thiết bị','Vườn','An ninh','Báo cáo','Cài đặt']:
+                if w<768 and label not in ['Cài đặt','Báo cáo']:
                     button(label).click()
                 else:
                     if w<768: button('Thêm').click()
                     elif w<1024: button('Mở menu điều hướng').click()
                     prefix={'Nhà':'Tổng quan','Vườn':'Khu vườn'}.get(label,label)
-                    page.locator('aside.sora-rail nav button[aria-label^="'+prefix+' —"]').click()
+                    page.locator('aside.sora-rail nav button[aria-label^="'+prefix+'"]').first.click()
+                if label=='Báo cáo':
+                    expect(page.locator('.audit-log tbody tr').first).to_be_visible()
+                    assert 'WEB_MOBILE' not in page.locator('main').inner_text()
+                    page.locator('#audit-search-input').fill('dieu khien tu xa')
+                    expect(page.locator('.audit-log tbody')).to_contain_text('Đã gửi yêu cầu')
+                    if w in (390,1440):
+                        page.screenshot(path=out / f'report-{w}.png')
+                    button('Tùy chọn').click()
+                    expect(page.locator('.report-dates input').first).to_be_visible()
                 page.wait_for_timeout(60)
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (w,h,label)
                 assert page.locator('main').evaluate('m=>m.scrollWidth<=m.clientWidth+1'), (w,h,label,'main')

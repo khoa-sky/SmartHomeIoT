@@ -1,7 +1,7 @@
 import React from 'react';
 import PwaSettings from './PwaSettings'
-import { CircleHelp, Wifi, Smartphone, Server, Volume2, Moon, Trash2, Download, ChevronRight, UserRound, ShieldCheck, Users, FileText } from 'lucide-react';
-import { downloadCsvReport, getWebAccessUrl } from '../services/apiClient';
+import { CircleHelp, Wifi, Smartphone, Server, Volume2, Moon, ChevronRight, UserRound, ShieldCheck, Users, FileText } from 'lucide-react';
+import { getWebAccessUrl } from '../services/apiClient';
 import { Recovery } from './BrowserLink';
 import ProfilePhoto from './ProfilePhoto';
 import AccountSettings from './AccountSettings';
@@ -10,12 +10,12 @@ import RoundSwitch from './RoundSwitch';
 
 export default function SettingsView({ busy, section, setSection, session, emailRecoveryEnabled, signOut,
   avatar, saveAvatar, accountName, networkTransport, onDashboard, theme, onToggleTheme, soundEnabled,
-  onToggleSound, lanIp, connMeta, telemetry, onRequestClearLogs }) {
+  onToggleSound, lanIp, connMeta, telemetry, logs, onReports }) {
   const groups = [
     ['profile','Hồ sơ cá nhân',UserRound], ['network','Mạng Wi-Fi',Wifi],
     ['appearance','Giao diện & âm báo',Moon],
     ...(session ? [['security','Bảo mật',ShieldCheck]] : []),
-    ...(session?.role === 'admin' ? [['members','Quản lý tài khoản',Users]] : []),
+    ...(session?.role === 'admin' ? [['members','Quản lý tài khoản',Users], ['diagnostics','Chẩn đoán kỹ thuật',Server]] : []),
     ['reports','Báo cáo & nhật ký',FileText], ['help','Hướng dẫn',CircleHelp]
   ];
   return <div className="settings-shell aura-page-enter">
@@ -157,60 +157,20 @@ export default function SettingsView({ busy, section, setSection, session, email
         <div><Volume2 size={21}/><div><h2>Âm báo trên trình duyệt</h2><p>Còi báo cháy tại nhà hoạt động độc lập.</p></div>
           <RoundSwitch label="Âm báo trên trình duyệt" checked={soundEnabled} onChange={onToggleSound}/></div>
       </section>}
-      {section === 'reports' && (
-      <section className="space-y-2.5">
-        <p
-          style={{ color: 'var(--text-secondary)' }}
-          className="px-1 text-[12px] font-semibold tracking-wide"
-        >
-          Báo cáo &amp; Lịch sử hoạt động
-        </p>
-
-        <div className="aura-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p
-              style={{ color: 'var(--text-primary)' }}
-              className="text-[14px] font-semibold"
-            >
-              Báo cáo và nhật ký
-            </p>
-            <p style={{ color: 'var(--text-secondary)' }} className="text-[12.5px]">
-              Tải dữ liệu cảm biến dưới dạng CSV hoặc xóa nhật ký sự kiện.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => downloadCsvReport().catch((error) => window.alert(error.message))}
-              style={{
-                backgroundColor: 'var(--accent)',
-                color: 'var(--bg-main)'
-              }}
-              className="px-4 py-2.5 min-h-[44px] aura-btn text-[12.5px] font-semibold flex items-center gap-2 hover:opacity-95"
-            >
-              <Download className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
-              <span>Tải báo cáo (.CSV)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onRequestClearLogs}
-              style={{
-                backgroundColor: 'var(--danger-soft)',
-                color: 'var(--danger)'
-              }}
-              className="px-4 py-2.5 min-h-[44px] aura-btn text-[12.5px] font-semibold flex items-center gap-2 hover:opacity-90"
-            >
-              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-              <span>Đặt lại nhật ký</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-
-      )}
+      {section === 'reports' && <section className="aura-card p-6 space-y-4">
+        <h3 className="font-semibold">Báo cáo và nhật ký</h3>
+        <p>Chọn thời gian, xem hoạt động hoặc tải báo cáo về máy.</p>
+        <button className="report-button" onClick={onReports}>Mở báo cáo</button>
+      </section>}
+      {session?.role === 'admin' && section === 'diagnostics' && <section className="aura-card p-6 space-y-4">
+        <h3 className="font-semibold">Chẩn đoán kỹ thuật</h3>
+        <p>Thông tin gốc của 30 hoạt động gần nhất để hỗ trợ kiểm tra thiết bị.</p>
+        {!logs.length && <p>Chưa có hoạt động.</p>}
+        {logs.slice(0,30).map(log => <div key={log.id} className="py-2 text-sm" style={{overflowWrap:'anywhere'}}>
+          <small>{new Date(log.timestamp).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})} · {log.source}</small>
+          <p>{log.message}</p>
+        </div>)}
+      </section>}
     </div>
   </div>;
 }

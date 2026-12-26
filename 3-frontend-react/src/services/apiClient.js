@@ -154,15 +154,22 @@ export function getExportCsvUrl(baseUrl = API_BASE_URL, location = getDefaultLoc
   return buildApiUrl('/api/analytics/export-csv', baseUrl, location);
 }
 
-export async function downloadCsvReport({ baseUrl = API_BASE_URL, fetchImpl = fetch } = {}) {
-  const res = await authorizedFetch(fetchImpl, getExportCsvUrl(baseUrl));
+export async function fetchReport(from, to, signal) {
+  const url = buildApiUrl('/api/analytics/report?' + new URLSearchParams({from,to}), API_BASE_URL);
+  const res = await authorizedFetch(fetch, url, { signal });
+  if (!res.ok) throw new Error('Chưa tải được báo cáo.');
+  return res.json();
+}
+
+export async function downloadCsvReport({ baseUrl = API_BASE_URL, fetchImpl = fetch, from, to } = {}) {
+  const res = await authorizedFetch(fetchImpl, getExportCsvUrl(baseUrl) + (from ? '?' + new URLSearchParams({from,to}) : ''));
   if (!res.ok) throw new Error(`Không thể tải báo cáo (HTTP ${res.status})`);
   const blob = await res.blob();
   const objectUrl = URL.createObjectURL(blob);
   try {
     const link = document.createElement('a');
     link.href = objectUrl;
-    link.download = `BaoCao_SmartHome_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `BaoCao_SmartHome_${from ? from + "_" + to : new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
   } finally {
     setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);

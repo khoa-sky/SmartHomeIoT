@@ -12,10 +12,8 @@ import {
   fetchDeviceStatus,
   fetchConnectionInfo,
   sendDeviceCommand,
-  fetchAnalyticsSummary,
   fetchSensorHistory,
   fetchEventLogs,
-  clearEventLogs,
   login,
   setAccessToken,
 } from './services/apiClient';
@@ -213,19 +211,6 @@ export default function App({ networkTransport = null, PreviewPanel }) {
     lastUpdated: null
   });
 
-  const [summary, setSummary] = useState({
-    maxTemp: 0,
-    minTemp: 0,
-    avgTemp: 0,
-    avgHum: 0,
-    avgSoil: 0,
-    totalPumpRuns: 0,
-    estimatedWaterMl: 0,
-    totalPirDetections: 0,
-    totalRainEvents: 0,
-    totalFireAlerts: 0
-  });
-
   const [history, setHistory] = useState([]);
   const [logs, setLogs] = useState([]);
 
@@ -263,7 +248,6 @@ export default function App({ networkTransport = null, PreviewPanel }) {
       signOut();
     } catch { showToast('Chưa đăng xuất được. Hãy kiểm tra kết nối.', 'warning'); }
   }
-  const [confirmClearModal, setConfirmClearModal] = useState(false);
 
   const prevTelemetryRef = useRef(null);
   const toastTimerRef = useRef(null);
@@ -312,17 +296,12 @@ export default function App({ networkTransport = null, PreviewPanel }) {
       });
     });
 
-    connection.on(HUB_EVENTS.SUMMARY, (sum) => {
-      if (!disposed && sum) setSummary(sum);
-    });
-
     connection.on(HUB_EVENTS.EVENT_LOG, (logItem) => {
       if (disposed || !logItem) return;
       if (inFlightLogFetchCountRef.current > 0) {
         inFlightRealtimeLogsRef.current.push(logItem);
       }
       setLogs((prevLogs) => upsertEventLog(prevLogs, logItem));
-      fetchAnalyticsSummary().then(setSummary).catch(() => {});
     });
 
     connection.onreconnecting(() => {
@@ -438,11 +417,10 @@ export default function App({ networkTransport = null, PreviewPanel }) {
   async function loadInitialData() {
     inFlightLogFetchCountRef.current += 1;
     try {
-      const [rootInfo, st, conn, sum, hist, evLogs] = await Promise.all([
+      const [rootInfo, st, conn, hist, evLogs] = await Promise.all([
         fetchServerRootInfo(),
         fetchDeviceStatus().catch(() => null),
         fetchConnectionInfo().catch(() => null),
-        fetchAnalyticsSummary().catch(() => null),
         fetchSensorHistory(30).catch(() => null),
         fetchEventLogs('ALL', 120).catch(() => null)
       ]);
@@ -462,7 +440,6 @@ export default function App({ networkTransport = null, PreviewPanel }) {
         setTelemetry(st);
       }
       if (conn) setConnMeta((prev) => ({ ...prev, ...conn }));
-      if (sum) setSummary(sum);
       if (Array.isArray(hist)) setHistory(hist);
       if (Array.isArray(evLogs)) {
         const bufferedRealtime = inFlightRealtimeLogsRef.current.slice();
@@ -558,30 +535,6 @@ export default function App({ networkTransport = null, PreviewPanel }) {
     }
   }
 
-  async function handleConfirmClearLogs() {
-    try {
-      const res = await clearEventLogs();
-      if (res?.supported) {
-        inFlightRealtimeLogsRef.current = [];
-        if (Array.isArray(res?.logs)) setLogs(dedupeEventLogs(res.logs));
-        else setLogs([]);
-        if (res?.summary) setSummary(res.summary);
-        setConfirmClearModal(false);
-        showToast('Đã đặt lại nhật ký sự kiện và bộ đếm thống kê.', 'success');
-      } else {
-        inFlightRealtimeLogsRef.current = [];
-        setLogs([]);
-        setConfirmClearModal(false);
-        showToast(
-          'Đã làm mới danh sách nhật ký hiển thị trên phiên trình duyệt hiện tại.',
-          'warning'
-        );
-      }
-    } catch {
-      showToast('Chưa đặt lại được nhật ký. Hãy kiểm tra kết nối.', 'danger');
-    }
-  }
-
   function toggleTheme() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }
@@ -664,13 +617,7 @@ export default function App({ networkTransport = null, PreviewPanel }) {
           )}
           {activeNav === 'analytics' ? (
             <div className="aura-page-enter">
-              <AnalyticsView
-                summary={summary}
-                history={history}
-                logs={logs}
-                onRefresh={loadInitialData}
-                onRequestClearLogs={() => setConfirmClearModal(true)}
-              />
+              <AnalyticsView latestEvent={logs[0]?.id} />
             </div>
           ) : null}
 
@@ -691,7 +638,7 @@ export default function App({ networkTransport = null, PreviewPanel }) {
               lanIp={lanIp}
               connMeta={connMeta}
               telemetry={telemetry}
-              onRequestClearLogs={() => setConfirmClearModal(true)}
+              logs={logs} onReports={() => handleSelectNav('analytics')}
             />
           ) : null}
         </main>
@@ -820,69 +767,7 @@ export default function App({ networkTransport = null, PreviewPanel }) {
         </div>
       ) : null}
 
-      {/* CONFIRM RESET AUDIT LOGS MODAL */}
-      {confirmClearModal ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="reset-logs-title"
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 overscroll-contain"
-        >
-          <div
-            style={{
-              backgroundColor: 'var(--bg-card)',
-              borderColor: 'var(--border-color)'
-            }}
-            className="border rounded-[24px] max-w-sm w-full p-6 space-y-4 shadow-2xl aura-page-enter"
-          >
-            <div className="flex items-center gap-2.5">
-              <AlertTriangle
-                className="w-5 h-5 shrink-0"
-                strokeWidth={1.75}
-                style={{ color: 'var(--warning)' }}
-                aria-hidden="true"
-              />
-              <h2
-                id="reset-logs-title"
-                style={{ color: 'var(--text-primary)' }}
-                className="text-[15px] font-semibold"
-              >
-                Đặt lại nhật ký hoạt động?
-              </h2>
-            </div>
-            <p
-              style={{ color: 'var(--text-secondary)' }}
-              className="text-[12px] leading-relaxed"
-            >
-              Thao tác này sẽ xóa các dòng nhật ký cũ và đặt lại bộ đếm số lần tưới, mưa, PIR và báo cháy về 0.
-            </p>
-            <div className="flex gap-2.5">
-              <button
-                type="button"
-                onClick={() => setConfirmClearModal(false)}
-                style={{
-                  backgroundColor: 'var(--bg-elevated)',
-                  color: 'var(--text-primary)'
-                }}
-                className="flex-1 py-2.5 aura-btn text-[12px] font-semibold"
-              >
-                Hủy bỏ
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmClearLogs}
-                style={{
-                  backgroundColor: 'var(--danger)',
-                  color: 'var(--bg-card)'
-                }}
-                className="flex-1 py-2.5 aura-btn text-[12px] font-semibold"
-              >
-                Xác nhận đặt lại
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+
     </div>
   );
 }

@@ -41,9 +41,9 @@ export const NAV_ITEMS = [
   },
   {
     id: 'analytics',
-    label: 'Thống kê',
-    viLabel: 'Thống kê & Nhật ký',
-    subtitle: 'Biểu đồ lịch sử & Xuất báo cáo CSV',
+    label: 'Báo cáo',
+    viLabel: 'Báo cáo',
+    subtitle: 'Hoạt động và số liệu trong nhà',
     icon: BarChart2
   },
   {
@@ -107,7 +107,7 @@ export default memo(function Sidebar({ activeNav, onSelectNav, mobileOpen, onClo
         <i className="rail-marker" style={{transform:'translateY(' + index * 54 + 'px)'}}/>
         {NAV_ITEMS.map(({ id,label,viLabel,icon:Icon }) => <button key={id} className={id === "analytics" || id === "settings" ? "more-link" : "main-link"}
           aria-current={id === activeNav ? 'page' : undefined}
-          aria-label={label + ' — ' + viLabel} onClick={() => navigate(id)}>
+          aria-label={label === viLabel ? label : label + ' — ' + viLabel} onClick={() => navigate(id)}>
           <Icon size={21} aria-hidden/><span>{label}</span>
         </button>)}
         <button className="phone-link" onClick={() => navigate('settings','profile')}><UserRound size={21} aria-hidden/>Tài khoản</button>

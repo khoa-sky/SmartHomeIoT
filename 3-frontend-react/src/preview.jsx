@@ -63,7 +63,7 @@ export function PreviewPanel({admin}) {
     } catch {setStatus('Kiểm tra kết nối và thử lại.')}
   }
   return <details style={{background:'#254c39',color:'#fff',padding:'0 16px',fontSize:14}}>
-    <summary style={{cursor:'pointer',padding:'12px 0',minHeight:44}}>Chế độ mô phỏng · Không điều khiển bo thật</summary>
+    <summary style={{cursor:'pointer',padding:'12px 0',minHeight:44}}>Bản dùng thử · Không điều khiển thiết bị thật</summary>
     <p>Wi-Fi mẫu chỉ lưu trong phiên này. Dùng demo1234, không nhập mật khẩu thật.</p>
     {admin && <div className="flex flex-wrap gap-2 py-3">{Object.entries(choices).map(([name,title])=>
       <button className="min-h-11 rounded-xl border px-3" key={name} onClick={()=>simulate(name)}>{title}</button>)}</div>}

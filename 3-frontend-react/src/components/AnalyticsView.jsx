@@ -1,53 +1,14 @@
-import { friendlyMessage } from '../utils/display';
-import React, { useState, useMemo, memo } from 'react';
-import {
-  Thermometer,
-  Droplets,
-  Sprout,
-  ShieldCheck,
-  Download,
-  RefreshCw,
-  Trash2,
-  Search,
-  Lightbulb,
-  Activity
-} from 'lucide-react';
-import { downloadCsvReport } from '../services/apiClient';
+import React, { useEffect, useState, useMemo, memo } from 'react';
+import { Thermometer, Droplets, Sprout, ShieldCheck, Download, RefreshCw, Search } from 'lucide-react';
+import { downloadCsvReport, fetchReport } from '../services/apiClient';
 import { getEventLogId } from '../utils/eventLogs';
+import { average, dayBefore, reportTime, searchText, vietnamDay } from '../utils/report';
 import './audit-log.css';
 
-const timeShortFormatter = new Intl.DateTimeFormat('vi-VN', {
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit'
-});
-
-const dateTimeFormatter = new Intl.DateTimeFormat('vi-VN', {
-  day: '2-digit',
-  month: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit'
-});
-
-function formatTimeShort(ts) {
-  if (!ts) return '—';
-  const d = new Date(ts);
-  return Number.isNaN(d.getTime()) ? '—' : timeShortFormatter.format(d);
-}
-
-function formatDateTime(ts) {
-  if (!ts) return '—';
-  const d = new Date(ts);
-  return Number.isNaN(d.getTime()) ? '—' : dateTimeFormatter.format(d);
-}
-
-// ============================================================================
-// MINIMALIST SVG AREA LINE CHART WITH HOVER TOOLTIP
-// ============================================================================
+const number = value => value == null ? '—' : value.toLocaleString('vi-VN',{maximumFractionDigits:1});
 const MinimalAreaChart = memo(function MinimalAreaChart({
   title,
-  subtitle,
+  mode,
   unit,
   data,
   dataKey,
@@ -66,23 +27,21 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
           <h3 style={{ color: 'var(--text-primary)' }} className="text-[15px] font-semibold">
             {title}
           </h3>
-          <p style={{ color: 'var(--text-secondary)' }} className="text-[12px]">
-            {subtitle}
-          </p>
+
         </div>
         <div
           style={{ color: 'var(--text-secondary)' }}
           className="flex-1 flex items-center justify-center text-[13px]"
         >
-          Đang chờ dữ liệu lịch sử từ hệ thống…
+          Chưa có số liệu trong khoảng này.
         </div>
       </div>
     );
   }
 
-  const width = 520;
+  const width = 400;
   const height = 160;
-  const padX = 28;
+  const padX = 36;
   const padY = 18;
   const usableW = width - padX * 2;
   const usableH = height - padY * 2;
@@ -100,7 +59,7 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
       x,
       y,
       value: rawVal,
-      time: formatTimeShort(item.timestamp)
+      time: reportTime(item.timestamp,mode)
     };
   });
 
@@ -115,15 +74,13 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
       : points[points.length - 1];
 
   return (
-    <div className="aura-card p-5 flex flex-col justify-between space-y-4">
+    <div className="aura-card p-5 flex flex-col justify-between space-y-4 report-chart">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 style={{ color: 'var(--text-primary)' }} className="text-[15px] font-semibold">
             {title}
           </h3>
-          <p style={{ color: 'var(--text-secondary)' }} className="text-[12px]">
-            {subtitle}
-          </p>
+
         </div>
 
         {activePoint ? (
@@ -135,8 +92,8 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
               style={{ color: 'var(--text-primary)' }}
               className="text-[14px] font-semibold tabular-nums leading-tight"
             >
-              { dataKey === 'temp' ? Number(activePoint.value).toFixed(1) : Number(activePoint.value).toFixed(0) }
-              {unit}
+              { number(activePoint.value) }
+              {unit === '°C' ? ' °C' : unit}
             </p>
             <p
               style={{ color: 'var(--text-secondary)' }}
@@ -182,7 +139,7 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
                   x={padX - 6}
                   y={y + 3}
                   textAnchor="end"
-                  fontSize="9"
+                  fontSize="14"
                   fill="currentColor"
                   style={{ color: 'var(--text-muted)' }}
                 >
@@ -207,15 +164,6 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
                   strokeWidth="1"
                   strokeDasharray="4 4"
                 />
-                <text
-                  x={width - padX}
-                  y={yTh - 4}
-                  textAnchor="end"
-                  fontSize="9"
-                  fill={th.color}
-                >
-                  {th.label}
-                </text>
               </g>
             );
           })}
@@ -239,7 +187,7 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
                 <circle
                   cx={pt.x}
                   cy={pt.y}
-                  r={isHovered ? '4.5' : '2.5'}
+                  r={isHovered || points.length === 1 ? '5' : points.length>50 ? '1.5' : '3'}
                   fill={strokeColor}
                   stroke="var(--bg-card)"
                   strokeWidth="1.5"
@@ -251,6 +199,7 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
                   height={height}
                   fill="transparent"
                   className="cursor-pointer"
+                  onPointerDown={() => setHoverIndex(idx)}
                   onMouseEnter={() => setHoverIndex(idx)}
                 />
               </g>
@@ -258,16 +207,19 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
           })}
         </svg>
 
+        {thresholds.length>0 && <div className="flex flex-wrap gap-3 justify-center text-xs">
+          {thresholds.map(th=><span key={th.value}><b style={{color:th.color}} aria-hidden>━ </b>{th.label}</span>)}
+        </div>}
         {/* Bottom Time Axis */}
         <div
           style={{ color: 'var(--text-muted)' }}
           className="flex items-center justify-between text-[11px] tabular-nums px-2 pt-1"
         >
           <span>{points[0]?.time}</span>
-          {points.length > 2 ? (
+          {points.length > 2 && mode !== "both" ? (
             <span>{points[Math.floor(points.length / 2)]?.time}</span>
           ) : null}
-          <span>{points[points.length - 1]?.time}</span>
+          {points.length > 1 && <span>{points[points.length - 1]?.time}</span>}
         </div>
       </div>
     </div>
@@ -276,250 +228,133 @@ const MinimalAreaChart = memo(function MinimalAreaChart({
 
 const LOG_FILTER_TABS = [
   { id: 'ALL', label: 'Tất cả' },
-  { id: 'BAO_CHAY', label: 'An ninh & Cháy' },
-  { id: 'TUOI_CAY', label: 'Máy bơm' },
+  { id: 'BAO_CHAY', label: 'Báo cháy' },
+  { id: 'TUOI_CAY', label: 'Tưới cây' },
   { id: 'GIAN_PHOI', label: 'Giàn phơi' },
-  { id: 'PIR', label: 'Cảm biến PIR' },
+  { id: 'PIR', label: 'Chuyển động' },
   { id: 'DEN', label: 'Đèn phòng khách' },
   { id: 'DIEU_KHIEN', label: 'Điều khiển từ xa' }
 ];
 
-const AnalyticsView = memo(function AnalyticsView({
-  summary,
-  history,
-  logs,
-  onRefresh,
-  onRequestClearLogs
-}) {
-  const [sampleLimit, setSampleLimit] = useState(30);
-  const [logFilter, setLogFilter] = useState('ALL');
-  const [searchKeyword, setSearchKeyword] = useState('');
+const periods = [[1,'Hôm nay'],[7,'7 ngày'],[30,'30 ngày'],[0,'Tùy chọn']];
+const empty = [];
 
-  const visibleHistory = useMemo(
-    () => history.slice(-sampleLimit),
-    [history, sampleLimit]
-  );
+function Metric({icon: Icon,title,value,children}) {
+  return <div className="aura-card report-metric">
+    <h3><Icon size={18} aria-hidden/>{title}</h3>
+    <strong>{value}</strong>
+    <div>{children}</div>
+  </div>;
+}
 
-  // Phân nhóm lịch sử thực tế từ dữ liệu EventLogs của hệ thống
-  const deviceSwitchingLogs = useMemo(
-    () =>
-      logs
-        .filter((l) => l.category === 'DEN' || l.category === 'GIAN_PHOI' || l.category === 'DIEU_KHIEN')
-        .slice(0, 5),
-    [logs]
-  );
-
-  const pumpActivityLogs = useMemo(
-    () => logs.filter((l) => l.category === 'TUOI_CAY').slice(0, 5),
-    [logs]
-  );
-
-  const securityAlertLogs = useMemo(
-    () =>
-      logs
-        .filter((l) => l.category === 'BAO_CHAY' || l.category === 'PIR')
-        .slice(0, 5),
-    [logs]
-  );
-
-  const filteredLogs = useMemo(() => {
-    const kw = searchKeyword.trim().toLowerCase();
-    return logs.filter((item) => {
-      const matchCat = logFilter === 'ALL' || item.category === logFilter;
-      if (!matchCat) return false;
-      if (!kw) return true;
-      return (
-        (item.message && (item.message.toLowerCase().includes(kw) || friendlyMessage(item.message).toLowerCase().includes(kw))) ||
-        (item.source && item.source.toLowerCase().includes(kw)) ||
-        (item.category && item.category.toLowerCase().includes(kw))
-      );
-    });
-  }, [logs, logFilter, searchKeyword]);
-
+const AnalyticsView = memo(function AnalyticsView({latestEvent}) {
+  const [today,setToday] = useState(vietnamDay);
+  const [period,setPeriod] = useState(1);
+  const [start,setStart] = useState(today);
+  const [end,setEnd] = useState(today);
+  const [report,setReport] = useState(null);
+  const [refresh,reload] = useState(0);
+  const [error,setError] = useState('');
+  const [exporting,setExporting] = useState(false);
+  const [logFilter,setLogFilter] = useState('ALL');
+  const [searchKeyword,setSearchKeyword] = useState('');
+  const [hidden,setHidden] = useState(false);
+  const [limit,setLimit] = useState(50);
+  const from = period ? dayBefore(today,period-1) : start;
+  const to = period ? today : end;
+  const days = 1 + (Date.parse(to)-Date.parse(from))/86400000;
+  const valid = days >= 1 && days <= 31 && to <= today && from >= '2000-01-01' && from.length === 10 && to.length === 10;
+  const mode = days === 1 ? 'hour' : days <= 7 ? 'both' : 'day';
+  const onRefresh = () => reload(v=>v+1);
+  useEffect(()=>{
+    const timer=setInterval(()=>{
+      setToday(vietnamDay());
+      if (!document.hidden && to===vietnamDay()) reload(v=>v+1);
+    },60000);
+    return ()=>clearInterval(timer);
+  },[to]);
+  useEffect(()=>{
+    if (!valid) return;
+    const controller=new AbortController();
+    setError('');
+    fetchReport(from,to,controller.signal).then(data=>{
+      if (!controller.signal.aborted) setReport({...data,from,to});
+    }).catch(()=>{if (!controller.signal.aborted) setError('Chưa tải được báo cáo. Vui lòng thử lại.')});
+    return ()=>controller.abort();
+  },[from,to,valid,refresh,latestEvent]);
+  const current = report?.from === from && report?.to === to && valid;
+  const visibleHistory = report?.history || empty;
+  const logs = report?.logs || empty;
+  const counts = report?.counts || {};
+  const filteredLogs = useMemo(()=>{
+    const query=searchText(searchKeyword);
+    return logs.filter(item=>(logFilter==='ALL'||logFilter===item.category) &&
+      searchText([item.group,item.source,item.message].join(' ')).includes(query));
+  },[logs,logFilter,searchKeyword]);
+  async function download() {
+    setExporting(true);
+    try { await downloadCsvReport({from,to}); }
+    catch { setError('Không tải được tệp báo cáo. Vui lòng thử lại.'); }
+    finally { setExporting(false); }
+  }
+  const last = visibleHistory.at(-1)?.latest;
+  const recent = logs.slice(0,5);
   return (
-    <div className="space-y-6">
-      {/* Top Bar: Sample Range Filter & CSV Export */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2
-            style={{ color: 'var(--text-primary)' }}
-            className="text-[18px] font-semibold"
-          >
-            Phân tích dữ liệu &amp; Lịch sử vận hành
-          </h2>
-          <p style={{ color: 'var(--text-secondary)' }} className="text-[13px]">
-            Tổng hợp từ dữ liệu đo đạc thời gian thực của mạch Vietduino ESP32
-          </p>
+    <div className="report-page space-y-5">
+      <div className="report-tools">
+        <div className="report-period" role="group" aria-label="Thời gian báo cáo">
+          {periods.map(([key,label])=><button key={key} aria-pressed={period===key}
+            onClick={()=>setPeriod(key)}>{label}</button>)}
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            style={{
-              backgroundColor: 'var(--bg-card)',
-              borderColor: 'var(--border-color)'
-            }}
-            className="p-1 rounded-[10px] border flex items-center gap-1"
-          >
-            {[10, 20, 30].map((lim) => (
-              <button
-                key={lim}
-                type="button"
-                onClick={() => setSampleLimit(lim)}
-                style={{
-                  backgroundColor:
-                    sampleLimit === lim ? 'var(--accent-soft)' : 'transparent',
-                  color:
-                    sampleLimit === lim
-                      ? 'var(--text-primary)'
-                      : 'var(--text-secondary)'
-                }}
-                className="px-2.5 py-1 rounded-[8px] text-[12px] font-medium transition-colors"
-              >
-                {lim} mẫu
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => downloadCsvReport().catch((error) => window.alert(error.message))}
-            style={{
-              backgroundColor: 'var(--text-primary)',
-              color: 'var(--bg-card)'
-            }}
-            className="px-3.5 py-2 rounded-[10px] text-[12px] font-medium flex items-center gap-2 transition-opacity hover:opacity-90"
-          >
-            <Download className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
-            <span>Xuất báo cáo (.CSV)</span>
-          </button>
-        </div>
+        <button className="report-button" disabled={!current||exporting} onClick={download}>
+          <Download size={17} aria-hidden/>{exporting?'Đang tải…':'Tải báo cáo'}
+        </button>
       </div>
-
-      {/* 4 KPI Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="aura-card p-5">
-          <div className="flex items-center justify-between">
-            <span style={{ color: 'var(--text-secondary)' }} className="text-[12px] font-medium">
-              Nhiệt độ trung bình
-            </span>
-            <Thermometer
-              className="w-4 h-4"
-              strokeWidth={1.75}
-              style={{ color: 'var(--warning)' }}
-              aria-hidden="true"
-            />
-          </div>
-          <p
-            style={{ color: 'var(--text-primary)' }}
-            className="text-[28px] font-semibold tabular-nums mt-2"
-          >
-            {Number(summary.avgTemp).toFixed(1)}°C
-          </p>
-          <p
-            style={{ color: 'var(--text-secondary)' }}
-            className="text-[12px] tabular-nums mt-2"
-          >
-            Cao nhất: {Number(summary.maxTemp).toFixed(1)}°C • Thấp nhất:{' '}
-            {Number(summary.minTemp).toFixed(1)}°C
-          </p>
-        </div>
-
-        <div className="aura-card p-5">
-          <div className="flex items-center justify-between">
-            <span style={{ color: 'var(--text-secondary)' }} className="text-[12px] font-medium">
-              Độ ẩm trung bình
-            </span>
-            <Droplets
-              className="w-4 h-4"
-              strokeWidth={1.75}
-              style={{ color: 'var(--accent-strong)' }}
-              aria-hidden="true"
-            />
-          </div>
-          <p
-            style={{ color: 'var(--text-primary)' }}
-            className="text-[28px] font-semibold tabular-nums mt-2"
-          >
-            {Number(summary.avgHum).toFixed(1)}%
-          </p>
-          <p
-            style={{ color: 'var(--text-secondary)' }}
-            className="text-[12px] tabular-nums mt-2"
-          >
-            Độ ẩm đất trung bình: {Number(summary.avgSoil).toFixed(1)}%
-          </p>
-        </div>
-
-        <div className="aura-card p-5">
-          <div className="flex items-center justify-between">
-            <span style={{ color: 'var(--text-secondary)' }} className="text-[12px] font-medium">
-              Hoạt động tưới cây
-            </span>
-            <Sprout
-              className="w-4 h-4"
-              strokeWidth={1.75}
-              style={{ color: 'var(--success)' }}
-              aria-hidden="true"
-            />
-          </div>
-          <p
-            style={{ color: 'var(--text-primary)' }}
-            className="text-[28px] font-semibold tabular-nums mt-2"
-          >
-            {summary.totalPumpRuns} đợt
-          </p>
-          <p
-            style={{ color: 'var(--text-secondary)' }}
-            className="text-[12px] tabular-nums mt-2"
-          >
-            Lượng nước ước tính: ~{summary.estimatedWaterMl} ml
-          </p>
-        </div>
-
-        <div className="aura-card p-5">
-          <div className="flex items-center justify-between">
-            <span style={{ color: 'var(--text-secondary)' }} className="text-[12px] font-medium">
-              An ninh &amp; Thời tiết
-            </span>
-            <ShieldCheck
-              className="w-4 h-4"
-              strokeWidth={1.75}
-              style={{ color: 'var(--success)' }}
-              aria-hidden="true"
-            />
-          </div>
-          <p
-            style={{ color: 'var(--text-primary)' }}
-            className="text-[28px] font-semibold tabular-nums mt-2"
-          >
-            {summary.totalPirDetections} PIR
-          </p>
-          <p
-            style={{ color: 'var(--text-secondary)' }}
-            className="text-[12px] tabular-nums mt-2"
-          >
-            Mưa thu đồ: {summary.totalRainEvents} • Báo cháy: {summary.totalFireAlerts}
-          </p>
-        </div>
+      {!period && <div className="report-dates">
+        <label>Từ ngày<input type="date" min="2000-01-01" max={today} value={start} onChange={e=>setStart(e.target.value)}/></label>
+        <label>Đến ngày<input type="date" min={start} max={today} value={end} onChange={e=>setEnd(e.target.value)}/></label>
+      </div>}
+      {!valid ? <p role="alert">Chọn từ 1 đến 31 ngày, đến hết hôm nay.</p> :
+        error ? <p role="alert">{error} <button className="report-link" onClick={onRefresh}>Thử lại</button></p> :
+        !current && <p role="status">Đang tải báo cáo…</p>}
+      {current && <>
+      <div className="report-heading">
+        <h2>Tổng quan</h2>
+        <p>{from.split('-').reverse().join('/')}{to!==from && ' – '+to.split('-').reverse().join('/')} · Giờ Việt Nam
+          {last && ' · Lần đo cuối '+reportTime(last,days===1?'hour':'both')}</p>
       </div>
-
+      <div className="report-metrics">
+        <Metric icon={Thermometer} title="Nhiệt độ phòng" value={last ? <>{number(average(visibleHistory,'temp'))} °C<small>Trung bình</small></> : '—'}>
+          {last ? 'Từ '+number(Math.min(...visibleHistory.map(p=>p.low)))+' đến '+number(Math.max(...visibleHistory.map(p=>p.high)))+'\u00a0°C' : 'Chưa có số liệu'}
+        </Metric>
+        <Metric icon={Droplets} title="Độ ẩm không khí" value={last ? <>{number(average(visibleHistory,'hum'))}%<small>Trung bình</small></> : '—'}>
+          {last ? 'Độ ẩm đất '+number(average(visibleHistory,'soil'))+'%' : 'Chưa có số liệu'}
+        </Metric>
+        <Metric icon={Sprout} title="Tưới cây" value={(counts.pumps||0)+' lần'}>
+          Ước tính {number((counts.pumps||0)*65)} ml nước
+        </Metric>
+        <Metric icon={ShieldCheck} title="Chuyển động" value={(counts.motion||0)+' lần'}>
+          <span>Mưa {counts.rain||0} lần</span> <span>Báo cháy {counts.fire||0} lần</span>
+        </Metric>
+      </div>
+      <div className="report-heading"><h2>Biểu đồ</h2><p>Trung bình theo {days===1?'15 phút':days<=7?'giờ':'ngày'} · Chỉ hiển thị khoảng có dữ liệu</p></div>
       {/* 3 Time-Series Charts (Temperature, Air Humidity, Soil Moisture) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <MinimalAreaChart
-          title="1. Biểu đồ nhiệt độ"
-          subtitle="Biến thiên nhiệt độ phòng (°C)"
+          title="Nhiệt độ phòng"
+          mode={mode}
           unit="°C"
           data={visibleHistory}
           dataKey="temp"
           strokeColor="var(--accent)"
           gradientId="tempChartGrad"
-          minDomain={15}
-          maxDomain={45}
+          minDomain={Math.min(15,...visibleHistory.map(p=>Math.floor(p.temp)))}
+          maxDomain={Math.max(45,...visibleHistory.map(p=>Math.ceil(p.temp)))}
         />
 
         <MinimalAreaChart
-          title="2. Biểu đồ độ ẩm không khí"
-          subtitle="Độ ẩm tương đối trong phòng (%)"
+          title="Độ ẩm không khí"
+          mode={mode}
           unit="%"
           data={visibleHistory}
           dataKey="hum"
@@ -530,8 +365,8 @@ const AnalyticsView = memo(function AnalyticsView({
         />
 
         <MinimalAreaChart
-          title="3. Biểu đồ độ ẩm đất"
-          subtitle="Độ ẩm đất vườn & ngưỡng tưới (%)"
+          title="Độ ẩm đất"
+          mode={mode}
           unit="%"
           data={visibleHistory}
           dataKey="soil"
@@ -540,123 +375,17 @@ const AnalyticsView = memo(function AnalyticsView({
           minDomain={0}
           maxDomain={100}
           thresholds={[
-            { value: 30, label: '30% Tưới', color: '#B42332' },
-            { value: 40, label: '40% Ẩm', color: '#28734B' }
+            { value: 30, label: 'Mốc tưới 30%', color: '#B42332' },
+            { value: 40, label: 'Đủ ẩm 40%', color: '#28734B' }
           ]}
         />
       </div>
-
-      {/* 3 Activity History Summaries (4. Device On/Off, 5. Pump Runs, 6. Security Alerts) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* 4. Lịch sử bật/tắt thiết bị */}
-        <div className="aura-card p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <Lightbulb
-              className="w-4 h-4"
-              strokeWidth={1.75}
-              style={{ color: 'var(--accent-strong)' }}
-              aria-hidden="true"
-            />
-            <h3 style={{ color: 'var(--text-primary)' }} className="text-[14px] font-semibold">
-              4. Lịch sử bật/tắt thiết bị
-            </h3>
-          </div>
-          <div className="space-y-2">
-            {deviceSwitchingLogs.length === 0 ? (
-              <p style={{ color: 'var(--text-secondary)' }} className="text-[12px] py-4">
-                Chưa có sự kiện bật/tắt thiết bị trong phiên này.
-              </p>
-            ) : (
-              deviceSwitchingLogs.map((item, idx) => (
-                <div key={getEventLogId(item) ?? idx} className="aura-subcard p-3 text-[12px]">
-                  <p style={{ color: 'var(--text-primary)' }} className="font-medium">
-                    {friendlyMessage(item.message)}
-                  </p>
-                  <p
-                    style={{ color: 'var(--text-secondary)' }}
-                    className="text-[11px] tabular-nums mt-1"
-                  >
-                    {formatTimeShort(item.timestamp)} • {item.source}
-                  </p>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* 5. Lịch sử hoạt động máy bơm */}
-        <div className="aura-card p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <Sprout
-              className="w-4 h-4"
-              strokeWidth={1.75}
-              style={{ color: 'var(--success)' }}
-              aria-hidden="true"
-            />
-            <h3 style={{ color: 'var(--text-primary)' }} className="text-[14px] font-semibold">
-              5. Lịch sử hoạt động máy bơm
-            </h3>
-          </div>
-          <div className="space-y-2">
-            {pumpActivityLogs.length === 0 ? (
-              <p style={{ color: 'var(--text-secondary)' }} className="text-[12px] py-4">
-                Chưa ghi nhận đợt bơm tưới nào trong phiên này.
-              </p>
-            ) : (
-              pumpActivityLogs.map((item, idx) => (
-                <div key={getEventLogId(item) ?? idx} className="aura-subcard p-3 text-[12px]">
-                  <p style={{ color: 'var(--text-primary)' }} className="font-medium">
-                    {friendlyMessage(item.message)}
-                  </p>
-                  <p
-                    style={{ color: 'var(--text-secondary)' }}
-                    className="text-[11px] tabular-nums mt-1"
-                  >
-                    {formatTimeShort(item.timestamp)} • {item.source}
-                  </p>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* 6. Lịch sử cảnh báo an ninh */}
-        <div className="aura-card p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <Activity
-              className="w-4 h-4"
-              strokeWidth={1.75}
-              style={{ color: 'var(--danger)' }}
-              aria-hidden="true"
-            />
-            <h3 style={{ color: 'var(--text-primary)' }} className="text-[14px] font-semibold">
-              6. Lịch sử cảnh báo an ninh
-            </h3>
-          </div>
-          <div className="space-y-2">
-            {securityAlertLogs.length === 0 ? (
-              <p style={{ color: 'var(--text-secondary)' }} className="text-[12px] py-4">
-                Không có cảnh báo cháy hoặc chuyển động bất thường.
-              </p>
-            ) : (
-              securityAlertLogs.map((item, idx) => (
-                <div key={getEventLogId(item) ?? idx} className="aura-subcard p-3 text-[12px]">
-                  <p style={{ color: 'var(--text-primary)' }} className="font-medium">
-                    {friendlyMessage(item.message)}
-                  </p>
-                  <p
-                    style={{ color: 'var(--text-secondary)' }}
-                    className="text-[11px] tabular-nums mt-1"
-                  >
-                    {formatTimeShort(item.timestamp)} • {item.category}
-                  </p>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </div>
-
+      <section className="aura-card p-5 report-recent">
+        <h2>Hoạt động gần đây</h2>
+        {!recent.length && <p>Chưa có hoạt động trong khoảng này.</p>}
+        {recent.map(item=><div key={item.id}><span>{item.message}</span><time>{reportTime(item.timestamp)}</time></div>)}
+      </section>
+      {counts.total>logs.length && <p>Nhật ký và tệp tải về hiển thị {logs.length} hoạt động gần nhất trong {counts.total} hoạt động.</p>}
       {/* The same event data is laid out as a compact list on phones. */}
       <div className="audit-log aura-card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -665,10 +394,10 @@ const AnalyticsView = memo(function AnalyticsView({
               style={{ color: 'var(--text-primary)' }}
               className="text-[16px] font-semibold"
             >
-              Nhật ký sự kiện toàn hệ thống
+              Nhật ký hoạt động
             </h3>
             <p style={{ color: 'var(--text-secondary)' }} className="text-[12px]">
-              Hiển thị {filteredLogs.length} sự kiện được ghi nhận
+              {filteredLogs.length} sự kiện
             </p>
           </div>
 
@@ -686,27 +415,18 @@ const AnalyticsView = memo(function AnalyticsView({
               <span>Làm mới</span>
             </button>
 
-            <button
-              type="button"
-              onClick={onRequestClearLogs}
-              style={{
-                backgroundColor: 'var(--danger-soft)',
-                color: 'var(--danger)'
-              }}
-              className="px-3 py-2 rounded-[10px] text-[12px] font-medium flex items-center gap-1.5 transition-opacity hover:opacity-90"
-            >
-              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-              <span>Đặt lại nhật ký</span>
+            <button type="button" className="report-link" onClick={()=>setHidden(!hidden)}>
+              {hidden ? 'Hiện nhật ký' : 'Ẩn nhật ký'}
             </button>
           </div>
         </div>
-
+        {hidden ? <p>Nhật ký chỉ ẩn trên màn hình này. Dữ liệu vẫn được lưu.</p> : <>
         {/* Category Filter Pills & Search Input */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="audit-select">
             <span className="sr-only">Danh mục sự kiện</span>
             <select value={logFilter} onChange={e => setLogFilter(e.target.value)}>
-              {LOG_FILTER_TABS.map(tab => <option key={tab.id} value={tab.id}>{tab.id === 'ALL' ? 'Tất cả danh mục' : tab.label}</option>)}
+              {LOG_FILTER_TABS.map(tab => <option key={tab.id} value={tab.id}>{tab.id === 'ALL' ? 'Tất cả hoạt động' : tab.label}</option>)}
             </select>
           </label>
           <div className="audit-tabs flex flex-wrap items-center gap-1.5">
@@ -746,7 +466,7 @@ const AnalyticsView = memo(function AnalyticsView({
               autoComplete="off"
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
-              placeholder="Tìm từ khóa sự kiện…"
+              placeholder="Tìm hoạt động hoặc thiết bị…"
               style={{
                 backgroundColor: 'var(--bg-elevated)',
                 borderColor: 'var(--border-color)',
@@ -773,9 +493,9 @@ const AnalyticsView = memo(function AnalyticsView({
             >
               <tr>
                 <th className="py-3 px-4 font-medium">Thời gian</th>
-                <th className="py-3 px-4 font-medium">Danh mục</th>
+                <th className="py-3 px-4 font-medium">Nhóm</th>
                 <th className="py-3 px-4 font-medium">Nguồn</th>
-                <th className="py-3 px-4 font-medium">Chi tiết hoạt động</th>
+                <th className="py-3 px-4 font-medium">Hoạt động</th>
               </tr>
             </thead>
             <tbody
@@ -793,7 +513,7 @@ const AnalyticsView = memo(function AnalyticsView({
                   </td>
                 </tr>
               ) : (
-                filteredLogs.map((item, idx) => (
+                filteredLogs.slice(0,limit).map((item, idx) => (
                   <tr
                     key={getEventLogId(item) ?? idx}
                     style={{ borderColor: 'var(--border-color)' }}
@@ -801,9 +521,9 @@ const AnalyticsView = memo(function AnalyticsView({
                   >
                     <td
                       style={{ color: 'var(--text-secondary)' }}
-                      className="py-2.5 px-4 whitespace-nowrap tabular-nums"
+                      className="py-2.5 px-4 tabular-nums"
                     >
-                      {formatDateTime(item.timestamp)}
+                      {reportTime(item.timestamp)}
                     </td>
                     <td className="py-2.5 px-4 whitespace-nowrap">
                       <span
@@ -823,12 +543,12 @@ const AnalyticsView = memo(function AnalyticsView({
                         }}
                         className="px-2 py-0.5 rounded-[6px] text-[11px] font-medium"
                       >
-                        {LOG_FILTER_TABS.find(tab => tab.id === item.category)?.label || item.category}
+                        {item.group}
                       </span>
                     </td>
                     <td
                       style={{ color: 'var(--text-secondary)' }}
-                      className="py-2.5 px-4 whitespace-nowrap"
+                      className={item.group === item.source ? 'audit-repeat py-2.5 px-4' : 'py-2.5 px-4'}
                     >
                       <span className="audit-source-label">Nguồn · </span>{item.source}
                     </td>
@@ -836,8 +556,7 @@ const AnalyticsView = memo(function AnalyticsView({
                       style={{ color: 'var(--text-primary)' }}
                       className="py-2.5 px-4"
                     >
-                      {friendlyMessage(item.message)}
-                      {friendlyMessage(item.message) !== item.message && <details><summary>Chi tiết kỹ thuật</summary>{item.message}</details>}
+                      {item.message}
                     </td>
                   </tr>
                 ))
@@ -845,7 +564,10 @@ const AnalyticsView = memo(function AnalyticsView({
             </tbody>
           </table>
         </div>
+        {filteredLogs.length>limit && <button className="report-link" onClick={()=>setLimit(limit+50)}>Xem thêm hoạt động</button>}
+        </>}
       </div>
+      </>}
     </div>
   );
 });
