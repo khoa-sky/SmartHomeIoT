@@ -1,5 +1,6 @@
 #include <WiFi.h>
 #include "SoraNetwork.h"
+#include "SoraDisplay.h"
 #include <atomic>
 #include <WiFiClientSecure.h>
 #include <time.h>
@@ -161,9 +162,13 @@ int docTrungBinh(int pin, int n) {
 void quayServo(int goc) {
   goc = constrain(goc, 0, 180);
   if (goc == gocServoHienTai) return;
+  const bool sent = ledcWrite(SERVO_PIN, map(goc, 0, 180, 102, 491));
+  Serial.printf("[SERVO] mode=%s target=%d PWM=%s\n",
+                servoMode == SERVO_AUTO ? "AUTO" : (servoMode == SERVO_FORCE_IN ? "IN" : "OUT"),
+                goc, sent ? "OK" : "FAILED");
+  if (!sent) return;
   gocServoHienTai = goc;
-  int duty = map(goc, 0, 180, 102, 491);
-  ledcWrite(SERVO_PIN, duty);
+
   tServoBatDau = millis();
   servoDangQuay = true;
   canGuiCapNhatNgay = true;
@@ -235,11 +240,15 @@ void capNhatLua() {
 // A single hold starting at power-on is reserved for local recovery.
 // Ordinary presses keep the original LIGHT / PIR_LOCK behavior.
 std::atomic<bool> recoveryButton{false};
+bool showPairing = false;
 void capNhatNutBam() {
   if(recoveryButton){
     uint32_t now=millis();
     if(digitalRead(BUTTON_PIN)==HIGH){
-      if(now>=6000U && now<=15000U) soraRecoverOnBoot();
+      if(now>=6000U && now<=15000U) {
+        showPairing = true;
+        soraRecoverOnBoot();
+      }
       recoveryButton=false;
       tNutCuoi=now;
     }
@@ -448,26 +457,37 @@ void capNhatLCD() {
   } else if (recoveryButton) {
     inLCD(0, "Ghep may moi");
     inLCD(1, now<6000U ? "Giu nut 6 giay" : now<=15000U ? "Tha nut de ghep" : "Qua gio. Tha nut");
-  } else if (soraPairCode() && (now / 4000) % 4 == 0) {
-    char code[17];
-    snprintf(code,sizeof(code),"Ma ghep: %06lu",(unsigned long)soraPairCode());
-    inLCD(0,soraDeviceName().c_str());
-    inLCD(1,code);
-  } else if ((now / 4000) % 4 == 1) {
-    inLCD(0,WiFi.status()==WL_CONNECTED?"WiFi: OK":"WiFi: Offline");
-    inLCD(1,mqttConnected?"MQTT: Online":networkHint.load());
-  } else if (soraPortalCode() && (now / 4000) % 4 == 2) {
-    char code[17];
-    snprintf(code,sizeof(code),"MK AP:%010lu",(unsigned long)soraPortalPassword());
-    inLCD(0,soraDeviceName().c_str());
-    inLCD(1,code);
-  } else if (soraPortalCode() && (now / 4000) % 4 == 3) {
-    char code[17];
-    snprintf(code,sizeof(code),"Ma web: %06lu",(unsigned long)soraPortalCode());
-    inLCD(0,WiFi.softAPIP().toString().c_str());
-    inLCD(1,code);
   } else {
-    veManHinhBinhThuong(false);
+    const uint32_t pair = showPairing ? soraPairCode() : 0;
+    const uint32_t pass = soraPortalPassword();
+    const uint32_t pin = soraPortalCode();
+    const bool joined = pass && WiFi.softAPgetStationNum() > 0;
+    const bool online = WiFi.status() == WL_CONNECTED && WiFi.localIP() != IPAddress(0,0,0,0);
+    char line[17];
+    switch (setupPage(online, joined, pass, pin, pair)) {
+      case SetupPage::Pair:
+        snprintf(line,sizeof(line),"Ma ghep: %06lu",(unsigned long)pair);
+        inLCD(0,soraDeviceName().c_str());
+        inLCD(1,line);
+        break;
+      case SetupPage::AccessPoint:
+        snprintf(line,sizeof(line),"MK AP:%010lu",(unsigned long)pass);
+        inLCD(0,soraDeviceName().c_str());
+        inLCD(1,line);
+        break;
+      case SetupPage::Login:
+        snprintf(line,sizeof(line),"Ma web: %06lu",(unsigned long)pin);
+        inLCD(0,WiFi.softAPIP().toString().c_str());
+        inLCD(1,line);
+        break;
+      case SetupPage::Configure:
+        inLCD(0,WiFi.softAPIP().toString().c_str());
+        inLCD(1,"Chon Wi-Fi");
+        break;
+      case SetupPage::Sensors:
+        veManHinhBinhThuong(false);
+        break;
+    }
   }
 }
 
@@ -871,7 +891,7 @@ void networkWorker(void*) {
 
 void setup() {
   Serial.begin(115200);
-  Serial.println("[SORA] NET120 1.1.10");
+  Serial.printf("[SORA] firmware=%s LCD=setup-v2 portal=v3\n",SORA_FIRMWARE_VERSION);
 
   pinMode(RELAY_PIN, OUTPUT);     digitalWrite(RELAY_PIN, RELAY_OFF);
   pinMode(BUZZER_PIN, OUTPUT);    digitalWrite(BUZZER_PIN, LOW);
@@ -886,7 +906,7 @@ void setup() {
   pinMode(BUTTON_PIN, INPUT_PULLUP);
   recoveryButton=digitalRead(BUTTON_PIN)==LOW;
 
-  ledcAttach(SERVO_PIN, 50, 12);
+  if(!ledcAttach(SERVO_PIN, 50, 12)) Serial.println("[SERVO] PWM init failed");
   quayServo(GOC_PHOI_DO);
 
   Wire.begin(21, 22);

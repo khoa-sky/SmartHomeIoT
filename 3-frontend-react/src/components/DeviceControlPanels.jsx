@@ -27,16 +27,11 @@ function Panel({ online, title, icon: Icon, image, status, control, children }) 
   </article>;
 }
 
-function Confirm({ text, action, cancel, accept }) {
-  return <div className="family-confirm">
-    <p role="alert">{text}</p>
-    <button onClick={cancel}>Hủy</button>
-    <button className="primary" onClick={accept}>{action}</button>
-  </div>;
-}
+import Confirm from './ConfirmAction';
 
 function Light({ data, send, busy, pending }) {
   const [confirm, setConfirm] = useState(false);
+  React.useEffect(() => { if (busy || !data.online) setConfirm(false); }, [busy, data.online]);
   return <Panel icon={Lamp} image={room} title="Đèn phòng khách" online={data.online}
     status={data.lightOn ? 'Đang bật' : 'Đang tắt'}
     control={<RoundSwitch label="Đèn phòng khách" checked={!!data.lightOn} disabled={busy}
@@ -57,23 +52,20 @@ function Light({ data, send, busy, pending }) {
 const modes = [['IN','Thu vào'],['AUTO','Tự động'],['OUT','Đưa ra']];
 function Rack({ data, busy, send, pending }) {
   const [confirm, setConfirm] = useState(false);
-  function select(mode) {
-    setConfirm(false);
-    if (mode === 'OUT' && data.rain) setConfirm(true);
-    else send('SERVO', mode);
-  }
+  React.useEffect(() => { if (busy || !data.online) setConfirm(false); }, [busy, data.online]);
   return <Panel icon={CloudRain} image={balcony} title="Giàn phơi" online={data.online}
     status={data.servoAngle === 15 ? 'Đang ở ngoài' : data.servoAngle === 165 ? 'Đã thu vào' : 'Chưa rõ vị trí'}>
     <div className="rack-modes" role="group" aria-label="Chế độ giàn phơi">
       {modes.map(([mode, label]) => <button key={mode} aria-label={label}
         aria-pressed={data.online && data.servoMode === mode}
-        disabled={busy || (data.online && data.servoMode === mode)} onClick={() => select(mode)}>
+        disabled={busy || (data.online && data.servoMode === mode)} onClick={() => setConfirm(mode)}>
         {pending === 'SERVO:' + mode ? <LoaderCircle className="control-spin" size={18} aria-hidden /> : label}
       </button>)}
     </div>
-    {confirm && !busy && <Confirm text="Trời đang mưa. Giàn sẽ ở ngoài đến khi bạn thu vào hoặc bật lại tự động."
-      action="Vẫn đưa ra" cancel={() => setConfirm(false)}
-      accept={() => { setConfirm(false); send('SERVO','OUT'); }} />}
+    {confirm && !busy && data.online && data.servoMode !== confirm && <Confirm title="Di chuyển giàn phơi"
+      text={confirm === 'OUT' && data.rain ? 'Trời đang mưa. Giàn sẽ ở ngoài đến khi bạn thu vào hoặc bật lại tự động.' : 'Giàn có thể di chuyển ngay. Hãy kiểm tra vùng chuyển động trước khi tiếp tục.'}
+      action={confirm === 'OUT' && data.rain ? 'Vẫn đưa ra' : modes.find(([mode]) => mode === confirm)[1]}
+      cancel={() => setConfirm(false)} accept={() => { setConfirm(false); send('SERVO',confirm); }} />}
   </Panel>;
 }
 
@@ -99,8 +91,9 @@ function ActionButton({ label, icon: Icon, stop, waiting, disabled, onClick }) {
   </button>;
 }
 
-function Pump({ data, busy, send, compact, pending }) {
+function Pump({ isAdmin, data, busy, send, compact, pending }) {
   const [confirm, setConfirm] = useState(false);
+  React.useEffect(() => { if (busy || !data.online) setConfirm(false); }, [busy, data.online]);
   const { online, soil, pumpOn, pumpLocked, pumpCount, fireAlert } = data;
   const stop = pumpOn || pending === 'PUMP:START';
   const label = stop ? 'Dừng tưới' : 'Tưới 2,5 giây';
@@ -109,15 +102,19 @@ function Pump({ data, busy, send, compact, pending }) {
     control={<ActionButton label={label} icon={stop ? Square : Power} stop={stop}
       waiting={pending === 'PUMP:STOP' || pending === 'PUMP:UNLOCK'}
       disabled={stop ? pending === 'PUMP:STOP' : busy || pumpLocked}
-      onClick={() => send('PUMP',stop ? 'STOP' : 'START')} />}>
+      onClick={() => { if (stop) send('PUMP','STOP'); else setConfirm('start'); }} />}>
+    {confirm === 'start' && !busy && !stop && !pumpLocked && online && <Confirm title="Bắt đầu tưới cây?"
+      text="Máy bơm sẽ chạy trong 2,5 giây." action="Tưới ngay" cancel={() => setConfirm(false)}
+      accept={() => { setConfirm(false); send('PUMP','START'); }}/>}
     <div className="family-line family-secondary">
       <SoilGauge value={soil} online={online} />
       {online && <span>{pumpLocked && !stop ? 'Đã khóa' : label}</span>}
     </div>
-    {online && !stop && !fireAlert && (!compact || pumpLocked) && <details>
+    {!isAdmin && online && pumpLocked && !stop && <p>Bơm đã khóa sau 5 lần tưới. Hãy liên hệ Admin để kiểm tra.</p>}
+    {isAdmin && online && !stop && !fireAlert && (!compact || pumpLocked) && <details>
       <summary>{pumpLocked ? 'Mở khóa bơm' : 'Chi tiết tưới'} · {pumpCount ?? '—'}/5 lần</summary>
       <p>Bơm khóa sau 5 lần tưới. Hãy kiểm tra nguồn nước và máy bơm.</p>
-      {confirm && !busy ? <Confirm text="Bộ đếm sẽ về 0. Bơm có thể tự tưới nếu đất khô."
+      {confirm === true && !busy ? <Confirm text="Bộ đếm sẽ về 0. Bơm có thể tự tưới nếu đất khô."
         action="Đặt lại" cancel={() => setConfirm(false)}
         accept={() => { setConfirm(false); send('PUMP','UNLOCK'); }} />
         : <button disabled={busy} onClick={() => setConfirm(true)}>Đặt lại số lần tưới</button>}
@@ -126,13 +123,18 @@ function Pump({ data, busy, send, compact, pending }) {
 }
 
 function Alarm({ data, send, busy, testing, pending }) {
+  const [confirm,setConfirm] = useState(false);
+  React.useEffect(() => { if (busy || !data.online) setConfirm(false); }, [busy, data.online]);
   const stop = testing || pending === 'ALARM_TEST:ON';
   const label = stop ? 'Dừng thử còi' : 'Thử còi 2 giây';
   return <Panel icon={Flame} title="Cảnh báo cháy" online={data.online}
     status={data.fireAlert ? 'Có dấu hiệu cháy' : testing ? 'Đã yêu cầu thử còi' : 'Chưa phát hiện lửa'}
     control={!data.fireAlert && <ActionButton label={label} icon={stop ? Square : BellRing}
       stop={stop} waiting={pending === 'ALARM_TEST:OFF'} disabled={busy && !stop}
-      onClick={() => send('ALARM_TEST', stop ? 'OFF' : 'ON')} />}>
+      onClick={() => { if (stop) send('ALARM_TEST','OFF'); else setConfirm(true); }} />}>
+    {confirm && !busy && !stop && data.online && <Confirm title="Thử còi báo cháy?"
+      text="Còi tại nhà sẽ phát âm thanh lớn trong 2 giây." action="Thử còi" cancel={() => setConfirm(false)}
+      accept={() => { setConfirm(false); send('ALARM_TEST','ON'); }}/>}
     <p>{data.fireAlert ? 'Đã nhận cảnh báo từ cảm biến lửa' : label + ' tại nhà'}</p>
   </Panel>;
 }
@@ -160,12 +162,12 @@ function Activity({ logs, onSelect, title, filter }) {
   </section>;
 }
 
-export default function HomePanels({ page, data, send, pending, history, logs, onSelect, testing }) {
+export default function HomePanels({ isAdmin, page, data, send, pending, history, logs, onSelect, testing }) {
   const home = page === 'overview';
   const equipment = page === 'devices';
   const yard = page === 'garden';
   const safety = page === 'security';
-  const props = { data, send, busy: Boolean(pending || data.fireAlert), compact: home, pending };
+  const props = { isAdmin, data, send, busy: Boolean(pending || data.fireAlert), compact: home, pending };
   const events = logs.filter(l => home || (safety && l.source === "BAO_VE_BOM") || (yard ? ['TUOI_CAY','GIAN_PHOI'] : safety ? ['BAO_CHAY','KET_NOI','NETWORK','MQTT','BAO_VE_BOM'] : ['DEN','PIR','GIAN_PHOI','TUOI_CAY','DIEU_KHIEN']).includes(l.category));
   const values = [
     [Thermometer, 'Nhiệt độ phòng', reading(data.temp,'°C')],

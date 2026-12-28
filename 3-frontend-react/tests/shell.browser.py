@@ -28,6 +28,9 @@ def scenario(browser, width, controls=False, touch=False, matrix=False):
             if reading['online']:
                 reading.update(lastUpdated=datetime.now(timezone.utc).isoformat())
             return r.fulfill(json=reading)
+        if path in ['/api/analytics/export-xlsx','/api/analytics/export-pdf']:
+            assert width != 320
+            return r.fulfill(body='test',content_type='application/octet-stream')
         if path.endswith('/report'):
             ts='2026-12-26T04:10:00Z'
             return r.fulfill(json=dict(history=[dict(temp=27,hum=64,soil=40,count=5,low=25,high=29,latest=ts,timestamp=ts)],
@@ -48,6 +51,7 @@ def scenario(browser, width, controls=False, touch=False, matrix=False):
             commands.append(r.request.post_data_json)
             return r.fulfill(status=202, json=dict(success=True, brokerDelivered=True,
                              deviceConfirmed=False, latestState={**reading, 'lightOn': True}))
+        if path == '/api/admin/members': return r.fulfill(json=dict(members=[]))
         if path.endswith(('/me','/overview')): return r.fulfill(json=dict(name='tester',devices=[],requests=[],history=[]))
         if path.startswith('/api/'):
             if '/command' in path or '/network/' in path:
@@ -102,6 +106,15 @@ def scenario(browser, width, controls=False, touch=False, matrix=False):
     expect(page.locator('#aura-quick-search')).to_have_count(0)
     expect(page.locator('.family-activity')).to_contain_text('Đã gửi yêu cầu đưa giàn phơi ra')
     expect(page.locator('.rail-pin')).to_have_count(0)
+    if width in [390,1440] and controls:
+        for label in ['Tưới 2,5 giây','Thu vào','Đưa ra']:
+            button(label).click()
+            expect(page.locator('dialog.sora-confirm')).to_be_visible()
+            if label == 'Đưa ra':
+                expect(page.locator('dialog.sora-confirm')).to_contain_text('Trời đang mưa')
+            button('Hủy').click()
+            expect(page.locator('dialog.sora-confirm')).to_have_count(0)
+        assert not commands
     if width < 768:
         tabs=page.locator('.phone-tabs')
         expect(tabs.get_by_role('button')).to_have_count(5)
@@ -111,11 +124,24 @@ def scenario(browser, width, controls=False, touch=False, matrix=False):
             expect(button(label)).to_have_attribute('aria-current','page')
             shot('tab-'+label)
         button('Vườn').click()
+        expect(page.locator('button').filter(has_text='Đặt lại số lần tưới')).to_have_count(0 if width==320 else 1)
         button('Xem lịch sử').click()
+        for title in ['Tải Excel','Tải PDF']:
+            expect(button(title)).to_have_count(0 if width==320 else 1)
+        if width==390:
+            for fmt,label in [('xlsx','Tải Excel'),('pdf','Tải PDF')]:
+                with page.expect_download() as result:
+                    button(label).click()
+                assert result.value.suggested_filename.endswith('.'+fmt)
+        shot('export')
         expect(page.locator('.audit-log select')).to_have_value('GARDEN')
         expect(page.locator('.report-metrics')).not_to_contain_text('Chuyển động')
         expect(page.locator('.report-recent')).to_have_count(0)
         button('An toàn').click()
+        button('Thử còi 2 giây').click()
+        expect(page.locator('dialog.sora-confirm')).to_be_visible()
+        page.keyboard.press('Escape')
+        expect(page.locator('dialog.sora-confirm')).to_have_count(0)
         expect(page.get_by_role('switch',name='Đèn phòng khách')).to_have_count(0)
         button('Xem lịch sử').click()
         expect(page.locator('.audit-log select')).to_have_value('SAFETY')
@@ -213,13 +239,13 @@ def scenario(browser, width, controls=False, touch=False, matrix=False):
     button('Lưu ảnh').click()
     expect(page.locator('.user-trigger img')).to_have_count(0)
     shot('profile')
-    expect(button('Quản lý tài khoản')).to_have_count(0 if width==320 else 1)
+    expect(button('Quản lý thành viên')).to_have_count(0 if width==320 else 1)
     if width!=320:
-        button('Quản lý tài khoản').click()
-        expect(page.get_by_text('Yêu cầu chờ duyệt',exact=False)).to_be_visible()
+        button('Quản lý thành viên').click()
+        expect(page.get_by_text('Mời thành viên',exact=False)).to_be_visible()
     button('Bảo mật').click()
-    expect(page.get_by_text('Thiết bị tin cậy',exact=False)).to_be_visible()
-    button('Mạng Wi-Fi').click()
+    expect(page.get_by_text('Thiết bị đã đăng nhập',exact=False)).to_be_visible()
+    button('Kết nối' if button('Kết nối').count() else 'Mạng Wi-Fi').click()
     shot('network')
     button('Giao diện & âm báo').click()
     page.get_by_role('switch',name='Giao diện tối').click()

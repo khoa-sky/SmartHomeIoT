@@ -156,6 +156,7 @@ void collectScan(uint32_t now) {
     signalDb[j]=db;
     secured[j]=WiFi.encryptionType(i)!=WIFI_AUTH_OPEN;
   }
+  Serial.printf("[SORA] scan AP=%d listed=%d savedVisible=%d\n",count,int(scanCount),__builtin_popcount(visible));
   WiFi.scanDelete();
 }
 const char *field(cJSON *obj,const char *k) {
@@ -224,9 +225,20 @@ bool soraTick(bool mqttOnline){
   Lock lock;
   if(!lock.held) return false;
   uint32_t now=millis();
+  // Give the phone a quiet interval to fetch the local page on one channel.
+  // A local scan or an explicit Wi-Fi trial must still run during this interval.
+  static bool hadPhone=false;
+  static uint32_t joinedAt=0;
+  const bool phone=soraPortalPassword() && WiFi.softAPgetStationNum()>0;
+  if(phone && !hadPhone) joinedAt=now;
+  hadPhone=phone;
+  bool trial=pendingId.length();
+  if(phone && !trial && !associated && now-joinedAt<60000U && WiFi.status()!=WL_CONNECTED){
+    collectScan(now);
+    return false;
+  }
   if(autoSelect && !scanning && elapsed(now,retryAt)) scan();
   collectScan(now);
-  bool trial=pendingId.length();
   if(autoSelect){
     if(scanning || !elapsed(now,retryAt)) return false;
     int index=profiles.choose(visible,0);
@@ -290,6 +302,7 @@ bool soraTick(bool mqttOnline){
   }
   // A broker/NTP outage is not evidence of Wi-Fi loss. Keep an associated
   // station, including a manually selected one, while the service retries.
+  if(!associated) Serial.printf("[SORA] STA IP ready profile=%d RSSI=%d dBm\n",target,int(WiFi.RSSI()));
   associated=true;
   failed=0;
   tried=0;
@@ -342,7 +355,7 @@ String soraRequest(const String &request,uint32_t owner,bool nearby,bool remote)
     cJSON_AddStringToObject(body,"publicKey",pin.c_str());
   } else if(op=="device.info" || op=="wifi.status"){
     cJSON_AddStringToObject(body,"name",soraDeviceName().c_str());
-    if(op=="device.info") cJSON_AddStringToObject(body,"firmware","1.3.0-preview");
+    if(op=="device.info") cJSON_AddStringToObject(body,"firmware",SORA_FIRMWARE_VERSION);
     cJSON_AddTrueToObject(body,"profileOptions");
     if(nearby) cJSON_AddStringToObject(body,"pairing",soraOtpMode()?"lcd":"linked");
     bool up=!reconnect && WiFi.status()==WL_CONNECTED && WiFi.localIP()!=IPAddress(0,0,0,0);

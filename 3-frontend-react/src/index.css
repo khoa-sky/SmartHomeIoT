@@ -811,3 +811,16 @@ html.dark {
   .login-visual { display: none; }
   .sora-login .login-panel { padding:10px; }
 }
+
+.sora-confirm {
+  margin: auto; width: min(390px, calc(100vw - 32px)); padding: 24px;
+  color: var(--text-primary); background: var(--bg-card); border-radius: 24px;
+  border: 1px solid var(--border-color); box-shadow: 0 20px 70px #17140f33;
+}
+.sora-confirm::backdrop { background: #15120f80; }
+.sora-confirm h2 { font-size: 1.2rem; font-weight: 700; }
+.sora-confirm p { margin: 10px 0 22px; color: var(--text-secondary); line-height: 1.55; }
+.sora-confirm div { display: flex; justify-content: flex-end; gap: 10px; }
+.sora-confirm button { min-height: 46px; border: 1px solid var(--border-color); border-radius: 14px; padding: 10px 18px; font-weight: 600; }
+.sora-confirm button:last-child { background: var(--text-primary); color: var(--bg-main); }
+.sora-confirm button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

@@ -11,7 +11,7 @@ import {
   fetchSensorHistory,
   fetchServerRootInfo,
   getAccessToken,
-  getExportCsvUrl,
+  getExportPdfUrl,
   getServerRootUrl,
   getSignalRHubUrl,
   getWebAccessUrl,
@@ -76,7 +76,7 @@ test('resolveApiBaseUrl preserves Vite dev proxy (same-origin relative paths) wh
   assert.equal(buildApiUrl('/api/device/status', baseUrl), '/api/device/status');
   assert.equal(getSignalRHubUrl(baseUrl), '/hubs/smarthome');
   assert.equal(getServerRootUrl(baseUrl), '/api/system/info');
-  assert.equal(getExportCsvUrl(baseUrl), '/api/analytics/export-csv');
+  assert.equal(getExportPdfUrl(baseUrl), '/api/analytics/export-pdf');
 });
 
 test('resolveApiBaseUrl uses same-origin on HTTPS deployments without VITE_API_BASE_URL instead of http://<host>:5000', () => {
@@ -96,7 +96,7 @@ test('resolveApiBaseUrl uses same-origin on HTTPS deployments without VITE_API_B
   assert.equal(buildApiUrl('/api/device/status', baseUrl, httpsLocation), '/api/device/status');
   assert.equal(getSignalRHubUrl(baseUrl, httpsLocation), '/hubs/smarthome');
   assert.equal(getServerRootUrl(baseUrl, httpsLocation), '/api/system/info');
-  assert.equal(getExportCsvUrl(baseUrl, httpsLocation), '/api/analytics/export-csv');
+  assert.equal(getExportPdfUrl(baseUrl, httpsLocation), '/api/analytics/export-pdf');
 });
 
 test('resolveApiBaseUrl normalizes explicit HTTPS VITE_API_BASE_URL, subpath, and same-origin tokens', () => {
@@ -232,7 +232,7 @@ test('buildApiUrl never appends an endpoint after a base query string and keeps 
   );
 });
 
-test('REST endpoints, SignalR hub, root info, and CSV export all share the exact configured base URL', async () => {
+test('REST endpoints, SignalR hub, root info, and PDF export all share the exact configured base URL', async () => {
   const configuredBase = resolveApiBaseUrl({
     env: { DEV: false, VITE_API_BASE_URL: 'https://iot-api.example.com/edge/' },
     location: {
@@ -273,8 +273,8 @@ test('REST endpoints, SignalR hub, root info, and CSV export all share the exact
   ]);
 
   assert.equal(
-    getExportCsvUrl(configuredBase),
-    'https://iot-api.example.com/edge/api/analytics/export-csv'
+    getExportPdfUrl(configuredBase),
+    'https://iot-api.example.com/edge/api/analytics/export-pdf'
   );
   assert.equal(
     getSignalRHubUrl(configuredBase),
@@ -285,7 +285,7 @@ test('REST endpoints, SignalR hub, root info, and CSV export all share the exact
   assert.equal(hubConn.baseUrl, 'https://iot-api.example.com/edge/hubs/smarthome');
 });
 
-test('same-origin base URL routes REST, SignalR hub, root info, and CSV export without port 5000 leak', async () => {
+test('same-origin base URL routes REST, SignalR hub, root info, and PDF export without port 5000 leak', async () => {
   const httpsLocation = {
     protocol: 'https:',
     hostname: 'home.example.com',
@@ -310,7 +310,7 @@ test('same-origin base URL routes REST, SignalR hub, root info, and CSV export w
       '/api/analytics/logs?category=ALL&limit=120'
     ]
   );
-  assert.equal(getExportCsvUrl(sameOriginBase, httpsLocation), '/api/analytics/export-csv');
+  assert.equal(getExportPdfUrl(sameOriginBase, httpsLocation), '/api/analytics/export-pdf');
   assert.equal(getSignalRHubUrl(sameOriginBase, httpsLocation), '/hubs/smarthome');
 
   const hubConn = createHubConnection({ baseUrl: sameOriginBase, location: httpsLocation });

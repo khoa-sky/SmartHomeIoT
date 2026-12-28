@@ -37,7 +37,7 @@ public sealed class AccountStore(IConfiguration config)
         await db.Exec("select pg_advisory_xact_lock(641712)");
         using var sql=new StreamReader(typeof(AccountStore).Assembly.GetManifestResourceStream("SmartHome.Api.Security.Accounts.sql")!);
         await db.Exec(await sql.ReadToEndAsync());
-        var existing=await db.Rows("select role from access_v2.accounts");
+        var existing=await db.Rows("select role from access_v2.accounts where role in ('admin','user')");
         if(existing.Count==0 && config.GetValue<bool>("Accounts:Bootstrap"))
         {
             foreach(var role in new[]{"admin","user"})
@@ -56,7 +56,7 @@ public sealed class AccountStore(IConfiguration config)
             if(backup.Length<20)throw new InvalidOperationException("Provide an offline recovery code.");
             await db.Exec("insert into access_v2.recovery(role,purpose,digest,expires) values('admin','backup',$1,'infinity')",Digest(backup));
         }
-        else if(existing.Count!=2)throw new InvalidOperationException("Explicit account bootstrap required.");
+        else if(!existing.Any(row => (string)row["role"]=="admin"))throw new InvalidOperationException("Explicit account bootstrap required.");
         await tx.CommitAsync();
     }
     public async Task<bool> Valid(ClaimsPrincipal? principal)
@@ -65,12 +65,12 @@ public sealed class AccountStore(IConfiguration config)
         var role=principal!.FindFirstValue(ClaimTypes.Role);
         if(role is not ("admin" or "user"))return false;
         await using var db=await Open();
-        return (await db.Rows(ValidSql,sid,role)).Count==1;
+        return (await db.Rows(ValidSql,sid,principal.FindFirstValue("account_id")??role)).Count==1;
     }
     public const string ValidSql="""
         select d.id,d.label from access_v2.sessions s join access_v2.devices d on s.device=d.id
         join access_v2.accounts a on a.role=d.role where s.id=$1 and d.role=$2
-        and not a.locked and a.temporary_until is null and not s.revoked and not d.revoked and s.expires>now()
+        and a.approved and not a.locked and a.temporary_until is null and not s.revoked and not d.revoked and s.expires>now()
         """;
 }
 

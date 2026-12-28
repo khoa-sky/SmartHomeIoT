@@ -1,0 +1,143 @@
+{
+  "telemetry": {
+    "temp": 25,
+    "hum": 60,
+    "soil": 45,
+    "flame": 25,
+    "fireAlert": false,
+    "pir": false,
+    "pirLocked": false,
+    "rain": false,
+    "servoAngle": 15,
+    "servoMode": "AUTO",
+    "lightOn": false,
+    "redLedOn": false,
+    "pumpOn": false,
+    "pumpLocked": false,
+    "pumpCount": 0
+  },
+  "commands": [
+    "LIGHT",
+    "PIR_LOCK",
+    "SERVO",
+    "PUMP",
+    "ALARM_TEST"
+  ],
+  "devices": [
+    {
+      "deviceId": "00000000000000000000000000000100",
+      "state": "unclaimed",
+      "protocol": 2,
+      "firmware": "1.1.1-test",
+      "configVersion": 0,
+      "canWriteRemote": false,
+      "networks": []
+    },
+    {
+      "deviceId": "00000000000000000000000000000101",
+      "state": "claimed",
+      "protocol": 2,
+      "firmware": "1.1.1-test",
+      "configVersion": 1,
+      "canWriteRemote": true,
+      "networks": [
+        {
+          "ssid": "Demo",
+          "networkId": "11111111111111111111111111111111"
+        }
+      ]
+    },
+    {
+      "deviceId": "00000000000000000000000000000102",
+      "state": "offline",
+      "protocol": 2,
+      "firmware": "1.1.1-test",
+      "configVersion": 2,
+      "canWriteRemote": false,
+      "networks": [
+        {
+          "ssid": "Demo",
+          "networkId": "22222222222222222222222222222222"
+        }
+      ]
+    },
+    {
+      "deviceId": "SoraHome-ABCD",
+      "state": "legacy",
+      "protocol": 1,
+      "firmware": "1.1.0",
+      "configVersion": 3,
+      "canWriteRemote": false,
+      "networks": [
+        {
+          "ssid": "Demo"
+        },
+        {
+          "ssid": "Demo"
+        }
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "deviceId": "00000000000000000000000000000101",
+      "requestId": "11111111111111111111111111111111",
+      "configVersion": 1,
+      "issuedAt": 1800000000,
+      "expiresAt": 1800000030,
+      "operation": "pair.open",
+      "retain": false,
+      "result": "OK"
+    },
+    {
+      "deviceId": "00000000000000000000000000000101",
+      "requestId": "22222222222222222222222222222222",
+      "configVersion": 1,
+      "issuedAt": 1800000000,
+      "expiresAt": 1800000030,
+      "operation": "network.list",
+      "retain": false,
+      "result": "FORBIDDEN"
+    },
+    {
+      "deviceId": "00000000000000000000000000000101",
+      "requestId": "33333333333333333333333333333333",
+      "configVersion": 1,
+      "issuedAt": 1800000000,
+      "expiresAt": 1800000030,
+      "operation": "ota.prepare",
+      "retain": false,
+      "result": "EXPIRED"
+    },
+    {
+      "deviceId": "00000000000000000000000000000101",
+      "requestId": "44444444444444444444444444444444",
+      "configVersion": 1,
+      "issuedAt": 1800000000,
+      "expiresAt": 1800000030,
+      "operation": "pair.open",
+      "retain": false,
+      "result": "TIMEOUT"
+    },
+    {
+      "deviceId": "00000000000000000000000000000101",
+      "requestId": "55555555555555555555555555555555",
+      "configVersion": 1,
+      "issuedAt": 1800000000,
+      "expiresAt": 1800000030,
+      "operation": "network.list",
+      "retain": false,
+      "result": "BUSY"
+    },
+    {
+      "deviceId": "00000000000000000000000000000101",
+      "requestId": "66666666666666666666666666666666",
+      "configVersion": 1,
+      "issuedAt": 1800000000,
+      "expiresAt": 1800000030,
+      "operation": "ota.prepare",
+      "retain": false,
+      "result": "KEY_CHANGED"
+    }
+  ]
+}

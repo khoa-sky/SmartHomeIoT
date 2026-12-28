@@ -9,6 +9,18 @@
 3. Đối chiếu flash và phân vùng với cấu hình thử `esp32:esp32:esp32:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB`. Chỉ ghi ảnh ứng dụng sau khi xác nhận địa chỉ đích, quyền nạp và trạng thái an toàn. Kiểm tra lại sau ghi. Khôi phục có kiểm soát khi lỗi khởi động hoặc an toàn.
 4. Thực hiện USB-1…5, H1…7 và W1…7. Kiểm tra riêng giai đoạn nâng cấp, mất nguồn khi lưu, quét trong lúc MQTT hoạt động, bộ nhớ BLE/TLS, AP cứu hộ, màn hình, trạng thái đèn thật, dữ liệu mới và chạy bền. Nếu mất Internet nhưng Wi-Fi còn, bo giữ liên kết Wi-Fi. Cần có mặt tại chỗ và khởi động lại an toàn để mở cửa sổ cấu hình nếu AP đã đóng.
 
+### Màn hình cấu hình 1.3.0 · setup-v2
+
+Kiểm tra dấu hiệu khởi động bằng chuỗi LCD=setup-v2 trên Serial 115200. Không chép mã đăng nhập, mật khẩu hoặc ảnh màn hình có mã vào biên bản.
+
+1. Khi bo chưa vào Wi-Fi và điểm phát đang mở, kiểm tra tên SoraHome và MK AP đứng yên ít nhất 20 giây. Dùng điện thoại kết nối mạng này và chọn giữ kết nối dù không có Internet.
+2. Khi điện thoại đã kết nối, màn hình hiện địa chỉ IP và Ma web. Mở địa chỉ bằng HTTP, nhập mã sáu số rồi xác nhận. Khi mã đã dùng, kiểm tra mã biến mất. Nếu chưa có Wi-Fi, màn hình hiện Chon Wi-Fi.
+3. Chọn mạng và kết nối. Khi đã nhận IP và hoàn tất đăng nhập, màn hình trở về thông số cảm biến. Xác minh MQTT riêng qua Serial và dữ liệu mới trên VPS.
+4. Kiểm tra điện thoại rời điểm phát khi bo còn ngoại tuyến. Khi điểm phát vẫn mở, màn hình trở lại MK AP. Cửa sổ cấu hình kéo dài 5 phút. Nếu hết hạn trong lúc mất mạng, chờ điểm phát mở lại sau khoảng 30 giây và dùng mã mới.
+5. Chế độ ghép BLE dùng thao tác giữ nút khi khởi động và thả trong khoảng 6–15 giây khi có chủ đích. Báo cháy vẫn được ưu tiên. Không thử với lửa thật.
+
+Kiểm tra logic chọn trang bằng lệnh clang++ -std=c++17 -fsyntax-only test_display.cpp trong thư mục firmware. Kiểm tra phần cứng và điện thoại riêng.
+
 ### Kiểm tra khi chưa có bo
 
 Từ `1-firmware-esp32`, chạy các lệnh sau với Arduino CLI, Python Playwright + Edge và biến `CLANGXX` trỏ đến clang++ có wasm-ld. Các test không mở cổng COM hoặc gửi yêu cầu tới thiết bị thật.

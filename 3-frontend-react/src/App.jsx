@@ -1,4 +1,5 @@
 import { fireStatus, acceptPacket, liveWindow } from './fireStatus.mjs';
+import ConfirmAction from './components/ConfirmAction';
 import AccountLogin from './components/AccountLogin';
 import { readPreference, savePreference } from './utils/display';
 import './components/shell.css';
@@ -61,6 +62,21 @@ function playBrowserAlarmBeep() {
 }
 
 import { disablePush } from './services/pwa'
+import { waitingWorker } from './services/pwa';
+
+function UpdateNotice({ open }) {
+  const [ready, setReady] = useState(Boolean(waitingWorker));
+  useEffect(() => {
+    const check = () => setReady(Boolean(waitingWorker));
+    window.addEventListener('sora:pwa', check);
+    return () => window.removeEventListener('sora:pwa', check);
+  }, []);
+  if (!ready) return null;
+  return <button className="mx-4 mt-3 py-3 rounded-xl border" onClick={open}>
+    Có phiên bản Sora Home mới · Xem bản cập nhật
+  </button>;
+}
+
 export default function App({ networkTransport = null, PreviewPanel }) {
   const [authRequired, setAuthRequired] = useState(null);
   const [accessToken, updateAccessToken] = useState('');
@@ -125,9 +141,10 @@ export default function App({ networkTransport = null, PreviewPanel }) {
       try{const next=await accountRequest('auth/refresh',{}); if(live)accept(next);}
       catch{if(live)signOut();}
     },Math.max(0,Date.parse(session.expiresAt)-Date.now()-15000));
+    const checkSession = setInterval(verify, 15000);
     window.addEventListener('online',verify);
     document.addEventListener('visibilitychange',verify);
-    return ()=>{live=false;clearTimeout(timer);window.removeEventListener('online',verify);document.removeEventListener('visibilitychange',verify)};
+    return ()=>{live=false;clearInterval(checkSession);clearTimeout(timer);window.removeEventListener('online',verify);document.removeEventListener('visibilitychange',verify)};
   },[session]);
 
   async function handleLogin(event) {
@@ -241,8 +258,9 @@ export default function App({ networkTransport = null, PreviewPanel }) {
     setPhoto({key:preferenceKey,value});
     return true;
   }
+  const [askLogout,setAskLogout] = useState(false);
   async function logout() {
-    if (!window.confirm('Đăng xuất khỏi Sora Home trên trình duyệt này?')) return;
+    setAskLogout(false);
     try {
       await disablePush().catch(() => {});
       if (session) await accountRequest('auth/logout',{});
@@ -260,7 +278,7 @@ export default function App({ networkTransport = null, PreviewPanel }) {
     setToast({ message, tone, id: Date.now() });
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
-    }, 3200);
+    }, tone === 'success' ? 2000 : 3200);
   }
 
   useEffect(() => {
@@ -595,13 +613,15 @@ export default function App({ networkTransport = null, PreviewPanel }) {
           onToggleTheme={toggleTheme}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           avatar={avatar} preferenceKey={preferenceKey}
-          onLogout={accessToken ? logout : null}
+          onLogout={accessToken ? () => setAskLogout(true) : null}
           telemetry={telemetry}
           hubStatus={hubStatus}
           recentLogs={logs}
           onSelectNav={handleSelectNav}
         />
 
+        {askLogout && !telemetry.fireAlert && <ConfirmAction title="Đăng xuất?" text="Bạn sẽ đăng xuất khỏi Sora Home trên trình duyệt này." action="Đăng xuất" cancel={() => setAskLogout(false)} accept={logout}/>}
+        <UpdateNotice open={() => handleSelectNav('settings','appearance')}/>
         {telemetry.lastFireNotice && (
           <aside role="alert" className="mx-4 mt-3 sm:mx-6 lg:mx-8 rounded-xl border border-amber-400 bg-amber-50 px-5 py-4 text-amber-950">
             <p className="text-sm leading-6">{telemetry.lastFireNotice}</p>
@@ -613,12 +633,12 @@ export default function App({ networkTransport = null, PreviewPanel }) {
               <div aria-hidden="true"><i/><i/><i/></div>
             </div>
           ) : ['overview','devices','garden','security'].includes(activeNav) && (
-            <HomePanels key={activeNav} page={activeNav} data={telemetry} send={handleCommand}
+            <HomePanels isAdmin={session?.role === 'admin'} key={activeNav} page={activeNav} data={telemetry} send={handleCommand}
               pending={pendingCmd} history={history} logs={logs} onSelect={handleSelectNav} testing={testing} />
           )}
           {activeNav === 'analytics' ? (
             <div className="aura-page-enter">
-              <AnalyticsView key={reportGroup} initialGroup={reportGroup} latestEvent={logs[0]?.id} />
+              <AnalyticsView isAdmin={session?.role === 'admin'} key={reportGroup} initialGroup={reportGroup} latestEvent={logs[0]?.id} />
             </div>
           ) : null}
 

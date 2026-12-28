@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { BellRing, Download } from 'lucide-react'
+import ConfirmAction from './ConfirmAction'
 import RoundSwitch from './RoundSwitch'
 import { installApp, installPrompt, waitingWorker, applyUpdate, binding, enablePush, disablePush, pushRequest } from '../services/pwa'
 import './pwa.css'
 
 const labels = { fire:'Cảnh báo cháy', offline:'Mất kết nối', online:'Kết nối trở lại' }
 export default function PwaSettings({ user, busy }) {
+  const [askUpdate,setAskUpdate] = useState(false)
   const [, refresh] = useState(0)
   const [pending,setPending] = useState(false)
   const [message, setMessage] = useState('')
@@ -56,8 +58,9 @@ export default function PwaSettings({ user, busy }) {
           setMessage('Hãy kiểm tra kết quả đổi Wi-Fi trước khi cập nhật ứng dụng.')
           return
         }
-        if (confirm('Đã có Sora Home mới. Bạn muốn cập nhật và tải lại trang ngay?')) applyUpdate()
+        setAskUpdate(true)
     }}>Cập nhật Sora Home</button>}
+    {askUpdate && !busy && <ConfirmAction title="Cập nhật Sora Home?" text="Trang sẽ tải lại để áp dụng phiên bản mới." action="Cập nhật" cancel={() => setAskUpdate(false)} accept={() => { setAskUpdate(false); applyUpdate() }}/>}
     <h3><BellRing size={19} aria-hidden/>Thông báo trên thiết bị này</h3>
     {!canPush ? <p>{apple && !installed ? 'Mở Sora Home từ màn hình chính trên iOS 16.4 trở lên.' : 'Trình duyệt hiện tại chưa hỗ trợ thông báo nền.'}</p> :
       !user ? <p>Đăng nhập để nhận thông báo.</p> :

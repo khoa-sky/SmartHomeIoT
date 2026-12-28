@@ -1,5 +1,3 @@
-using System.Text;
-
 using Microsoft.EntityFrameworkCore;
 using SmartHome.Api.Data.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +7,7 @@ using SmartHome.Api.DTOs;
 namespace SmartHome.Api.Controllers;
 
 /// <summary>
-/// Lớp 1 (Presentation Layer): API Thống kê Dashboard, Lịch sử biểu đồ, Nhật ký sự kiện & Xuất báo cáo Excel (.CSV).
+/// Lớp 1 (Presentation Layer): API Thống kê Dashboard, Lịch sử biểu đồ, Nhật ký sự kiện & Xuất báo cáo Excel và PDF.
 /// </summary>
 [ApiController]
 [Route("api/analytics")]
@@ -44,9 +42,13 @@ public class AnalyticsController : ControllerBase
     }
 
     [HttpGet("report")]
-    [HttpGet("export-csv")]
+    [HttpGet("export-pdf")]
+    [HttpGet("export-xlsx")]
     public async Task<IActionResult> Report(DateOnly? from, DateOnly? to, CancellationToken token)
     {
+        var endpoint = Request.Path.Value!.TrimEnd('/').Split('/').Last().ToLowerInvariant();
+        if (endpoint is "export-pdf" or "export-xlsx" && !User.IsInRole("admin"))
+            return Forbid();
         var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7));
         var first = from ?? today;
         var last = to ?? today;
@@ -113,42 +115,19 @@ public class AnalyticsController : ControllerBase
         var query = events.OrderByDescending(x => x.Id).Take(2000);
         var rows = db == null ? query.ToList() : await query.ToListAsync(token);
         var logs = rows.Select(ReportText.Describe).ToArray();
-        if (!Request.Path.Value!.EndsWith("/export-csv", StringComparison.OrdinalIgnoreCase))
+        if (endpoint is not ("export-pdf" or "export-xlsx"))
             return Ok(new { history, logs, counts, observed, partial });
-        var csv = new StringBuilder();
-        void Row(params object[] cells) => csv.AppendLine(string.Join(",", cells.Select(ReportText.Cell)));
         var simulated = HttpContext.RequestServices.GetRequiredService<IConfiguration>().GetValue<bool>("Push:Simulation");
-        Row(simulated ? "Sora Home · Dữ liệu mô phỏng" : "Sora Home", first.ToString("dd/MM/yyyy"),last.ToString("dd/MM/yyyy"),"Giờ Việt Nam (UTC+7)");
-        object Count(int? value) => value > 0 || history.Count > 0 ? value ?? 0 : "Chưa có dữ liệu";
-        Row("Phạm vi",history.Count == 0 ? "Chưa có dữ liệu đo" : partial ? "Chỉ ghi nhận một phần" : "Có dữ liệu");
-        Row("Lần bật đèn","Giây đèn sáng ghi nhận","Lần tưới","Giây bơm chạy ghi nhận","Lần phát hiện chuyển động","Lần phát hiện mưa","Lần báo cháy");
-        Row(Count(counts?.Lights),observed.LightCoverage > 0 ? Math.Round(observed.LightSeconds,1) : "Chưa có dữ liệu",
-            Count(counts?.Pumps),observed.Observed > 0 ? Math.Round(observed.PumpSeconds,1) : "Chưa có dữ liệu",
-            Count(counts?.Motion),Count(counts?.Rain),Count(counts?.Fire));
-        Row("Giàn phơi thu vào từ bản 1.3.0","Giàn phơi đưa ra từ bản 1.3.0","Lần khóa máy bơm");
-        Row(observed.LightCoverage > 0 ? Count(counts?.RackIn) : "Chưa có dữ liệu",observed.LightCoverage > 0 ? Count(counts?.RackOut) : "Chưa có dữ liệu",Count(counts?.Locks));
-        Row($"Nhật ký hoạt động · {logs.Length}/{counts?.Total ?? 0} sự kiện gần nhất");
-        Row("Thời gian","Nhóm","Nguồn","Hoạt động");
-        foreach (var log in logs)
-            Row(ReportText.Time(log.Timestamp), log.Group, log.Source, log.Message);
-        Row("Các lần đo", "Nhiệt độ phòng (°C)", "Độ ẩm không khí (%)", "Độ ẩm đất (%)", "Báo cháy", "Mưa", "Máy bơm", "Đèn phòng khách");
-        var detail = readings.Where(x => x.Timestamp >= start && x.Timestamp < end).OrderBy(x => x.Timestamp);
-        async IAsyncEnumerable<SensorReading> Stream()
-        {
-            if (db == null) { foreach (var r in detail) yield return r; }
-            else await foreach (var r in detail.AsAsyncEnumerable().WithCancellation(token)) yield return r;
-        }
-        Response.ContentType = "text/csv; charset=utf-8";
-        Response.Headers.ContentDisposition = $"attachment; filename=Sora_{first:yyyyMMdd}_{last:yyyyMMdd}.csv";
-        await Response.Body.WriteAsync(Encoding.UTF8.GetPreamble(), token);
-        await foreach (var r in Stream())
-        {
-            Row(ReportText.Time(r.Timestamp),r.Temp,r.Hum,r.Soil,r.FireAlert ? "Có cảnh báo" : "Không ghi nhận báo cháy",
-                r.Rain ? "Có mưa" : "Không phát hiện mưa",r.PumpOn ? "Bật" : "Tắt", r.LightOn == null ? "Chưa rõ" : r.LightOn.Value ? "Bật" : "Tắt");
-            if (csv.Length >= 65536) { await Response.WriteAsync(csv.ToString(), token); csv.Clear(); }
-        }
-        await Response.WriteAsync(csv.ToString(), token);
-        return new EmptyResult();
+        Response.Headers.CacheControl = "no-store";
+        var samples = history.Select(h => new ReportPoint(h.Timestamp,h.Latest,h.Count,h.Temp,h.Hum,h.Soil,h.Low,h.High)).ToList();
+        var metrics = new ReportTotals(counts?.Lights,counts?.Pumps,counts?.RackIn,counts?.RackOut,
+            counts?.Motion,counts?.Rain,counts?.Fire,counts?.Locks,counts?.Total ?? 0);
+        var name = $"SoraHome_{first:yyyyMMdd}_{last:yyyyMMdd}";
+        if (endpoint == "export-pdf")
+            return File(ReportPdf.Create(first,last,simulated,partial,observed,metrics,samples,logs,token),
+                "application/pdf",name+".pdf");
+        return File(ReportWorkbook.Create(first,last,simulated,partial,observed,metrics,samples,logs),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", name+".xlsx");
     }
 }
 

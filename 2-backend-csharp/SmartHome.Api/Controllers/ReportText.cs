@@ -8,12 +8,6 @@ public record ReportEvent(long Id, DateTime Timestamp, string Category, string G
 public static class ReportText
 {
     public static string Time(DateTime time) => time.AddHours(7).ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
-    public static string Cell(object value)
-    {
-        var text = Convert.ToString(value, CultureInfo.GetCultureInfo("vi-VN")) ?? "";
-        if (value is string && text.TrimStart().FirstOrDefault() is '=' or '+' or '-' or '@') text = "'" + text;
-        return "\"" + text.Replace("\"", "\"\"") + "\"";
-    }
     private static string Request(string message)
     {
         var action = message.Split('[').Last().Split(']')[0].Trim() switch {
@@ -25,7 +19,8 @@ public static class ReportText
             "ALARM_TEST = ON" => "thử còi", "ALARM_TEST = OFF" => "dừng thử còi",
             _ => "điều khiển thiết bị"
         };
-        return $"Đã gửi yêu cầu {action}.";
+        var by = message.LastIndexOf(" · @", StringComparison.Ordinal);
+        return $"Đã gửi yêu cầu {action}." + (by < 0 ? "" : message[by..]);
     }
     public static ReportEvent Describe(EventLog e)
     {

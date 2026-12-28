@@ -61,6 +61,7 @@ test('duplicate official IDs and unverified test milestones are rejected', () =>
   data.tasks.push(data.tasks[0]);
   assert.throws(() => state.validate(data), /ID trùng/);
   data.tasks.pop();
+  data.tasks[0].testLevel = 'reported';
   data.tasks[0].milestones.testedBranch = true;
   assert.throws(() => state.validate(data), /chưa có bằng chứng độc lập/);
 });

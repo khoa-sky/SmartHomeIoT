@@ -20,7 +20,7 @@ export function friendlyMessage(message) {
   if (message?.startsWith('CẢNH BÁO: Đã tưới 5 lần')) return 'Bơm đã khóa sau 5 lần tưới. Hãy kiểm tra nguồn nước và máy bơm.';
   const match = /^Đã gửi lệnh tới broker\s*:\s*\[([A-Z_]+)\s*=\s*([A-Z]+)\]/i.exec(message);
   const action = match && requests[match[1] + ':' + match[2]];
-  return action ? 'Đã gửi yêu cầu ' + action + '.' : message;
+  return action ? 'Đã gửi yêu cầu ' + action + '.' + (message.match(/ · @[^\n]+$/)?.[0] ?? '') : message;
 }
 
 export function connection(online, hub, fire) {

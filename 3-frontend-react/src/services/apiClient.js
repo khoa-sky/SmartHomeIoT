@@ -113,7 +113,7 @@ export function normalizeApiBaseUrl(rawBaseUrl, location = getDefaultLocation())
 }
 
 /**
- * Xác định base URL thống nhất cho toàn bộ REST API, SignalR Hub, Root Info và CSV Export:
+ * Xác định base URL thống nhất cho toàn bộ REST API, SignalR Hub, Root Info và PDF Export:
  * 1. Ưu tiên VITE_API_BASE_URL nếu được cấu hình.
  * 2. Khi không cấu hình VITE_API_BASE_URL: mặc định dùng '' (same-origin) để:
  *    - Đi qua Vite Reverse Proxy (/api & /hubs) khi chạy dev/preview (cổng 5173/5174/4173)
@@ -150,8 +150,8 @@ export function getServerRootUrl(baseUrl = API_BASE_URL, location = getDefaultLo
   return buildApiUrl('/api/system/info', baseUrl, location);
 }
 
-export function getExportCsvUrl(baseUrl = API_BASE_URL, location = getDefaultLocation()) {
-  return buildApiUrl('/api/analytics/export-csv', baseUrl, location);
+export function getExportPdfUrl(baseUrl = API_BASE_URL, location = getDefaultLocation()) {
+  return buildApiUrl('/api/analytics/export-pdf', baseUrl, location);
 }
 
 export async function fetchReport(from, to, signal) {
@@ -161,15 +161,17 @@ export async function fetchReport(from, to, signal) {
   return res.json();
 }
 
-export async function downloadCsvReport({ baseUrl = API_BASE_URL, fetchImpl = fetch, from, to } = {}) {
-  const res = await authorizedFetch(fetchImpl, getExportCsvUrl(baseUrl) + (from ? '?' + new URLSearchParams({from,to}) : ''));
+export async function downloadReport({ baseUrl = API_BASE_URL, fetchImpl = fetch, from, to, format = 'xlsx' } = {}) {
+  const excel = format === 'xlsx';
+  const endpoint = excel ? buildApiUrl('/api/analytics/export-xlsx', baseUrl) : getExportPdfUrl(baseUrl);
+  const res = await authorizedFetch(fetchImpl, endpoint + (from ? '?' + new URLSearchParams({from,to}) : ''));
   if (!res.ok) throw new Error(`Không thể tải báo cáo (HTTP ${res.status})`);
   const blob = await res.blob();
   const objectUrl = URL.createObjectURL(blob);
   try {
     const link = document.createElement('a');
     link.href = objectUrl;
-    link.download = `BaoCao_SmartHome_${from ? from + "_" + to : new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `SoraHome_${from ? from + "_" + to : new Date().toISOString().slice(0, 10)}.${excel ? 'xlsx' : 'pdf'}`;
     link.click();
   } finally {
     setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);

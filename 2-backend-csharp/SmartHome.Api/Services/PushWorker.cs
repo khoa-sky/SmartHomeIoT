@@ -58,7 +58,7 @@ public sealed class PushWorker : BackgroundService
     }
 
     private string Owner(ClaimsPrincipal user) => accounts
-        ? "v2:" + user.FindFirstValue(ClaimTypes.Role)
+        ? "v2:" + (user.FindFirstValue("account_id") ?? user.FindFirstValue(ClaimTypes.Role))
         : "jwt:" + user.FindFirstValue(ClaimTypes.Role) + ":" + user.FindFirstValue("sub");
 
     public async Task<Guid?> Register(ClaimsPrincipal user, PushRegistration input)

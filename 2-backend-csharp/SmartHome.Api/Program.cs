@@ -37,6 +37,10 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("wifi", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit=80, Window=TimeSpan.FromMinutes(1), QueueLimit=0 }));
+    foreach(var policy in new[]{"registration","membership"})
+        options.AddPolicy(policy, context => RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit=policy=="registration"?15:30, Window=TimeSpan.FromMinutes(1), QueueLimit=0 }));
     options.AddPolicy("login", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions
@@ -105,7 +109,7 @@ Func<HttpContext, IResult> systemInfo = context => Results.Ok(new
     authRequired,
     accountAccess = AccountStore.Enabled(builder.Configuration),
     emailRecoveryEnabled = !string.IsNullOrWhiteSpace(builder.Configuration["Accounts:Mail:Host"]),
-    lanIpAddress = lanIp,
+    lanIpAddress = authRequired && !context.User.IsInRole("admin") ? null : lanIp,
     publicUrl = builder.Configuration["Public:BaseUrl"] ?? $"{context.Request.Scheme}://{context.Request.Host}",
     mobileLanUrl = authRequired ? null : $"http://{lanIp}:5000",
     endpoints = new[]
@@ -117,7 +121,8 @@ Func<HttpContext, IResult> systemInfo = context => Results.Ok(new
         "GET  /api/analytics/summary",
         "GET  /api/analytics/history",
         "GET  /api/analytics/logs",
-        "GET  /api/analytics/export-csv",
+        "GET  /api/analytics/export-xlsx",
+        "GET  /api/analytics/export-pdf",
         "WS   /hubs/smarthome (SignalR Real-time Hub)"
     }
 });

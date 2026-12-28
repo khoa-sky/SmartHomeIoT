@@ -41,6 +41,8 @@ public class DeviceController : ControllerBase
     [HttpGet("connection")]
     public IActionResult GetConnectionInfo()
     {
+        if (User?.IsInRole("user")==true)
+            return Ok(new { brokerConnected=_mqtt.IsBrokerConnected, esp32Online=_repo.LatestTelemetry.Online });
         return Ok(new
         {
             brokerConnected = _mqtt.IsBrokerConnected,
@@ -72,6 +74,9 @@ public class DeviceController : ControllerBase
         string normalizedCmd = command.Cmd.Trim().ToUpperInvariant();
         string normalizedVal = (command.Value ?? string.Empty).Trim().ToUpperInvariant();
 
+        if (normalizedCmd == "PUMP" && normalizedVal == "UNLOCK" && User?.IsInRole("admin") != true)
+            return Forbid();
+
         if (!ValidCommands.TryGetValue(normalizedCmd, out var allowedValues))
         {
             return BadRequest(new
@@ -98,7 +103,7 @@ public class DeviceController : ControllerBase
             Value = normalizedVal
         };
 
-        bool sentToBroker = await _mqtt.PublishCommandAsync(cleanCommand);
+        bool sentToBroker = await _mqtt.PublishCommandAsync(cleanCommand, User?.Identity?.Name);
         if (!sentToBroker)
         {
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new

@@ -28,11 +28,13 @@ details summary{overflow-wrap:anywhere;white-space:pre-wrap}
 #save{padding-top:12px;border-top:1px solid #ded9cf}
 #scanNote{display:block;margin:0 0 10px}
 </style><header><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 11L12 2l10 9M5 9v12h5v-7h4v7h5V9"/></svg>Sora Home</header>
-<h1>Thiết lập Wi-Fi</h1><small>Wi-Fi 2,4 GHz · Mạng tạm mở trong 5 phút</small>
+<h1>Thiết lập Wi-Fi</h1>
+<p id="loading" role="status">Đang tải… Nếu chưa thấy ô nhập mã, <a href="/">tải lại trang</a>.</p>
+<small>Wi-Fi 2,4 GHz · Mạng tạm mở trong 5 phút</small>
 <p role="status" id="status"></p>
 <p id="next" hidden>Hãy kết nối điện thoại lại Internet rồi mở Sora Home để kiểm tra.</p>
 <button id="check" hidden>Kiểm tra lại</button>
-<section id="gate"><form id="login"><label>Nhập 6 số ở dòng “Ma web” trên màn hình bộ điều khiển.<input id="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"></label><button type="submit">Xác nhận</button></form></section>
+<section id="gate" hidden><form id="login"><label>Nhập 6 số ở dòng “Ma web” trên màn hình bộ điều khiển.<input id="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"></label><button type="submit">Xác nhận</button></form></section>
 <main hidden id="panel">
 <section><h2>Đang kết nối</h2><div id="current"></div></section>
 <section><h2>Mạng đã lưu</h2><div id="list"></div></section>
@@ -266,4 +268,6 @@ el('webRevoke').onclick=act(async()=>{
  if(!confirm('Ngừng cho phép trình duyệt hiện tại quản lý Wi-Fi từ xa?'))return;
  await call('device.webRevoke');clearReply();el('webStatus').textContent='Đã thu hồi liên kết Web.'
 });
+el('loading').hidden=true;
+el('gate').hidden=false;
 </script></html>)SORA";

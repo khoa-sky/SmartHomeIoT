@@ -27,6 +27,7 @@ public sealed class AccountMailer(IConfiguration cfg) : IAccountMailer
 public static class AccountApi
 {
     public static IEndpointRouteBuilder MapAccounts(this IEndpointRouteBuilder routes){
+        routes.MapPost("/api/auth/register",Run).AllowAnonymous().RequireRateLimiting("registration");
         foreach(var path in new[]{"login","recovery/request","recovery/verify","recovery/reset","temporary"})
             routes.MapPost("/api/auth/"+path,Run).AllowAnonymous().RequireRateLimiting("login");
         foreach(var path in new[]{"approval/status","approval/cancel","refresh"})
@@ -39,6 +40,8 @@ public static class AccountApi
         routes.MapGet("/api/auth/me",Run).RequireAuthorization();
         var admin=routes.MapGroup("/api/admin").RequireAuthorization(policy=>policy.RequireRole("admin"));
         admin.MapGet("/overview",Run);
+        admin.MapGet("/members",Run);
+        admin.MapPost("/members/manage",Run).RequireRateLimiting("membership");
         foreach(var path in new[]{"approve","reject","lock","unlock","reset","sessions/end","devices/revoke"})
         {
             var endpoint=admin.MapPost("/"+path,Run);
@@ -86,7 +89,8 @@ internal sealed class AccountOperation(HttpContext http,NpgsqlConnection db, Acc
         new CookieOptions{HttpOnly=true,Secure=true,SameSite=SameSiteMode.Strict,Path="/",Expires=expires});
     static IResult Deny()=>Results.Json(new{error="Thông tin xác thực không hợp lệ hoặc đã hết hạn."},statusCode:401);
     static IResult Conflict()=>Results.Json(new{error="Yêu cầu không còn hiệu lực."},statusCode:409);
-    string Actor=>http.User.FindFirstValue(ClaimTypes.Role)??"anonymous";
+    static string Permission(string key)=>key=="admin"?"admin":"user";
+    string Actor=>http.User.FindFirstValue("account_id")??http.User.FindFirstValue(ClaimTypes.Role)??"anonymous";
     Task<int> Log(string action,string target,string result="ok",string? actor=null)=>db.Exec(
         "insert into access_v2.audit(actor,action,target,result) values($1,$2,$3,$4)",actor??Actor,action,target,result);
     async Task Close(string role){
@@ -99,6 +103,12 @@ internal sealed class AccountOperation(HttpContext http,NpgsqlConnection db, Acc
         var sid=Guid.NewGuid();
         var expires=limit??DateTime.UtcNow.AddMinutes(remember?43200:30);
         var refresh=Secret();
+        // Account operations hold the transaction advisory lock. A new login
+        // replaces only sessions tied to this verified device proof.
+        if (await db.Exec("""
+            update access_v2.sessions set revoked=true,refresh_hash=null
+            where device=$1 and not revoked
+            """,device)>0) Revoked=true;
         await db.Exec("update access_v2.devices set last_seen=now() where id=$1",device);
         await db.Exec("insert into access_v2.sessions(id,device,refresh_hash,expires) values($1,$2,nullif($3,''),$4)",sid,device,remember?Hash(refresh):"",expires);
         if (previous.HasValue && http.RequestServices.GetService<SmartHome.Api.Services.PushWorker>()?.Enabled == true)
@@ -109,12 +119,12 @@ internal sealed class AccountOperation(HttpContext http,NpgsqlConnection db, Acc
         var end=DateTime.UtcNow.AddMinutes(30);
         if(end>expires)end=expires;
         var jwt=new JwtSecurityToken(runtime.Issuer,runtime.Audience,
-            [new Claim("sub",username),new Claim("sid",sid.ToString()),new Claim(ClaimTypes.Role,role),new Claim(ClaimTypes.Name,username)],
+            [new Claim("sub",username),new Claim("sid",sid.ToString()),new Claim("account_id",role),new Claim(ClaimTypes.Role,Permission(role)),new Claim(ClaimTypes.Name,username)],
             expires:end,signingCredentials:new SigningCredentials(runtime.SigningKey,SecurityAlgorithms.HmacSha256));
         await Log(limit==null?"login":"refresh",device.ToString(),"ok",role);
         var response = new Dictionary<string, object> {
             ["accessToken"] = new JwtSecurityTokenHandler().WriteToken(jwt),
-            ["expiresAt"] = end, ["tokenType"] = "Bearer", ["role"] = role, ["username"] = username
+            ["expiresAt"] = end, ["tokenType"] = "Bearer", ["role"] = Permission(role), ["username"] = username
         };
         if (Mobile && newDeviceToken != null) response["deviceToken"] = newDeviceToken;
         if (Mobile && remember) response["refreshToken"] = refresh;
@@ -143,6 +153,7 @@ internal sealed class AccountOperation(HttpContext http,NpgsqlConnection db, Acc
             return Deny();
         }
         if(!Verify(role,(string)a["password_hash"],Get("password")))return await Fail();
+        if(!(bool)a["approved"])return Results.Ok(new{status="awaiting_approval"});
         if(a["temporary_until"] is DateTime deadline){
             if(deadline<=DateTime.UtcNow)return Deny();
             var ticket=Secret();
@@ -210,11 +221,36 @@ internal sealed class AccountOperation(HttpContext http,NpgsqlConnection db, Acc
         await Log(path,role,"ok",role);
         return Results.Ok();
     }
+    Task<List<Dictionary<string,object>>> History(bool admin,string role) =>
+        db.Rows("""
+                    select at, coalesce(u.username,case when actor='anonymous' then 'Khách' else 'Thành viên' end) as actor,
+                        action, coalesce(t.username,'') as target, result
+                    from access_v2.audit e left join access_v2.accounts u on u.role=e.actor
+                    left join access_v2.accounts t on t.role=e.target
+                    where $1 or (actor=$2 and action='login') order by e.id desc limit 100
+                    """,admin,role);
     public async Task<IResult> Execute(){
         string path=http.Request.Path.Value!.ToLowerInvariant().TrimEnd('/');
         bool admin=path.StartsWith("/api/admin/");
         path=path[(admin?11:10)..];
         if(path=="login")return await Login();
+        if(path=="register"){
+            var name=Get("name").Trim();
+            var username=Get("username").Trim().ToLowerInvariant();
+            var pass=Get("password");
+            if(username is "admin" or "user" or "sora_home" || name.Length is <1 or >80 || name.Any(char.IsControl) || pass.Trim().Length<12 ||
+                !System.Text.RegularExpressions.Regex.IsMatch(username,@"^[a-z0-9][a-z0-9._-]{2,31}$"))
+                return Results.Json(new{error="Kiểm tra họ tên, tên đăng nhập và mật khẩu."},statusCode:400);
+            var key=Guid.NewGuid().ToString();
+            var inserted=await db.Exec("""
+                insert into access_v2.accounts(role,username,display_name,password_hash,approved)
+                select $1,$2,$3,$4,false where (select count(*) from access_v2.accounts where not approved)<100
+                on conflict(username) do nothing
+                """,key,username,name,Hasher.HashPassword(key,pass));
+            if(inserted!=1)return Results.Json(new{error="Tên đăng nhập đã dùng hoặc danh sách chờ đã đầy."},statusCode:409);
+            await Log("register",key,"pending","anonymous");
+            return Results.Ok(new{status="awaiting_approval"});
+        }
         Guid.TryParse(Get("id"),out var id);
         if(path is "approval/status" or "approval/cancel"){
             var rows=await db.Rows("""
@@ -236,8 +272,8 @@ internal sealed class AccountOperation(HttpContext http,NpgsqlConnection db, Acc
         }
         if(path=="refresh"){
             var rows=await db.Rows("""
-                update access_v2.sessions s set revoked=true from access_v2.devices d,access_v2.accounts a
-                where s.device=d.id and d.role=a.role and not a.locked and a.temporary_until is null
+                update access_v2.sessions s set revoked=true,refresh_hash=null from access_v2.devices d,access_v2.accounts a
+                where s.device=d.id and d.role=a.role and a.approved and not a.locked and a.temporary_until is null
                 and not d.revoked and not s.revoked and s.expires>now() and s.refresh_hash=$1 and d.proof=$2
                 returning d.role,d.id,s.expires,s.id as previous
                 """,Hash(Proof(Refresh, "refreshToken")),Hash(Proof(Trust, "deviceToken")));
@@ -252,19 +288,50 @@ internal sealed class AccountOperation(HttpContext http,NpgsqlConnection db, Acc
         if(!recovery&&(await db.Rows(ValidSql,sid,Actor)).Count==0)return Deny();
         if (path is "recovery/request" or "email/request" && string.IsNullOrWhiteSpace(cfg["Accounts:Mail:Host"]))
             return Results.Json(new { error = "Khôi phục qua email đang tắt. Chủ nhà vui lòng liên hệ Admin để nhận mật khẩu tạm." }, statusCode: 501);
+        if(admin && path=="members"){
+            var members=await db.Rows("""
+                select role as id,username,display_name as name,approved,locked
+                from access_v2.accounts where role not in ('admin','user') order by approved, username
+                """);
+            var devices=await db.Rows("""
+                select d.role as member,d.label,d.last_seen,
+                    exists(select 1 from access_v2.sessions s where s.device=d.id
+                        and not s.revoked and s.expires>now()) as active
+                from access_v2.devices d where d.role not in ('admin','user') and not d.revoked
+                order by d.last_seen desc
+                """);
+            return Results.Ok(new{members,devices});
+        }
+        if(admin && path=="members/manage"){
+            if(id==Guid.Empty)return Results.BadRequest();
+            role=id.ToString();
+            path=Get("action");
+            if(path is "approve" or "reject"){
+                var sql=path=="approve"?"update access_v2.accounts set approved=true":"delete from access_v2.accounts";
+                if(await db.Exec(sql+" where role=$1 and not approved",role)!=1)return Conflict();
+                await Log(path,role);
+                return Results.Ok();
+            }
+            if(path is not ("lock" or "unlock" or "reset"))return Results.BadRequest();
+        }
         var accounts=recovery?await db.Rows("select * from access_v2.accounts where username=$1",Get("username").ToLowerInvariant()):
             await db.Rows("select * from access_v2.accounts where role=$1",role);
+        if(admin && path=="overview" && accounts.Count==0)
+            return Results.Ok(new{legacyRemoved=true,history=await History(true,Actor),
+                requests=Array.Empty<object>(),devices=Array.Empty<object>(),locked=true});
         if(accounts.Count==0)return path=="recovery/request"?Results.Ok():Deny();
         var a=accounts.Single();
         role=(string)a["role"];
+        if(!(bool)a["approved"])return Deny();
         switch(path){
             case "recovery/request": case "email/request":{
-                var email=(string)a["email"];
+                var email=a["email"] as string??"";
                 if(!recovery){
                     if(!Verify(role,(string)a["password_hash"],Get("password")))return Deny();
                     email=Get("email").Trim().ToLowerInvariant();
                     if(!MailAddress.TryCreate(email,out var address)||address.Address!=email)return Results.BadRequest();
                 }
+                if(recovery && email=="")return Results.Ok();
                 if(recovery)await db.Exec("delete from access_v2.recovery where role=$1 and purpose='reset'",role);
                 var code=Code();
                 await Put(role,recovery?"otp":"email",code,DateTime.UtcNow.AddMinutes(5),email);
@@ -302,27 +369,25 @@ internal sealed class AccountOperation(HttpContext http,NpgsqlConnection db, Acc
                     from access_v2.devices d left join access_v2.sessions s on d.id=s.device and not s.revoked and s.expires>now()
                     where d.role=$1 and not d.revoked order by d.last_seen desc
                     """,role,sid);
-                var history=await db.Rows("""
-                    select at,actor,action,target,result from access_v2.audit where $1 or (actor=$2 and action='login') order by id desc limit 100
-                    """,admin,role);
-                var email=(string)a["email"];
+                var history=await History(admin,role);
+                var email=a["email"] as string??"";
                 if(admin)email=email[..1]+"•••"+email[email.IndexOf('@')..];
                 var requests=admin?await db.Rows("select id,label,code,created,expires from access_v2.requests where status='pending' and expires>now() order by created"):null;
-                return Results.Ok(new{role,username=a["username"],name=a["display_name"],email,locked=a["locked"],history,devices,requests});
+                return Results.Ok(new{role=Permission(role),username=a["username"],name=a["display_name"],email,locked=a["locked"],history,devices,requests});
             }
             case "approve":case "reject":
                 if((bool)a["locked"]||await db.Exec("update access_v2.requests set status=$1 where id=$2 and expires>now() and status='pending'",path=="approve"?"approved":"rejected",id)!=1)return Conflict();
                 break;
             case "lock":case "unlock":
-                await db.Exec("update access_v2.accounts set locked=$1 where role='user'",path=="lock");
+                await db.Exec("update access_v2.accounts set locked=$1 where role=$2",path=="lock",role);
                 if(path=="lock")await Close(role);
                 break;
             case "reset":{
                 var hash=(string)(await db.Rows("select password_hash from access_v2.accounts where role='admin'")).Single()["password_hash"];
                 if(!Verify("admin",hash,Get("password")))return Deny();
                 var password=Secret()[..24];
-                await Close("user");
-                await db.Exec("update access_v2.accounts set password_hash=$1,temporary_until=now()+interval '15 minutes' where role='user'",Hasher.HashPassword("user",password));
+                await Close(role);
+                await db.Exec("update access_v2.accounts set password_hash=$1,temporary_until=now()+interval '15 minutes' where role=$2",Hasher.HashPassword(role,password),role);
                 await Log(path,role);
                 return Results.Ok(new{temporaryPassword=password});
             }

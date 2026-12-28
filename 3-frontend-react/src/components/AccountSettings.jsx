@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { accountRequest } from '../services/accounts'
-import { Laptop, ShieldCheck, ChevronRight } from 'lucide-react'
+import { Smartphone, Laptop, ShieldCheck, ChevronRight } from 'lucide-react'
 import './AccountSettings.css'
 
 const date = (value) => new Date(value).toLocaleString('vi-VN')
 const titles = {
+  register: 'Đăng ký thành viên',
   login: 'Đăng nhập',
   refresh: 'Gia hạn',
   request: 'Xin duyệt thiết bị',
@@ -17,14 +18,16 @@ const titles = {
   unlock: 'Mở khóa',
   reset: 'Cấp lại mật khẩu',
   'sessions/end': 'Đăng xuất phiên',
-  'sessions/others': 'Đăng xuất phiên khác',
-  'devices/revoke': 'Thu hồi tin cậy',
+  'sessions/others': 'Đăng xuất các thiết bị khác',
+  'devices/revoke': 'Đăng xuất thiết bị',
   profile: 'Sửa hồ sơ',
   password: 'Đổi mật khẩu',
   'email/request': 'Đổi email',
   'email/verify': 'Xác minh email',
   logout: 'Đăng xuất',
 }
+import Members from './Members'
+
 export default function AccountSettings({ role, section, signOut, emailRecoveryEnabled = true }) {
   const admin = role === 'admin' && section === 'members'
   const [info, load] = useState(null)
@@ -68,9 +71,10 @@ export default function AccountSettings({ role, section, signOut, emailRecoveryE
         set({ type, item })
       }}
     >
-      {titles[type]}
+      {type === 'devices/revoke' && !item.session ? 'Quên thiết bị' : titles[type]}
     </button>
   )
+  const devices = Array.from(new Map((info?.devices ?? []).map(d => [d.id,d])).values())
   const type = modal?.type
   async function submit(e) {
     e.preventDefault()
@@ -102,11 +106,12 @@ export default function AccountSettings({ role, section, signOut, emailRecoveryE
   }
   return (
     <section className="sora-accounts">
+      {admin && <Members/>}
       {!modal && error && <p role="alert">{error}</p>}
       {!info && !error && <p role="status">Đang tải thông tin tài khoản…</p>}
       {info && (
         <>
-          {admin && (
+          {admin && info.requests.length > 0 && (
             <article>
               <h3>Yêu cầu chờ duyệt · {info.requests.length}</h3>
               {info.requests.map((r) => (
@@ -127,8 +132,8 @@ export default function AccountSettings({ role, section, signOut, emailRecoveryE
               ))}
             </article>
           )}
-          {section !== 'security' && <article>
-            <h3>{info.name}</h3>
+          {section !== 'security' && !info.legacyRemoved && <article>
+            <h3>{admin ? 'Tài khoản dùng chung cũ · ' : ''}{info.name}</h3>
             <p>
               {info.email && info.email + ' · '}
               {admin
@@ -137,7 +142,7 @@ export default function AccountSettings({ role, section, signOut, emailRecoveryE
                   : 'Đang hoạt động'
                 : role === 'admin'
                   ? 'Quản trị viên'
-                  : 'Chủ nhà'}
+                  : 'Thành viên'}
             </p>
             <div className="ac-line">
               {(admin
@@ -147,30 +152,29 @@ export default function AccountSettings({ role, section, signOut, emailRecoveryE
             </div>
           </article>}
           {section !== 'profile' && <>
-          <article>
+          {!info.legacyRemoved && <article>
             <h3>
-              Thiết bị tin cậy · {new Set(info.devices.map((d) => d.id)).size}
+              Thiết bị đã đăng nhập · {devices.length}
             </h3>
-            {info.devices.map((d) => (
-              <div className="ac-line" key={d.session || d.id}>
-                <Laptop />
+            {devices.map((d) => (
+              <div className="ac-line" key={d.id}>
+                {/android|iphone|ipad|ios/i.test(d.label) ? <Smartphone /> : <Laptop />}
                 <div>
                   {d.label}
-                  {d.current ? ' · Phiên hiện tại' : ''}
+                  {d.current ? ' · Thiết bị hiện tại' : ''}
                   <small>
                     {date(d.last_seen)} ·{' '}
                     {d.session ? 'Đang đăng nhập' : 'Đã đăng xuất'}
                   </small>
                 </div>
-                {d.session && action('sessions/end', { ...d, id: d.session })}
-                {action('devices/revoke', {
+                {d.current ? action('logout') : action('devices/revoke', {
                   ...d,
                   current: info.devices.some((x) => x.current && x.id === d.id),
                 })}
               </div>
             ))}
-            {!admin && action('sessions/others')}
-          </article>
+            {!admin && devices.some(d => !d.current && d.session) && action('sessions/others')}
+          </article>}
           <article>
             <details>
               <summary style={{minHeight:44,cursor:"pointer"}}>
@@ -181,7 +185,7 @@ export default function AccountSettings({ role, section, signOut, emailRecoveryE
               {info.history.map((h, i) => (
                 <div key={i} className="ac-line">
                   {date(h.at)} · {h.actor} · {titles[h.action] || h.action} ·{' '}
-                  {h.target} ·{' '}
+                  {h.target && <> {h.target} · </>}
                   {{
                     ok: 'Thành công',
                     denied: 'Từ chối',
@@ -204,7 +208,7 @@ export default function AccountSettings({ role, section, signOut, emailRecoveryE
           }}
           aria-labelledby="ac-title"
         >
-          <h3 id="ac-title">{titles[type] || 'Mật khẩu tạm'}</h3>
+          <h3 id="ac-title">{type === 'devices/revoke' && !modal.item.session ? 'Quên thiết bị' : titles[type] || 'Mật khẩu tạm'}</h3>
           {type === 'issued' ? (
             <>
               <p>
@@ -222,7 +226,7 @@ export default function AccountSettings({ role, section, signOut, emailRecoveryE
                 </p>
               )}
               {type === 'devices/revoke' && (
-                <p>Thiết bị này sẽ phải xác thực lại trước khi truy cập.</p>
+                <p>Thiết bị này sẽ bị xóa khỏi danh sách và phải đăng nhập lại.</p>
               )}
               {type === 'approve' && (
                 <label>

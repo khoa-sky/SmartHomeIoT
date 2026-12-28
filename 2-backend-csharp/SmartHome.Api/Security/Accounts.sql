@@ -22,3 +22,27 @@ create table if not exists access_v2.audit(
  id bigint generated always as identity primary key, at timestamptz default now(),
  actor text not null, action text not null, target text not null, result text not null);
 create index if not exists session_device_idx on access_v2.sessions(device);
+
+-- The original role PK is a stable account key referenced by devices and recovery.
+-- Keep both legacy keys and assign a random UUID to each new member.
+alter table access_v2.accounts add column if not exists approved boolean not null default true;
+alter table access_v2.accounts alter column email drop not null;
+alter table access_v2.accounts drop constraint if exists accounts_role_check;
+alter table access_v2.accounts add constraint accounts_role_check check
+ (role in ('admin','user') or role ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
+
+-- Resolve pre-existing duplicate sessions once. Preserve a valid remembered
+-- session first, otherwise the most recent unexpired temporary session.
+do $$
+begin
+ if to_regclass('access_v2.one_session_per_device') is null then
+   with ranked as (
+     select id, row_number() over(partition by device order by
+       (expires>now()) desc, (refresh_hash is not null) desc, expires desc, id) as position
+     from access_v2.sessions where not revoked
+   )
+   update access_v2.sessions s set revoked=true, refresh_hash=null
+   from ranked r where s.id=r.id and r.position>1;
+   create unique index one_session_per_device on access_v2.sessions(device) where not revoked;
+ end if;
+end $$;

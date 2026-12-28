@@ -176,6 +176,44 @@ public class AccountAccessTests
         var otp=new Totp(Base32Encoding.ToBytes(cfg["Accounts:TotpSecret"]!)).ComputeTotp();
         await Post(admin,"auth/login",new{username="admin",password=pwd,code=otp});
         Assert.Equal(HttpStatusCode.OK,(await admin.GetAsync("/control")).StatusCode);
+        using var teacher=Client(); using var student=Client();
+        var signup=new{username="teacher",name="Giảng viên",password=pwd,remember="true",role="admin"};
+        await Post(teacher,"auth/register",signup);
+        await Post(teacher,"auth/register",signup,409);
+        Assert.Equal("awaiting_approval",(await Post(teacher,"auth/login",signup))["status"]!.ToString());
+        await Post(student,"auth/register",new{username="student",name="Member",password=pwd});
+        var list=JsonNode.Parse(await admin.GetStringAsync("/api/admin/members"))!["members"]!.AsArray();
+        Assert.Equal(2,list.Count);
+        var teacherId=list.Single(x=>x!["username"]!.ToString()=="teacher")!["id"]!.ToString();
+        foreach(var member in list)await Post(admin,"admin/members/manage",new{id=member!["id"]!.ToString(),action="approve"});
+        await db.Initialize();
+        Assert.Equal("user",(await Post(teacher,"auth/login",signup))["role"]!.ToString());
+        using var stale=Client();
+        stale.DefaultRequestHeaders.Authorization=teacher.DefaultRequestHeaders.Authorization;
+        await Post(teacher,"auth/login",signup);
+        Assert.Equal(HttpStatusCode.Unauthorized,(await stale.GetAsync("/control")).StatusCode);
+        var ownDevices=(await teacher.GetFromJsonAsync<JsonNode>("/api/auth/me"))!["devices"]!.AsArray();
+        Assert.Single(ownDevices);
+        using var otherBrowser=Client();
+        await Post(otherBrowser,"auth/login",signup);
+        await Post(teacher,"auth/login",signup);
+        Assert.Equal(HttpStatusCode.OK,(await otherBrowser.GetAsync("/control")).StatusCode);
+        Assert.Equal(2,(await teacher.GetFromJsonAsync<JsonNode>("/api/auth/me"))!["devices"]!.AsArray().Count);
+        await Post(student,"auth/login",new{username="student",password=pwd});
+        await Post(student,"auth/devices/revoke",new{id=ownDevices[0]!["id"]!.ToString()},409);
+        await Post(student,"auth/sessions/end",new{id=ownDevices[0]!["session"]!.ToString()},409);
+        Assert.Equal(HttpStatusCode.Forbidden,(await student.GetAsync("/api/admin/overview")).StatusCode);
+        await Post(student,"admin/reset",new{},403);
+        Assert.Equal(HttpStatusCode.OK,(await teacher.GetAsync("/control")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,(await teacher.GetAsync("/api/admin/members")).StatusCode);
+        await Post(teacher,"admin/members/manage",new{id=teacherId,action="lock"},403);
+        await Post(admin,"admin/members/manage",new{id=teacherId,action="lock"});
+        Assert.Equal(HttpStatusCode.Unauthorized,(await teacher.GetAsync("/control")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,(await student.GetAsync("/control")).StatusCode);
+        await Post(admin,"admin/members/manage",new{id=teacherId,action="unlock"});
+        await Post(teacher,"auth/refresh",new{},401);
+        await Post(teacher,"auth/login",signup);
+        Assert.Contains("teacher",await teacher.GetStringAsync("/api/auth/me"));
         var login=new{username="user",password=pwd,remember="true"};
         var first=await Post(laptop,"auth/login",login);
         Assert.Null(first["accessToken"]);
@@ -234,7 +272,7 @@ public class AccountAccessTests
             var start=new System.Diagnostics.ProcessStartInfo("node"){
                 UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true
             };
-            start.ArgumentList.Add(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../AccountBrowser.cjs")));
+            start.ArgumentList.Add(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,Environment.GetEnvironmentVariable("SORA_BROWSER_TEST_KIND")=="members"?"../../../MemberBrowser.cjs":"../../../AccountBrowser.cjs")));
             start.Environment.Remove("PGPASSWORD");
             start.Environment.Remove("SORA_ACCESS_TEST_DB");
             start.Environment["TEST_URL"]=app.Urls.Single();
@@ -246,6 +284,21 @@ public class AccountAccessTests
             var output=await browser.StandardOutput.ReadToEndAsync();
             Assert.True(browser.ExitCode==0, "browser check: "+output);
         }
+        await using (var isolated=await db.Open()){
+            await using var cleanup=new Npgsql.NpgsqlCommand("""
+                delete from access_v2.sessions where device in (select id from access_v2.devices where role='user');
+                delete from access_v2.devices where role='user';
+                delete from access_v2.recovery where role='user';
+                delete from access_v2.accounts where role='user';
+                """,isolated);
+            await cleanup.ExecuteNonQueryAsync();
+        }
+        await db.Initialize();
+        Assert.True((await admin.GetFromJsonAsync<JsonNode>("/api/admin/overview"))!["legacyRemoved"]!.GetValue<bool>());
+        var memberDevices=(await admin.GetFromJsonAsync<JsonNode>("/api/admin/members"))!["devices"]!.AsArray();
+        Assert.Contains(memberDevices,d=>d!["member"]!.ToString()==teacherId && d["active"]!.GetValue<bool>());
+        Assert.Equal(HttpStatusCode.OK,(await teacher.GetAsync("/control")).StatusCode);
+        await Post(laptop,"auth/login",login,401);
         await app.StopAsync();
     }
 }

@@ -1,6 +1,8 @@
 #pragma once
 #include <Arduino.h>
 
+constexpr char SORA_FIRMWARE_VERSION[] = "1.3.0";
+
 // Network task only. A true return means the old MQTT socket must be discarded.
 void soraStart(const char *initialSSID, const char *initialPassword,bool importOnce=false);
 bool soraTick(bool mqttOnline);

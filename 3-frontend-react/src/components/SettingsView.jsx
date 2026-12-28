@@ -12,20 +12,24 @@ export default function SettingsView({ busy, section, setSection, session, email
   avatar, saveAvatar, accountName, networkTransport, onDashboard, theme, onToggleTheme, soundEnabled,
   onToggleSound, lanIp, connMeta, telemetry, logs, onReports }) {
   const groups = [
-    ['profile','Hồ sơ cá nhân',UserRound], ['network','Mạng Wi-Fi',Wifi],
+    ['profile','Hồ sơ cá nhân',UserRound], ['network',(session?.role !== 'admin' || import.meta.env.VITE_FIXED_WIFI === 'true') ? 'Kết nối' : 'Mạng Wi-Fi',Wifi],
     ['appearance','Giao diện & âm báo',Moon],
     ...(session ? [['security','Bảo mật',ShieldCheck]] : []),
-    ...(session?.role === 'admin' ? [['members','Quản lý tài khoản',Users], ['diagnostics','Chẩn đoán kỹ thuật',Server]] : []),
+    ...(session?.role === 'admin' ? [['members','Quản lý thành viên',Users], ['diagnostics','Chẩn đoán kỹ thuật',Server]] : []),
     ['reports','Báo cáo & nhật ký',FileText], ['help','Hướng dẫn',CircleHelp]
   ];
   return <div className="settings-shell aura-page-enter">
     <nav aria-label="Nhóm cài đặt">
       {groups.map(([id,title,Icon]) => <button key={id} aria-pressed={id === section}
         onClick={() => setSection(id)}><Icon size={18} aria-hidden/>{title}</button>)}
-      <small>Sora Home · Web 1.3.0{import.meta.env.VITE_SORA_SIMULATION === 'true' ? ' · Mô phỏng' : ''}</small>
+      <small>Sora Home · Web 1.4.3{import.meta.env.VITE_SORA_SIMULATION === 'true' ? ' · Mô phỏng' : ''}</small>
     </nav>
     <div className="settings-content">
       <div hidden={section !== 'network'} className="settings-network">
+      {(session?.role !== 'admin' || import.meta.env.VITE_FIXED_WIFI === 'true') ? <section className="aura-card p-6">
+        <h2>Kết nối thiết bị</h2><p>{telemetry.online ? 'Đang kết nối' : 'Chưa có dữ liệu mới'}</p>
+        <p>Thiết bị tự kết nối với điểm phát Wi-Fi đã cài sẵn.</p>
+      </section> : <>
       <NetworkManager
         session={session}
         online={telemetry.online}
@@ -137,19 +141,19 @@ export default function SettingsView({ busy, section, setSection, session, email
             </p>
           </div>
         </div>
-      </details>
+      </details></>}
       </div>
       {section === 'help' && <section className="aura-card settings-help">
         <h2>Dùng Sora Home trên điện thoại</h2>
         <p>Trên iPhone, mở trang bằng Safari, chọn Chia sẻ rồi chọn Thêm vào Màn hình chính. Trên Android, mở menu Chrome và chọn Thêm vào màn hình chính hoặc Cài đặt ứng dụng.</p>
-        <h3>Khi đổi nơi sử dụng</h3>
+        {session?.role === 'admin' && import.meta.env.VITE_FIXED_WIFI !== 'true' && <><h3>Khi đổi nơi sử dụng</h3>
         <p>Thiết bị tự tìm những mạng đã lưu có bật tự động kết nối. Nếu mạng mới chưa được lưu, hãy đứng gần bộ điều khiển và làm theo hướng dẫn bên dưới.</p>
         <Recovery />
-        <p>Để quản lý Wi-Fi từ xa, hãy cấp quyền cho chính trình duyệt bạn đang sử dụng trong mục Mạng Wi-Fi.</p>
+        <p>Để quản lý Wi-Fi từ xa, hãy cấp quyền cho chính trình duyệt bạn đang sử dụng trong mục Mạng Wi-Fi.</p></>}
       </section>}
       {section === 'appearance' && <PwaSettings user={accountName} busy={busy}/>}
       {section === 'profile' && <ProfilePhoto name={accountName || 'Sora Home'} value={avatar} save={saveAvatar}/>}
-      {session && ['profile','security','members'].includes(section) && <AccountSettings key={section}
+      {session && (['profile','security'].includes(section) || (section === 'members' && session.role === 'admin')) && <AccountSettings key={section}
         role={session.role} section={section} signOut={signOut} emailRecoveryEnabled={emailRecoveryEnabled}/>}
       {section === 'appearance' && <section className="aura-card appearance">
         <div><Moon size={21}/><div><h2>Giao diện tối</h2><p>Đổi màu nền trên trình duyệt này.</p></div>
@@ -159,7 +163,7 @@ export default function SettingsView({ busy, section, setSection, session, email
       </section>}
       {section === 'reports' && <section className="aura-card p-6 space-y-4">
         <h3 className="font-semibold">Báo cáo và nhật ký</h3>
-        <p>Chọn thời gian, xem hoạt động hoặc tải báo cáo về máy.</p>
+        <p>Chọn thời gian để xem hoạt động{session?.role === 'admin' && ' hoặc tải báo cáo về máy'}.</p>
         <button className="report-button" onClick={onReports}>Mở báo cáo</button>
       </section>}
       {session?.role === 'admin' && section === 'diagnostics' && <section className="aura-card p-6 space-y-4">

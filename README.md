@@ -1,26 +1,20 @@
-# Smart Home & Garden IoT
+# Sora Home 1.4.3 · Smart Home & Garden IoT
 
-Dự án gồm ESP32, backend C#/.NET, Web React và Mobile React Native/Expo. ESP32 trao đổi qua MQTT; Web/Mobile dùng REST và SignalR.
+**[Đọc trước khi làm việc · Tình hình dự án và việc cần làm](TINH_HINH_DU_AN.md)**
 
-## Bản bàn giao hiện tại
+ESP32 trao đổi qua MQTT với máy chủ ASP.NET Core. Web React dùng REST và SignalR trên máy tính và điện thoại. Mã React Native và APK thuộc các phiên bản trước.
 
-Nhánh đã hợp nhất và kiểm thử: **`khoa-sky/team-integration-20261204`**. Dùng nhánh này làm base cho công việc mới; `master` vẫn ở `5bd1209`, chưa được merge hoặc triển khai production.
+## Tài liệu chính
 
-Nhánh **`khoa-sky/stage6`** trong checkout này đang chuẩn bị truy cập khác mạng: JWT cho REST/SignalR, MQTT TLS, cấu hình Docker/Caddy và đăng nhập Web/Mobile. Đã kiểm tra local nhưng **chưa có VPS/domain/broker riêng, chưa nghiệm thu 4G**. Xem [hướng dẫn triển khai](deploy/README.md) và [bằng chứng Stage6](docs/progress/evidence/stage6-preparation-2026-12-05.md).
+[Web Sora Home](https://smarthome-4ae.duckdns.org/) · [Tiến độ và minh chứng](docs/progress/index.html) · [139 ảnh giao diện Web và Android 1.1.10](docs/progress/evidence/ui-120/index.html)
 
-Các snapshot nguồn đã được commit riêng vào `handoff/*-20261204` và merge vào nhánh tích hợp. Worktree `plan-*` gốc giữ nguyên để bảo toàn công việc; không dùng dirty files ở đó thay cho SHA bàn giao.
+| Tài liệu | Nội dung |
+|---|---|
+| [Hệ thống và hướng dẫn sử dụng](docs/SYSTEM_SPECIFICATION.md) | Hiện trạng, kết nối Wi-Fi, sơ đồ chân và nghiệm thu |
+| [Hợp đồng giao tiếp](docs/MQTT_API_CONTRACT.md) | MQTT, REST, SignalR, tài khoản và phân quyền |
+| [Phát triển và vận hành](docs/TEAM_WORKFLOW_AND_GIT_RULES.md) | Git, PostgreSQL, kiểm thử, phát hành và bàn giao |
 
-| Cần biết | Tài liệu |
-| --- | --- |
-| Cách thành viên tạo nhánh/worktree và nhận việc | [Quy trình nhóm](docs/TEAM_WORKFLOW_AND_GIT_RULES.md) |
-| Todo, blocker, nhật ký | [Trang tiến độ](docs/progress/index.html), mở trực tiếp trong trình duyệt |
-| Tóm tắt hiện trạng | [STATUS](docs/progress/STATUS.md) |
-| Kiến trúc và yêu cầu nghiệm thu | [Đặc tả](docs/SYSTEM_SPECIFICATION.md) |
-| Telemetry/lệnh/REST/SignalR | [Hợp đồng MQTT/API](docs/MQTT_API_CONTRACT.md) |
-| Đấu nối ESP32 | [Sơ đồ chân](docs/HARDWARE_PINOUT.md) |
-| Cập nhật tiến độ | [Hướng dẫn tracker](docs/progress/README.md) |
-| Cấu hình Production/HTTPS | [Hướng dẫn triển khai Stage6](deploy/README.md) |
-| Quy tắc agent | [AGENTS](AGENTS.md) |
+Ngày 26/12/2026, Web và Android đã phát hành thử. Firmware NET120 chưa nạp lên bo. Bản thử có thay đổi ở worktree riêng, chưa hợp nhất vào master. [Bộ nhớ agent](docs/memory/README.md) được quản lý riêng.
 
 ## Kiểm chứng trên nhánh tích hợp
 
@@ -56,7 +50,7 @@ npm test
 npx expo start
 ```
 
-Điện thoại cần truy cập được cả Metro và URL backend. Expo tunnel không tự public backend. Firmware đọc [checklist](docs/FIRMWARE_ACCEPTANCE_CHECKLIST.md) trước khi nạp/thử mạch.
+Điện thoại cần truy cập được cả Metro và URL backend. Expo tunnel không tự public backend. Firmware đọc [checklist](docs/SYSTEM_SPECIFICATION.md#kiem-thu-esp32) trước khi nạp/thử mạch.
 
 ## Chạy lại kiểm tra API/PostgreSQL cô lập
 

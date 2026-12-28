@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, memo } from 'react';
-import { Lamp, CloudRain, Sprout, ShieldCheck, Download, RefreshCw, Search } from 'lucide-react';
-import { downloadCsvReport, fetchReport } from '../services/apiClient';
+import { FileText, FileSpreadsheet, Lamp, CloudRain, Sprout, ShieldCheck, RefreshCw, Search } from 'lucide-react';
+import { downloadReport, fetchReport } from '../services/apiClient';
 import { getEventLogId } from '../utils/eventLogs';
 import { duration, inGroup, average, dayBefore, reportTime, searchText, vietnamDay } from '../utils/report';
 import './audit-log.css';
@@ -251,7 +251,7 @@ function Metric({icon: Icon,title,value,children}) {
   </div>;
 }
 
-const AnalyticsView = memo(function AnalyticsView({latestEvent,initialGroup='ALL'}) {
+const AnalyticsView = memo(function AnalyticsView({isAdmin,latestEvent,initialGroup='ALL'}) {
   const [today,setToday] = useState(vietnamDay);
   const [period,setPeriod] = useState(1);
   const [start,setStart] = useState(today);
@@ -298,9 +298,10 @@ const AnalyticsView = memo(function AnalyticsView({latestEvent,initialGroup='ALL
     return logs.filter(item=>inGroup(item,logFilter) &&
       searchText([item.group,item.source,item.message].join(' ')).includes(query));
   },[logs,logFilter,searchKeyword]);
-  async function download() {
-    setExporting(true);
-    try { await downloadCsvReport({from,to}); }
+  async function download(format) {
+    if (!isAdmin || exporting || !current) return;
+    setExporting(format);
+    try { await downloadReport({from,to,format}); }
     catch { setError('Không tải được tệp báo cáo. Vui lòng thử lại.'); }
     finally { setExporting(false); }
   }
@@ -319,9 +320,12 @@ const AnalyticsView = memo(function AnalyticsView({latestEvent,initialGroup='ALL
           {periods.map(([key,label])=><button key={key} aria-pressed={period===key}
             onClick={()=>setPeriod(key)}>{label}</button>)}
         </div>
-        <button className="report-button" disabled={!current||exporting} onClick={download}>
-          <Download size={17} aria-hidden/>{exporting?'Đang tải…':'Tải báo cáo'}
-        </button>
+        {isAdmin && <div className="report-downloads" role="group" aria-label="Xuất báo cáo">
+          <button className="report-button" disabled={!current||exporting} onClick={()=>download('xlsx')}>
+            <FileSpreadsheet size={17} aria-hidden/>{exporting==='xlsx'?'Đang tải…':'Tải Excel'}
+          </button>
+          <button className="report-link" disabled={!current||exporting} onClick={()=>download('pdf')}><FileText size={17} aria-hidden/>{exporting==='pdf'?'Đang tải…':'Tải PDF'}</button>
+        </div>}
       </div>
       {!period && <div className="report-dates">
         <label>Từ ngày<input type="date" min="2000-01-01" max={today} value={start} onChange={e=>setStart(e.target.value)}/></label>

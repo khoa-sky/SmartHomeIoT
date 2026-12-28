@@ -1,3 +1,4 @@
+import { installApp, installPrompt } from '../services/pwa';
 import { Recovery } from './BrowserLink';
 import React, { useState } from 'react';
 import {
@@ -61,7 +62,7 @@ export default function LoginScreen({
   onSubmit,
   busy,
   error,
-  onForgot
+  onForgot, onRegister
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -174,17 +175,34 @@ export default function LoginScreen({
             {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
           </button>
 
-          {onForgot && (
-            <div className="login-trust-note">
-              <ShieldCheck size={16} aria-hidden="true" />
-              <span>
-                Thiết bị mới của Chủ nhà cần Admin duyệt.
-              </span>
-            </div>
-          )}
+          {onRegister && <div className="login-inline-actions" style={{flexWrap:"wrap"}}>
+            <button type="button" disabled={busy} style={{flex:1,background:"#efe9dd"}} className="login-secondary-btn" onClick={onRegister}>Đăng ký</button>
+            <InstallShortcut/>
+          </div>}
         </form>
       )}
-      <div className="net-panel net-login"><Recovery login /></div>
+      {import.meta.env.VITE_FIXED_WIFI !== 'true' && <div className="net-panel net-login"><Recovery login /></div>}
     </LoginStudioFrame>
   );
+}
+
+function InstallShortcut() {
+  const [help, setHelp] = useState(false);
+  const [installed, setInstalled] = useState(() => navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+  React.useEffect(() => {
+    const done = () => setInstalled(true);
+    window.addEventListener('appinstalled', done);
+    return () => window.removeEventListener('appinstalled', done);
+  }, []);
+  if (installed) return null;
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return <>
+    <button type="button" style={{flex:1}} className="login-secondary-btn" onClick={() => {
+      if (installPrompt) installApp().catch(() => setHelp(true));
+      else setHelp(!help);
+    }}>Cài Sora Home</button>
+    {help && <p role="status" style={{flexBasis:'100%',fontSize:14}}>{apple
+      ? 'Mở trong Safari → Chia sẻ → Thêm vào Màn hình chính → Mở dưới dạng ứng dụng web → Thêm.'
+      : 'Trong Chrome, mở menu ⋮ → Thêm vào màn hình chính → Cài đặt. Trên máy tính, chọn biểu tượng cài đặt ở thanh địa chỉ.'}</p>}
+  </>;
 }

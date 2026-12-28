@@ -34,6 +34,25 @@ bool originOK(){
   return local() && web.header("Origin")==String("http://")+WiFi.softAPIP().toString()
     && web.header("X-Sora")=="setup";
 }
+// Send from flash without building a second copy of the page in RAM.
+// WebServer::send_P ignores short writes. Resume at the first unsent byte.
+void sendPage(){
+  constexpr size_t total=sizeof(soraPage)-1;
+  web.setContentLength(total);
+  web.send(200,"text/html; charset=utf-8","");
+  auto client=web.client();
+  size_t sent=0;
+  const uint32_t start=millis();
+  while(sent<total && millis()-start<8000U && client.connected()){
+    const size_t remaining=total-sent;
+    size_t written=client.write(reinterpret_cast<const uint8_t*>(soraPage+sent),
+                                remaining>1024 ? 1024 : remaining);
+    sent+=written;
+    delay(written ? 1 : 10);
+  }
+  Serial.printf("[SORA] portal sent=%u/%u\n",unsigned(sent),unsigned(total));
+  if(sent!=total) client.stop();
+}
 void login(){
   if(!originOK() || (failures>=5 && millis()-blockedAt<60000)) return deny();
   if(!pin || web.arg("plain")!=String(pin.load())){
@@ -78,7 +97,7 @@ void soraStartPortal(){
     headers();
     // A reloaded tab has lost its in-memory token. Re-authenticate from the LCD.
     if(!pin && token.length()) newPin();
-    web.send_P(200,"text/html; charset=utf-8",soraPage);
+    sendPage();
   });
   web.on("/login",HTTP_POST,login);
   web.on("/network",HTTP_POST,command);

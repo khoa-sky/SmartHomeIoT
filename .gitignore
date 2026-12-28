@@ -59,3 +59,8 @@ graphify-out/manifest.json
 # Postman CLI-generated agent skill cache (saved collections remain versioned)
 postman/skills/
 .postman/skills.json
+
+# Machine-local recovery state (never commit)
+/docs/memory/local/
+
+1-firmware-esp32/Fixed4G/SmartHome_ESP32_WiFi_MQTT/secrets.h

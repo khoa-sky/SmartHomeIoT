@@ -16,10 +16,12 @@
     </PackageReference>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
     <PackageReference Include="Otp.NET" Version="1.4.0" />
+    <PackageReference Include="PDFsharp" Version="6.2.4" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Security/Accounts.sql" />
+    <EmbeddedResource Include="ReportFonts/*" />
   </ItemGroup>
 </Project>

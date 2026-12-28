@@ -403,7 +403,7 @@ public partial class MqttWorkerService : BackgroundService
         }
     }
 
-    public async Task<bool> PublishCommandAsync(CommandDto command)
+    public async Task<bool> PublishCommandAsync(CommandDto command, string? actor = null)
     {
         var commandTopic = _config["MqttSettings:CommandTopic"] ?? "smarthome/khoa2026/command";
         string jsonPayload = JsonSerializer.Serialize(command);
@@ -435,7 +435,7 @@ public partial class MqttWorkerService : BackgroundService
             // device state is updated exclusively by the next ESP32 telemetry.
             try
             {
-                var log = _repo.AddLog("DIEU_KHIEN", "WEB_MOBILE", $"Đã gửi lệnh tới broker: [{command.Cmd} = {command.Value}]; chờ ESP32 xác nhận qua telemetry.");
+                var log = _repo.AddLog("DIEU_KHIEN", "WEB_MOBILE", $"Đã gửi lệnh tới broker: [{command.Cmd} = {command.Value}]; chờ ESP32 xác nhận qua telemetry." + (string.IsNullOrEmpty(actor) ? "" : $" · @{actor}"));
                 await _hub.Clients.All.SendAsync("NewEventLog", log);
             }
             catch (Exception ex)

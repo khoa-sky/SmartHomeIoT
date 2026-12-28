@@ -1,0 +1,13 @@
+27.2
+iPhone SE /assets/device-lighting-BHJ0HO_C.jpg [246, 77, 608, 190]
+iPhone SE /assets/device-balcony-CHcVVvHy.jpg [246, 77, 522, 163]
+iPhone SE /assets/device-garden-BYA4acGY.jpg [246, 77, 550, 172]
+iPhone SE /assets/device-security-C0Nm8sZR.jpg [246, 77, 582, 182]
+iPhone 13 /assets/device-lighting-BHJ0HO_C.jpg [316, 99, 608, 190]
+iPhone 13 /assets/device-balcony-CHcVVvHy.jpg [316, 99, 522, 163]
+iPhone 13 /assets/device-garden-BYA4acGY.jpg [316, 99, 550, 172]
+iPhone 13 /assets/device-security-C0Nm8sZR.jpg [316, 99, 582, 182]
+iPhone 15 Pro Max /assets/device-lighting-BHJ0HO_C.jpg [356, 111, 608, 190]
+iPhone 15 Pro Max /assets/device-balcony-CHcVVvHy.jpg [356, 111, 522, 163]
+iPhone 15 Pro Max /assets/device-garden-BYA4acGY.jpg [356, 111, 550, 172]
+iPhone 15 Pro Max /assets/device-security-C0Nm8sZR.jpg [356, 111, 582, 182]

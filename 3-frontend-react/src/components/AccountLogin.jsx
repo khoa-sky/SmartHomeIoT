@@ -56,6 +56,7 @@ export default function AccountLogin({ onSession, emailRecoveryEnabled = true })
   async function login(input) {
     const result = await accountRequest('auth/login', input);
     if (result.accessToken) return onSession(result);
+    if (result.status === 'awaiting_approval') return move('submitted');
     if (result.status === 'mfa_required') {
       pending.current = input;
       move('mfa');
@@ -99,6 +100,16 @@ export default function AccountLogin({ onSession, emailRecoveryEnabled = true })
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget));
     run(async () => {
+      if (stage === 'register') {
+        if (data.password.trim().length < 12) return setNotice('Mật khẩu cần ít nhất 12 ký tự.');
+        try {
+          await accountRequest('auth/register', data);
+          move('submitted');
+        } catch (error) {
+          setNotice(error.status === 409 ? 'Tên đăng nhập đã dùng hoặc danh sách chờ đã đầy.' : error.message);
+        }
+        return;
+      }
       if (stage === 'login') return login({ ...data, device: browserLabel() });
       if (stage === 'mfa') return login({ ...pending.current, ...data });
       if (stage === 'forgot') {
@@ -135,10 +146,41 @@ export default function AccountLogin({ onSession, emailRecoveryEnabled = true })
         busy={busy}
         error={notice}
         onSubmit={submit}
+        onRegister={() => move('register')}
         onForgot={() => move(emailRecoveryEnabled ? 'forgot' : 'help')}
       />
     );
   }
+
+  if (stage === 'submitted') return <LoginStudioFrame>
+    <h1 id="login-title">Chờ Admin duyệt</h1>
+    <p className="login-subtitle">Báo cho Admin tên đăng nhập của bạn. Sau khi được duyệt, bạn có thể đăng nhập trên mọi thiết bị.</p>
+    <button className="login-submit" onClick={() => back()}>Về đăng nhập</button>
+  </LoginStudioFrame>;
+
+  if (stage === 'register') return <LoginStudioFrame>
+    <form onSubmit={submit}>
+      <h1 id="login-title">Đăng ký thành viên</h1>
+      <p className="login-subtitle">Admin sẽ duyệt một lần trước khi bạn điều khiển thiết bị.</p>
+      <div className="login-fields">
+        <label className="login-field-group">Họ và tên
+          <span className="login-field"><UserRound size={18}/><input name="name" autoComplete="name" required maxLength={80}/></span>
+        </label>
+        <label className="login-field-group">Tên đăng nhập
+          <span className="login-field"><UserRound size={18}/><input name="username" required minLength={3} maxLength={32}
+            autoComplete="username" autoCapitalize="none" pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{2,31}" placeholder="Ví dụ: nguyenvan01"/></span>
+          <small>3–32 ký tự, bắt đầu bằng chữ không dấu hoặc số. Có thể dùng dấu chấm, gạch dưới và gạch ngang.</small>
+        </label>
+        <label className="login-field-group">Mật khẩu
+          <span className="login-field"><LockKeyhole size={18}/><input name="password" type="password" required minLength={12}
+            maxLength={256} autoComplete="new-password" placeholder="Ít nhất 12 ký tự"/></span>
+        </label>
+      </div>
+      {notice && <p className="login-alert" role="alert">{notice}</p>}
+      <button className="login-submit" disabled={busy}>Gửi yêu cầu</button>
+      <button type="button" className="login-secondary-btn" disabled={busy} onClick={() => back()}>Về đăng nhập</button>
+    </form>
+  </LoginStudioFrame>;
 
   const entry = pending.current;
   const leftSec = entry.expires
@@ -172,11 +214,11 @@ export default function AccountLogin({ onSession, emailRecoveryEnabled = true })
             <div className="login-role-card">
               <div className="login-role-title">
                 <UserRound size={16} aria-hidden="true" />
-                <span>Dành cho Chủ nhà</span>
+                <span>Dành cho thành viên</span>
               </div>
               <p>
                 Liên hệ Admin để nhận mật khẩu tạm dùng một lần tại{' '}
-                <strong>Cài đặt → Quản trị tài khoản → Cấp lại mật khẩu</strong>.
+                <strong>Cài đặt → Quản lý thành viên → Cấp mật khẩu tạm</strong>.
                 Sau khi đăng nhập, bạn sẽ đặt mật khẩu cá nhân mới.
               </p>
             </div>

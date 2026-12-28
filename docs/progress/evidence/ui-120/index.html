@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sora Home · Thư viện giao diện 1.1.10</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#232820;font:15px/1.5 system-ui,sans-serif}main,header{max-width:1500px;margin:auto;padding:30px 4%}header{padding-top:48px;padding-bottom:10px}h1{font-size:clamp(32px,5vw,60px);letter-spacing:-.055em;font-weight:580;line-height:1.14;margin:18px 0 12px}p{max-width:780px;color:#535b50;margin:8px 0}small{font-size:13px;color:#5f685b}nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}button,select,a{font:inherit;cursor:pointer;color:inherit}button,select{border:1px solid #cecec4;border-radius:24px;min-height:44px;background:#fff;padding:8px 16px}button[aria-pressed=true]{background:#354d3a;color:white;border-color:#354d3a}button:hover{border-color:#354d3a}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:32px 22px}#grid.phone{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}figure{margin:0;min-width:0}figure button{padding:0;display:block;width:100%;overflow:hidden;border-radius:13px;aspect-ratio:1.55;background:#eae9e2}.phone figure button{aspect-ratio:0.52}img{display:block;width:100%}figure img{height:100%;object-fit:cover;object-position:top}figcaption{margin:10px 0 0;font-size:17px;font-weight:600}dialog{padding:0;width:100%;height:100%;max-width:100%;max-height:100%;background:#1e211f;color:#fff;border:0}dialog[open]{display:flex;flex-direction:column}#bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 2%;background:#282c29}#bar b{margin-right:auto}#bar button{color:#fff;background:#363e39;border-color:#667568}#view{overflow:auto;flex:1;padding:14px}#view img{margin:auto;width:auto;max-width:100%;max-height:100%;cursor:zoom-in}#view.zoom img{max-height:none;max-width:none;cursor:zoom-out}#total{margin:0 0 20px}nav select{max-width:100%}body:has(dialog[open]){overflow:hidden}
+</style>
+<header><small>SORA HOME　 /　 1.1.10　 /　 26.12.2026</small><h1>Thư viện giao diện</h1>
+<p>Chọn ảnh để xem toàn bộ chiều dài. Nhấn vào ảnh lần nữa để xem kích thước gốc. Dùng phím ← và → để chuyển ảnh.</p>
+<nav id="tabs"></nav><nav><select id="topic" aria-label="Màn hình"></select><select id="theme" aria-label="Giao diện"><option value="">Sáng và tối</option><option value="light">Sáng</option><option value="dark">Tối</option></select></nav>
+<p id="context"></p></header>
+<main><p id="total" aria-live="polite"></p><div id="grid"></div></main>
+<dialog id="viewer"><div id="bar"><b id="heading"></b><a id="original" target="_blank" rel="noopener">Ảnh gốc</a><button id="prev" aria-label="Ảnh trước">←</button><button id="next" aria-label="Ảnh sau">→</button><button id="closeBtn">Đóng</button></div><div id="view"><img id="large" alt=""></div></dialog>
+<script>
+const photos=[
+ {
+  "title": "Tổng quan",
+  "group": "Tổng quan",
+  "src": "android/10-overview.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Tổng quan · 2",
+  "group": "Tổng quan",
+  "src": "android/10-overview_2.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Tổng quan · 3",
+  "group": "Tổng quan",
+  "src": "android/10-overview_3.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Tổng quan · 4",
+  "group": "Tổng quan",
+  "src": "android/10-overview_4.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Tổng quan · 5",
+  "group": "Tổng quan",
+  "src": "android/10-overview_5.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Tổng quan · 6",
+  "group": "Tổng quan",
+  "src": "android/10-overview_6.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Tổng quan · 7",
+  "group": "Tổng quan",
+  "src": "android/10-overview_7.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Tổng quan · 8",
+  "group": "Tổng quan",
+  "src": "android/10-overview_8.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Tổng quan",
+  "group": "Tổng quan",
+  "src": "web/1440-light-10-overview.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1228"
+ },
+ {
+  "title": "Tổng quan",
+  "group": "Tổng quan",
+  "src": "web/390-light-10-overview.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 3422"
+ },
+ {
+  "title": "Máy chủ không phản hồi",
+  "group": "Đăng nhập và kết nối",
+  "src": "android/00-offline.png",
+  "platform": "Android",
+  "source": "APK 14",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Đăng nhập",
+  "group": "Đăng nhập và kết nối",
+  "src": "android/01-login.png",
+  "platform": "Android",
+  "source": "APK 14",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Khôi phục tài khoản",
+  "group": "Đăng nhập và kết nối",
+  "src": "android/02-recovery.png",
+  "platform": "Android",
+  "source": "APK 14",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Tìm bộ điều khiển",
+  "group": "Đăng nhập và kết nối",
+  "src": "android/03-scan.png",
+  "platform": "Android",
+  "source": "APK 14",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Không tìm thấy bộ điều khiển",
+  "group": "Đăng nhập và kết nối",
+  "src": "android/04-no-device.png",
+  "platform": "Android",
+  "source": "APK 14",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Chi tiết hỗ trợ",
+  "group": "Đăng nhập và kết nối",
+  "src": "android/05-help.png",
+  "platform": "Android",
+  "source": "APK 14",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Lựa chọn kết nối khác",
+  "group": "Đăng nhập và kết nối",
+  "src": "android/06-more.png",
+  "platform": "Android",
+  "source": "APK 14",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thông báo hệ thống",
+  "group": "Tổng quan",
+  "src": "android/12-notifications.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Chi tiết kết nối",
+  "group": "Tổng quan",
+  "src": "android/14-connection.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thiết bị",
+  "group": "Thiết bị",
+  "src": "android/20-devices.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thiết bị · 2",
+  "group": "Thiết bị",
+  "src": "android/20-devices_2.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thiết bị · 3",
+  "group": "Thiết bị",
+  "src": "android/20-devices_3.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thiết bị · 4",
+  "group": "Thiết bị",
+  "src": "android/20-devices_4.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thiết bị · 5",
+  "group": "Thiết bị",
+  "src": "android/20-devices_5.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Khu vườn",
+  "group": "Khu vườn",
+  "src": "android/30-garden.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Khu vườn · 2",
+  "group": "Khu vườn",
+  "src": "android/30-garden_2.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Khu vườn · 3",
+  "group": "Khu vườn",
+  "src": "android/30-garden_3.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Khu vườn · 4",
+  "group": "Khu vườn",
+  "src": "android/30-garden_4.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Khu vườn · 5",
+  "group": "Khu vườn",
+  "src": "android/30-garden_5.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "An ninh",
+  "group": "An ninh",
+  "src": "android/40-security.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "An ninh · 2",
+  "group": "An ninh",
+  "src": "android/40-security_2.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "An ninh · 3",
+  "group": "An ninh",
+  "src": "android/40-security_3.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "An ninh · 4",
+  "group": "An ninh",
+  "src": "android/40-security_4.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "An ninh · 5",
+  "group": "An ninh",
+  "src": "android/40-security_5.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thống kê và nhật ký",
+  "group": "Thống kê",
+  "src": "android/50-analytics.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thống kê và nhật ký · 2",
+  "group": "Thống kê",
+  "src": "android/50-analytics_2.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thống kê và nhật ký · 3",
+  "group": "Thống kê",
+  "src": "android/50-analytics_3.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thống kê và nhật ký · 4",
+  "group": "Thống kê",
+  "src": "android/50-analytics_4.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thống kê và nhật ký · 5",
+  "group": "Thống kê",
+  "src": "android/50-analytics_5.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thống kê và nhật ký · 6",
+  "group": "Thống kê",
+  "src": "android/50-analytics_6.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Cài đặt",
+  "group": "Cài đặt và tài khoản",
+  "src": "android/60-settings.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Cài đặt · 2",
+  "group": "Cài đặt và tài khoản",
+  "src": "android/60-settings_2.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Cài đặt · 3",
+  "group": "Cài đặt và tài khoản",
+  "src": "android/60-settings_3.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Cài đặt · 4",
+  "group": "Cài đặt và tài khoản",
+  "src": "android/60-settings_4.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Cài đặt · 5",
+  "group": "Cài đặt và tài khoản",
+  "src": "android/60-settings_5.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Quản trị tài khoản",
+  "group": "Cài đặt và tài khoản",
+  "src": "android/63-admin.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Sửa hồ sơ",
+  "group": "Cài đặt và tài khoản",
+  "src": "android/64-profile.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Đổi mật khẩu",
+  "group": "Cài đặt và tài khoản",
+  "src": "android/66-password.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Mạng đã lưu",
+  "group": "Wi-Fi",
+  "src": "android/72-saved.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1904"
+ },
+ {
+  "title": "Ghép bộ điều khiển",
+  "group": "Wi-Fi",
+  "src": "android/73-pair.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1904"
+ },
+ {
+  "title": "Ghép bộ điều khiển · 2",
+  "group": "Wi-Fi",
+  "src": "android/73-pair_2.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1904"
+ },
+ {
+  "title": "Chọn mạng ở gần",
+  "group": "Wi-Fi",
+  "src": "android/74-choose.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1904"
+ },
+ {
+  "title": "Nhập thông tin Wi-Fi",
+  "group": "Wi-Fi",
+  "src": "android/75-edit.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1904"
+ },
+ {
+  "title": "Xác nhận khóa tài khoản",
+  "group": "Cài đặt và tài khoản",
+  "src": "android/81-lock.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Cấp lại mật khẩu",
+  "group": "Cài đặt và tài khoản",
+  "src": "android/82-reset.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Xác nhận đặt lại nhật ký",
+  "group": "Thống kê",
+  "src": "android/83-clear.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Cảnh báo cháy",
+  "group": "Cảnh báo và ngoại tuyến",
+  "src": "android/90-fire.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1902"
+ },
+ {
+  "title": "Thiết bị ngoại tuyến",
+  "group": "Cảnh báo và ngoại tuyến",
+  "src": "android/90-offline.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "light",
+  "size": "880 × 1903"
+ },
+ {
+  "title": "Đăng nhập",
+  "group": "Đăng nhập và kết nối",
+  "src": "web/1440-light-01-login.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Hướng dẫn thiết lập tại chỗ",
+  "group": "Đăng nhập và kết nối",
+  "src": "web/1440-light-02-local.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1093"
+ },
+ {
+  "title": "Quên mật khẩu",
+  "group": "Đăng nhập và kết nối",
+  "src": "web/1440-light-03-recovery.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Thông báo hệ thống",
+  "group": "Tổng quan",
+  "src": "web/1440-light-12-notifications.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Tìm kiếm thiết bị",
+  "group": "Tổng quan",
+  "src": "web/1440-light-13-search.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Chi tiết kết nối",
+  "group": "Tổng quan",
+  "src": "web/1440-light-14-connection.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Thiết bị",
+  "group": "Thiết bị",
+  "src": "web/1440-light-20-devices.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1020"
+ },
+ {
+  "title": "Khu vườn",
+  "group": "Khu vườn",
+  "src": "web/1440-light-30-garden.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "An ninh",
+  "group": "An ninh",
+  "src": "web/1440-light-40-security.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 949"
+ },
+ {
+  "title": "Thống kê và nhật ký",
+  "group": "Thống kê",
+  "src": "web/1440-light-50-analytics.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1151"
+ },
+ {
+  "title": "Cài đặt",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/1440-light-60-settings.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1323"
+ },
+ {
+  "title": "Kết nối Wi-Fi",
+  "group": "Wi-Fi",
+  "src": "web/1440-light-61-wifi.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1606"
+ },
+ {
+  "title": "Cấp quyền đổi Wi-Fi",
+  "group": "Wi-Fi",
+  "src": "web/1440-light-62-link.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1682"
+ },
+ {
+  "title": "Quản trị tài khoản",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/1440-light-63-admin.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1374"
+ },
+ {
+  "title": "Sửa hồ sơ",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/1440-light-64-profile.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Đổi email",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/1440-light-65-email.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Đổi mật khẩu",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/1440-light-66-password.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Đăng xuất phiên khác",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/1440-light-67-sessions.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Xác nhận đăng xuất",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/1440-light-68-logout.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Trình duyệt đã liên kết",
+  "group": "Wi-Fi",
+  "src": "web/1440-light-70-linked.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1762"
+ },
+ {
+  "title": "Chọn Wi-Fi mới",
+  "group": "Wi-Fi",
+  "src": "web/1440-light-71-change.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1970"
+ },
+ {
+  "title": "Mạng đã lưu",
+  "group": "Wi-Fi",
+  "src": "web/1440-light-72-saved.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1903"
+ },
+ {
+  "title": "ESP32 · Xác nhận mã LCD",
+  "group": "Wi-Fi",
+  "src": "web/1440-light-77-portal.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 840"
+ },
+ {
+  "title": "ESP32 · Kết nối tại chỗ",
+  "group": "Wi-Fi",
+  "src": "web/1440-light-78-portal.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 974"
+ },
+ {
+  "title": "ESP32 · Mạng dự phòng",
+  "group": "Wi-Fi",
+  "src": "web/1440-light-79-portal.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1369"
+ },
+ {
+  "title": "Xác nhận khóa tài khoản",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/1440-light-81-lock.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Cấp lại mật khẩu",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/1440-light-82-reset.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Xác nhận đặt lại nhật ký",
+  "group": "Thống kê",
+  "src": "web/1440-light-83-clear.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Cảnh báo cháy",
+  "group": "Cảnh báo và ngoại tuyến",
+  "src": "web/1440-light-90-fire.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Thiết bị ngoại tuyến",
+  "group": "Cảnh báo và ngoại tuyến",
+  "src": "web/1440-light-90-offline.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "1440 × 1228"
+ },
+ {
+  "title": "Đăng nhập",
+  "group": "Đăng nhập và kết nối",
+  "src": "web/390-light-01-login.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Hướng dẫn thiết lập tại chỗ",
+  "group": "Đăng nhập và kết nối",
+  "src": "web/390-light-02-local.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 1151"
+ },
+ {
+  "title": "Quên mật khẩu",
+  "group": "Đăng nhập và kết nối",
+  "src": "web/390-light-03-recovery.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Menu điều hướng",
+  "group": "Tổng quan",
+  "src": "web/390-light-11-menu.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Thiết bị",
+  "group": "Thiết bị",
+  "src": "web/390-light-20-devices.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 1762"
+ },
+ {
+  "title": "Khu vườn",
+  "group": "Khu vườn",
+  "src": "web/390-light-30-garden.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 1851"
+ },
+ {
+  "title": "An ninh",
+  "group": "An ninh",
+  "src": "web/390-light-40-security.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 1921"
+ },
+ {
+  "title": "Thống kê và nhật ký",
+  "group": "Thống kê",
+  "src": "web/390-light-50-analytics.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 3026"
+ },
+ {
+  "title": "Cài đặt",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/390-light-60-settings.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 1713"
+ },
+ {
+  "title": "Kết nối Wi-Fi",
+  "group": "Wi-Fi",
+  "src": "web/390-light-61-wifi.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 2004"
+ },
+ {
+  "title": "Cấp quyền đổi Wi-Fi",
+  "group": "Wi-Fi",
+  "src": "web/390-light-62-link.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 2120"
+ },
+ {
+  "title": "Quản trị tài khoản",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/390-light-63-admin.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 1708"
+ },
+ {
+  "title": "Sửa hồ sơ",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/390-light-64-profile.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Đổi email",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/390-light-65-email.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Đổi mật khẩu",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/390-light-66-password.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Đăng xuất phiên khác",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/390-light-67-sessions.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Xác nhận đăng xuất",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/390-light-68-logout.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Trình duyệt đã liên kết",
+  "group": "Wi-Fi",
+  "src": "web/390-light-70-linked.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 2147"
+ },
+ {
+  "title": "Chọn Wi-Fi mới",
+  "group": "Wi-Fi",
+  "src": "web/390-light-71-change.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 2504"
+ },
+ {
+  "title": "Mạng đã lưu",
+  "group": "Wi-Fi",
+  "src": "web/390-light-72-saved.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 2287"
+ },
+ {
+  "title": "ESP32 · Xác nhận mã LCD",
+  "group": "Wi-Fi",
+  "src": "web/390-light-77-portal.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 840"
+ },
+ {
+  "title": "ESP32 · Kết nối tại chỗ",
+  "group": "Wi-Fi",
+  "src": "web/390-light-78-portal.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 974"
+ },
+ {
+  "title": "ESP32 · Mạng dự phòng",
+  "group": "Wi-Fi",
+  "src": "web/390-light-79-portal.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 1369"
+ },
+ {
+  "title": "Xác nhận khóa tài khoản",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/390-light-81-lock.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Cấp lại mật khẩu",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/390-light-82-reset.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Xác nhận đặt lại nhật ký",
+  "group": "Thống kê",
+  "src": "web/390-light-83-clear.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Cảnh báo cháy",
+  "group": "Cảnh báo và ngoại tuyến",
+  "src": "web/390-light-90-fire.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "light",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Tổng quan",
+  "group": "Tổng quan",
+  "src": "android/dark-10-overview.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "dark",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Tổng quan",
+  "group": "Tổng quan",
+  "src": "web/1440-dark-10-overview.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "1440 × 1228"
+ },
+ {
+  "title": "Tổng quan",
+  "group": "Tổng quan",
+  "src": "web/390-dark-10-overview.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "390 × 3422"
+ },
+ {
+  "title": "Thiết bị",
+  "group": "Thiết bị",
+  "src": "android/dark-20-devices.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "dark",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Khu vườn",
+  "group": "Khu vườn",
+  "src": "android/dark-30-garden.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "dark",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "An ninh",
+  "group": "An ninh",
+  "src": "android/dark-40-security.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "dark",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Thống kê và nhật ký",
+  "group": "Thống kê",
+  "src": "android/dark-50-analytics.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "dark",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Cài đặt",
+  "group": "Cài đặt và tài khoản",
+  "src": "android/dark-60-settings.png",
+  "platform": "Android",
+  "source": "Mẫu · QA",
+  "theme": "dark",
+  "size": "880 × 1900"
+ },
+ {
+  "title": "Đăng nhập",
+  "group": "Đăng nhập và kết nối",
+  "src": "web/1440-dark-01-login.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "Thiết bị",
+  "group": "Thiết bị",
+  "src": "web/1440-dark-20-devices.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "1440 × 1020"
+ },
+ {
+  "title": "Khu vườn",
+  "group": "Khu vườn",
+  "src": "web/1440-dark-30-garden.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "1440 × 900"
+ },
+ {
+  "title": "An ninh",
+  "group": "An ninh",
+  "src": "web/1440-dark-40-security.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "1440 × 949"
+ },
+ {
+  "title": "Thống kê và nhật ký",
+  "group": "Thống kê",
+  "src": "web/1440-dark-50-analytics.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "1440 × 1151"
+ },
+ {
+  "title": "Cài đặt",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/1440-dark-60-settings.png",
+  "platform": "Web máy tính",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "1440 × 1323"
+ },
+ {
+  "title": "Đăng nhập",
+  "group": "Đăng nhập và kết nối",
+  "src": "web/390-dark-01-login.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Menu điều hướng",
+  "group": "Tổng quan",
+  "src": "web/390-dark-11-menu.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Thiết bị",
+  "group": "Thiết bị",
+  "src": "web/390-dark-20-devices.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "390 × 1762"
+ },
+ {
+  "title": "Khu vườn",
+  "group": "Khu vườn",
+  "src": "web/390-dark-30-garden.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "390 × 1851"
+ },
+ {
+  "title": "An ninh",
+  "group": "An ninh",
+  "src": "web/390-dark-40-security.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "390 × 1921"
+ },
+ {
+  "title": "Thống kê và nhật ký",
+  "group": "Thống kê",
+  "src": "web/390-dark-50-analytics.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "390 × 3026"
+ },
+ {
+  "title": "Cài đặt",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/390-dark-60-settings.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "390 × 1713"
+ },
+ {
+  "title": "Xác nhận khóa tài khoản",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/390-dark-81-lock.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Cấp lại mật khẩu",
+  "group": "Cài đặt và tài khoản",
+  "src": "web/390-dark-82-reset.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "390 × 844"
+ },
+ {
+  "title": "Xác nhận đặt lại nhật ký",
+  "group": "Thống kê",
+  "src": "web/390-dark-83-clear.png",
+  "platform": "Web điện thoại",
+  "source": "Mẫu · Edge",
+  "theme": "dark",
+  "size": "390 × 844"
+ }
+];
+const el=id=>document.getElementById(id), viewer=el('viewer'),grid=el('grid'),topic=el('topic'),theme=el('theme');
+let platform='Web máy tính',shown=[],current=0;
+for(const name of ['Web máy tính','Web điện thoại','Android','Tất cả']){
+ let button=document.createElement('button');button.textContent=name;button.onclick=()=>{platform=name;render()};el('tabs').append(button)
+}
+topic.add(new Option('Mọi màn hình',''));for(const name of new Set(photos.map(p=>p.group)))topic.add(new Option(name,name));
+function render(){
+ for(const button of el('tabs').children)button.setAttribute('aria-pressed',button.textContent===platform);
+ shown=photos.filter(p=>(platform==='Tất cả'||platform===p.platform)&&(!topic.value||topic.value===p.group)&&(!theme.value||theme.value===p.theme));
+ grid.className=['Web điện thoại','Android'].includes(platform)?'phone':'';
+ el('total').textContent=shown.length+' / '+photos.length+' ảnh'+(shown.length?'':' · Hãy chọn bộ lọc khác');
+ el('context').textContent='Edge giả lập cửa sổ 1440 và 390 px. Android 15 chạy trên máy ảo. Ảnh có nhãn “Mẫu” dùng dữ liệu mô phỏng, không phản ánh tình trạng nhà thật. SignalR không kết nối trong phiên mô phỏng.';
+ grid.replaceChildren();
+ shown.forEach((p,i)=>{let f=document.createElement('figure');f.innerHTML='<button><img loading="lazy" alt="'+p.title+'" src="'+p.src+'"></button><figcaption>'+p.title+'</figcaption><small>'+p.platform+' · '+(p.theme==='dark'?'Tối':'Sáng')+' · '+p.source+' · '+p.size+'</small>';f.firstChild.onclick=()=>openAt(i);grid.append(f)})
+}
+function openAt(n){
+ current=(n+shown.length)%shown.length;let p=shown[current];el('large').src=el('original').href=p.src;el('large').alt=p.title;el('heading').textContent=(current+1)+' / '+shown.length+'　'+p.title+' · '+p.platform;el('view').className='';el('view').scrollTo(0,0);if(!viewer.open)viewer.showModal()
+}
+el('large').onclick=()=>el('view').classList.toggle('zoom');el('prev').onclick=()=>openAt(current-1);el('next').onclick=()=>openAt(current+1);el('closeBtn').onclick=()=>viewer.close();viewer.onkeydown=e=>{if(e.key==='ArrowRight')openAt(current+1);if(e.key==='ArrowLeft')openAt(current-1)};theme.onchange=topic.onchange=render;render()
+</script></html>

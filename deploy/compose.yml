@@ -85,13 +85,29 @@ services:
       Public__BaseUrl: https://${DOMAIN:?Set DOMAIN}
       Storage__Provider: Postgres
       ConnectionStrings__SmartHome: Host=db;Port=5432;Database=smarthome;Username=smarthome;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
-      Auth__OperatorUser: ${AUTH_OPERATOR_USER:?Set AUTH_OPERATOR_USER}
-      Auth__OperatorPassword: ${AUTH_OPERATOR_PASSWORD:?Set AUTH_OPERATOR_PASSWORD}
+      Auth__OperatorUser: ${AUTH_OPERATOR_USER:-}
+      Auth__OperatorPassword: ${AUTH_OPERATOR_PASSWORD:-}
       Auth__ViewerUser: ${AUTH_VIEWER_USER:-}
       Auth__ViewerPassword: ${AUTH_VIEWER_PASSWORD:-}
       Auth__SigningKey: ${AUTH_SIGNING_KEY:?Set AUTH_SIGNING_KEY}
       Auth__Issuer: SmartHomeIoT
       Auth__Audience: SmartHomeIoTClients
+      Accounts__Enabled: ${ACCOUNTS_ENABLED:-false}
+      Accounts__Bootstrap: ${ACCOUNTS_BOOTSTRAP:-false}
+      Accounts__Pepper: ${ACCOUNTS_PEPPER:-}
+      Accounts__TotpSecret: ${ACCOUNTS_TOTP_SECRET:-}
+      Accounts__BackupCode: ${ACCOUNTS_BACKUP_CODE:-}
+      Accounts__admin__Username: ${ACCOUNTS_ADMIN_USERNAME:-}
+      Accounts__admin__Password: ${ACCOUNTS_ADMIN_PASSWORD:-}
+      Accounts__admin__Email: ${ACCOUNTS_ADMIN_EMAIL:-}
+      Accounts__user__Username: ${ACCOUNTS_USER_USERNAME:-}
+      Accounts__user__Password: ${ACCOUNTS_USER_PASSWORD:-}
+      Accounts__user__Email: ${ACCOUNTS_USER_EMAIL:-}
+      Accounts__Mail__Host: ${ACCOUNTS_MAIL_HOST:-}
+      Accounts__Mail__Port: ${ACCOUNTS_MAIL_PORT:-587}
+      Accounts__Mail__Username: ${ACCOUNTS_MAIL_USERNAME:-}
+      Accounts__Mail__Password: ${ACCOUNTS_MAIL_PASSWORD:-}
+      Accounts__Mail__From: ${ACCOUNTS_MAIL_FROM:-}
       Cors__AllowedOrigins__0: https://${DOMAIN:?Set DOMAIN}
       # The API talks to the broker over the internal Docker network with TLS.
       # MQTT_INTERNAL_HOST must be present in the broker certificate SAN.

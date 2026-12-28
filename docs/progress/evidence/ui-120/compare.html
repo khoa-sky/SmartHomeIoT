@@ -1,0 +1,16 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sora Home · Thử cách viết mới</title>
+<style>
+body{margin:0;font:15px/1.5 system-ui;color:var(--foreground,#262722);background:var(--background,#fff)}nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}button{font:inherit;font-weight:550;min-height:44px;cursor:pointer;padding:8px 14px;border:1px solid var(--border,#ccc);background:var(--background,#fff);color:inherit;border-radius:30px}button[aria-pressed=true]{background:var(--foreground,#262722);color:var(--background,#fff)}section{display:grid;grid-template-columns:1fr 1fr;gap:10px}article{padding:18px;border-radius:var(--radius,15px);border:1px solid var(--border,#ccc)}small{color:var(--muted-foreground,#62665c)}h3{font-size:19px;line-height:1.3;margin:10px 0 5px;letter-spacing:-.4px}p{margin:4px 0 12px}.new{background:#f3f5ed;color:#233624}.new small{color:#51624d}.new.fire{background:#fff1ec;color:#7b201b}.fire small{color:#913728}b{display:inline-block;border:1px solid currentColor;padding:7px 12px;border-radius:10px;margin:4px 4px 0 0;font-size:14px}.new b:first-of-type{background:#31553d;color:white}.fire b:first-of-type{background:#992e23}footer{margin:10px 0;font-size:13px;color:var(--muted-foreground,#62665c)}@media(max-width:540px){section{grid-template-columns:1fr}}
+</style>
+<nav aria-label="Chọn tình huống"></nav><section aria-live="polite"></section><footer>Mẫu câu đề xuất. Các nút trong thẻ chỉ minh họa, không điều khiển thiết bị.</footer>
+<script>
+const items=[
+['Đèn',['Chiếu sáng phòng khách','Đang bật sáng · Cảm biến người tự động','Khóa PIR'],['Đèn phòng khách đang bật','Đèn tự bật khi có người.','Tắt đèn','Cài tự động']],
+['Tưới cây',['Độ ẩm đất & Tưới tiêu','Bảo vệ máy bơm (2.5s bơm / 12s nghỉ) · 2 / 5 đợt','Tưới 2.5s','Đặt lại 0/5'],['Đất còn đủ ẩm · 56%','Chưa cần tưới. Máy sẽ tự tưới khi độ ẩm dưới 30%.','Tưới 2,5 giây']],
+['Giàn phơi',['Giàn phơi quần áo','Góc 15° · Trời khô ráo · AUTO','Đưa ra 15°','Thu vào 165°'],['Giàn phơi đang ở ngoài','Giàn sẽ tự thu khi phát hiện mưa.','Thu vào']],
+['Mất liên lạc',['Mất kết nối','ESP32 Online · Vừa đồng bộ'],['Chưa có dữ liệu mới','Lần cập nhật cuối lúc 10:42. Chưa rõ đèn đang bật hay tắt.','Kiểm tra lại']],
+['Cảnh báo',['Cảnh báo an ninh khẩn cấp','Cảm biến lửa hồng ngoại (IO34) ghi nhận chỉ số ADC 0 (< 15).','Đã xác nhận cảnh báo'],['Cảm biến phát hiện dấu hiệu cháy','Lúc 10:42. Đóng thông báo này không tắt còi tại nhà.','Đóng thông báo','Tắt âm trên máy này']]
+];
+function show(i){document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));document.querySelector('section').innerHTML=items[i].slice(1).map(([title,desc,...actions],j)=>'<article class="'+(j?'new'+(i===4?' fire':''):'')+'"><small>'+(j?'Đề xuất':'Hiện tại · rút gọn')+'</small><h3>'+title+'</h3><p>'+desc+'</p>'+actions.map(a=>'<b>'+a+'</b>').join('')+'</article>').join('')}
+items.forEach(([label],i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>show(i);document.querySelector('nav').append(b)});show(1)
+</script></html>

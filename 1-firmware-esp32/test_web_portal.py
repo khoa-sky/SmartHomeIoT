@@ -46,9 +46,19 @@ with sync_playwright() as p:
     browser = p.chromium.launch(channel='msedge')
     page = browser.new_page(viewport={'width':360, 'height':740})
     page.set_default_timeout(8000)
+    # A truncated transfer must offer a retry and never submit a PIN
+    # until the full script has installed the authenticated POST handler.
+    partial = browser.new_page(viewport={'width':360, 'height':740})
+    partial.route('**/*', lambda route: route.fulfill(content_type='text/html; charset=utf-8',
+                                                     body=html.encode()[:2800]))
+    partial.goto('http://192.168.4.1/')
+    assert partial.locator('#loading a').is_visible()
+    assert not partial.locator('#pin').is_visible()
+    partial.close()
     page.route('**/*', respond)
     page.goto('http://192.168.4.1/')
     assert not page.locator('#webKey').is_visible()
+    assert not page.is_visible('#loading') and page.is_visible('#pin')
     page.fill('#pin','123456')
     page.click('#login button')
     page.wait_for_selector('#results button')

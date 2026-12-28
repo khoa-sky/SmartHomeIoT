@@ -22,7 +22,6 @@ public class DeviceControllerTests
     [InlineData("SERVO", "IN")]
     [InlineData("PUMP", "START")]
     [InlineData("PUMP", "STOP")]
-    [InlineData("PUMP", "UNLOCK")]
     [InlineData("ALARM_TEST", "ON")]
     [InlineData("ALARM_TEST", "OFF")]
     public async Task SendCommand_AllContractCombinations_AreValidatedBeforeBrokerCheck(string cmd, string value)
@@ -37,6 +36,24 @@ public class DeviceControllerTests
         var json = TestJson.Serialize(unavailable.Value);
         Assert.False(json.GetProperty("success").GetBoolean());
         Assert.False(json.GetProperty("brokerDelivered").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData("user")]
+    [InlineData("admin")]
+    public async Task OnlyAdminCanResetPump(string role)
+    {
+        using var fixture = new RepositoryFixture();
+        var controller = new DeviceController(fixture.Repository,fixture.Mqtt);
+        var context = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        context.User = new(new System.Security.Claims.ClaimsIdentity(
+            [new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role,role)],"test"));
+        controller.ControllerContext = new ControllerContext { HttpContext=context };
+        var result=await controller.SendCommand(new CommandDto {Cmd=" pump ",Value=" unlock "});
+        if(role=="admin") Assert.Equal(503,Assert.IsType<ObjectResult>(result).StatusCode);
+        else Assert.IsType<ForbidResult>(result);
+        foreach(var cmd in new[]{"ON","OFF"})
+            Assert.Equal(503,Assert.IsType<ObjectResult>(await controller.SendCommand(new CommandDto {Cmd="ALARM_TEST",Value=cmd})).StatusCode);
     }
 
     [Fact]
