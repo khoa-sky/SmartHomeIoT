@@ -2,6 +2,8 @@
 
 **Nhánh nhóm cần lấy là `integration/sora-1.4.3`.** Đây là bản tập hợp Web, API, firmware và tài liệu để review. Chưa gộp vào `master` và chưa chốt nghiệm thu trên thiết bị thật.
 
+[Commit mã nguồn 2c2d521](https://github.com/khoa-sky/SmartHomeIoT/commit/2c2d5217fa4a811635b139b9adacaf9778a2deb6) đã được đối chiếu với GitHub bằng `git ls-remote`.
+
 ## Mở đúng phiên bản
 
 Nếu đang có thay đổi dở, mở một thư mục riêng từ thư mục chứa kho Git. Chọn tên thư mục mới chưa tồn tại.

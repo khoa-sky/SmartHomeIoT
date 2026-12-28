@@ -1,6 +1,6 @@
 # Lịch sử bàn giao
 
-28/12/2026 · [HAND-001](../../TINH_HINH_DU_AN.md) · Đã kiểm tra Web 64/64, API 58/58, biên dịch Fixed4G và bàn giao Word với 16 bảng màu.
+28/12/2026 · [HAND-001](../../TINH_HINH_DU_AN.md) · Đã xác minh mã 2c2d521 trên GitHub. Đã kiểm tra Web 64/64, API 58/58, biên dịch Fixed4G và bàn giao Word với 16 bảng màu.
 
 28/12/2026 · [DOC-003 · Word](../progress/evidence/DOC-003-word.md) · Đã xuất và kiểm tra ba bản Word, PDF và bảng Excel. Giữ file gốc.
 

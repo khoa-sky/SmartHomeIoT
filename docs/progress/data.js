@@ -472,8 +472,8 @@
 
     task('HAND-001', 'Đóng gói phiên bản cuối & bàn giao đồ án', 'Nhóm trưởng', 'P1', 'doing',
       'Gắn tag phiên bản chốt trên GitHub, kiểm tra đủ code + tài liệu + hướng dẫn chạy trước buổi bảo vệ.', {
-        revision: 3, updated: '2026-12-28', branch: 'integration/sora-1.4.3',
-        scope: 'Tập hợp mã, hướng dẫn và kiểm thử trên nhánh riêng.', evidence: [team143],
+        revision: 4, updated: '2026-12-28', branch: 'integration/sora-1.4.3',
+        scope: 'Đã xác minh mã 2c2d521 trên GitHub, nhánh tích hợp 1.4.3.', evidence: [team143],
         testLevel: 'verified', testResult: 'Web 64/64 và build, API 58/58, Fixed4G biên dịch với cấu hình mẫu.',
         limits: 'Chưa gộp master, chưa gắn tag. Còn TC-06, TC-12, kiểm tra thiết bị thật và video.',
         dependencies: ['E2E-002', 'DOC-002', 'DOC-003']
@@ -658,7 +658,7 @@
       },
       {
         date: '2026-12-28', title: 'ESP32 4G và Web 1.4.0',
-        note: 'HAND-001 đã tập hợp mã 1.4.3 và hướng dẫn nhóm. DOC-003 đã soát Word, có bản đánh dấu và Excel đối chiếu. DOC-003 đã nhập bản 13 trang dùng nền DThU gốc vào Canva. Đã cập nhật báo cáo và thêm trang cảm ơn. Đã thay lối tắt Desktop, sau đó nạp Fixed4G ngưỡng lửa 170 qua COM7. Đã xác minh app 200 từ IDE rồi nạp bản 230 qua COM7, VPS đã nhận dữ liệu trở lại. Đã cập nhật Web và API 1.4.0, thu hồi hai thiết bị và xóa tài khoản chung. 1.4.1 kiểm tra trên VPS mỗi trình duyệt còn một phiên. 1.4.2 đã kiểm tra phân quyền và Excel. 1.4.3 chuyển sang Excel và PDF, đã gỡ CSV. Đã rà soát trước báo cáo, cần xử lý khóa bơm. Chờ xác nhận cài đặt thực tế.',
+        note: 'HAND-001 đã đẩy mã 2c2d521 và hướng dẫn nhóm lên GitHub. DOC-003 đã soát Word, có bản đánh dấu và Excel đối chiếu. DOC-003 đã nhập bản 13 trang dùng nền DThU gốc vào Canva. Đã cập nhật báo cáo và thêm trang cảm ơn. Đã thay lối tắt Desktop, sau đó nạp Fixed4G ngưỡng lửa 170 qua COM7. Đã xác minh app 200 từ IDE rồi nạp bản 230 qua COM7, VPS đã nhận dữ liệu trở lại. Đã cập nhật Web và API 1.4.0, thu hồi hai thiết bị và xóa tài khoản chung. 1.4.1 kiểm tra trên VPS mỗi trình duyệt còn một phiên. 1.4.2 đã kiểm tra phân quyền và Excel. 1.4.3 chuyển sang Excel và PDF, đã gỡ CSV. Đã rà soát trước báo cáo, cần xử lý khóa bơm. Chờ xác nhận cài đặt thực tế.',
         taskIds: ['NET-001','V111-008','V111-009','DOC-003','HAND-001']
       }
     ],
@@ -1512,6 +1512,9 @@
       },
       {
         at: '2026-12-28T22:12:45+07:00', title: 'Đóng gói 1.4.3 và hiệu đính Word', result: 'Web 64/64, API 58/58. Fixed4G biên dịch với cấu hình mẫu. Đã kiểm tra 16 bảng Word.', taskIds: ['HAND-001','DOC-003'], snapshot: 'Chưa gộp master, chưa nghiệm thu thiết bị.', evidence: [team143, word143]
+      },
+      {
+        at: '2026-12-28T22:13:26+07:00', title: 'Xác minh mã nguồn 1.4.3 trên GitHub', result: 'git ls-remote xác nhận 2c2d521 trên integration/sora-1.4.3.', taskIds: ['HAND-001'], snapshot: 'Không thay đổi master hoặc VPS.', evidence: [team143]
       }
     ]
   };
